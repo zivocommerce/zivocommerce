@@ -23,13 +23,19 @@ export async function uploadAdminImage(
       },
     },
   );
-  const body = await response.json();
+  const body = await response.json().catch(() => null);
   if (
     !response.ok ||
-    typeof body.key !== "string" ||
+    typeof body?.key !== "string" ||
     !isManagedAdminImageKey(body.key)
   ) {
-    throw new Error(body.message ?? "Image upload failed");
+    console.error("POST /api/admin/images failed", {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+    });
+    throw new Error(
+      typeof body?.message === "string" ? body.message : "Image upload failed",
+    );
   }
   return body.key;
 }
