@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { jobSettings } from "./jobs.mjs";
 import { findDistribution } from "./media.mjs";
-import { optional } from "./aws.mjs";
+import { deploymentHint, optional } from "./aws.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -155,8 +155,7 @@ function fake() {
   const envName = process.argv.includes("--env") ? val("--env") : "preview";
   const branchName = envName === "production" ? "production" : "source-upload";
   const branch = {
-    BranchArn:
-      arn + "/environment/" + envName + "/branch/" + branchName,
+    BranchArn: arn + "/environment/" + envName + "/branch/" + branchName,
     Backend: { Url: "https://backend", Status: "READY" },
   };
   const write = (k) => s.writes.push(k);
@@ -415,4 +414,26 @@ test("interactive setup saves only after confirmation and reuses the name", (t) 
   const next = run(["n"]);
   assert.doesNotMatch(next.stdout, /App name/);
   assert.match(next.stdout, /myshop\/preview/);
+});
+
+test("Amplify 243 shows a scoped read-only check without forwarding other options", () => {
+  const args = [
+    "amplifygen3",
+    "deploy",
+    "--app",
+    "shop",
+    "--env",
+    "preview",
+    "--yes",
+  ];
+  const hint = deploymentHint("aws", args, 243, "us-east-1");
+  assert.match(hint, /The upload did not complete/);
+  assert.match(
+    hint,
+    /aws amplifygen3 deployment list --app shop --env preview --region us-east-1/,
+  );
+  assert.doesNotMatch(hint, /--yes/);
+  assert.equal(deploymentHint("aws", args, 1), "");
+  assert.equal(deploymentHint("aws", ["amplifygen3", "delete"], 243), "");
+  assert.equal(deploymentHint("npm", args, 243), "");
 });
