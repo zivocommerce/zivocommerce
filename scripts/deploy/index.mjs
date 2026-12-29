@@ -118,6 +118,15 @@ async function bootstrap(ctx) {
     { input: value },
   );
 }
+function showWebsite(snapshot) {
+  const status = snapshot?.info.ActiveDeployment?.Status;
+  console.log("Website status:", status ?? "undeployed");
+  if (!status || !snapshot.site) return;
+  console.log("Website:", snapshot.site);
+  console.log("Admin:", snapshot.site + "/admin");
+  console.log("Setup:", snapshot.site + "/setup");
+}
+
 const configPath = "zivocommerce.deploy.json";
 const validName = /^[a-z][a-z0-9-]{1,28}[a-z0-9]$/;
 
@@ -271,7 +280,12 @@ async function main() {
       site: snapshot.site,
       apply: false,
     });
-  if (!apply) return console.log("Preflight checks passed. No changes made.");
+  if (!apply) {
+    console.log("Preflight checks passed. No changes made.");
+    console.log("Target:", name, env, region, account);
+    showWebsite(snapshot);
+    return;
+  }
   if (web && !snapshot?.vars[key] && process.env.CI)
     check(setupInput, "Set ZIVOCOMMERCE_SETUP_SECRET for first installation");
   if (!flags.yes) {
@@ -374,9 +388,8 @@ async function main() {
     ),
   );
   console.log("Target:", name, env, region, account);
+  showWebsite(snapshot);
   if (web) {
-    console.log("\nWebsite:", snapshot.site);
-    console.log("Setup:", snapshot.site + "/setup");
     console.log("Backend: READY");
     console.log("Media:", snapshot.vars.NEXT_PUBLIC_MEDIA_BASE_URL.Value);
     console.log("Bucket:", snapshot.vars.BUCKET_NAME.Value);
