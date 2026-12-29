@@ -336,8 +336,8 @@ export default function ThemeSettingsPage() {
             >
               {(
                 [
-                  ["fontBody", "正文字体"],
-                  ["fontTitle", "标题字体"],
+                  ["fontBody", "Body font"],
+                  ["fontTitle", "Title font"],
                 ] as const
               ).map(([key, label]) => (
                 <TextField
@@ -388,7 +388,7 @@ export default function ThemeSettingsPage() {
               [
                 [
                   "leading",
-                  "行距",
+                  "Line height",
                   choice.leading,
                   TITLE_SCALE_MIN,
                   TITLE_SCALE_MAX,
@@ -397,7 +397,7 @@ export default function ThemeSettingsPage() {
                 ],
                 [
                   "space",
-                  "间距",
+                  "Spacing",
                   choice.space,
                   TITLE_SCALE_MIN,
                   TITLE_SCALE_MAX,
@@ -406,7 +406,7 @@ export default function ThemeSettingsPage() {
                 ],
                 [
                   "borderWidth",
-                  "边框粗细",
+                  "Border width",
                   choice.borderWidth,
                   BORDER_WIDTH_MIN,
                   BORDER_WIDTH_MAX,
@@ -415,7 +415,7 @@ export default function ThemeSettingsPage() {
                 ],
                 [
                   "radius",
-                  "圆角",
+                  "Radius",
                   choice.radius,
                   RADIUS_MIN,
                   RADIUS_MAX,
@@ -424,7 +424,7 @@ export default function ThemeSettingsPage() {
                 ],
                 [
                   "tracking",
-                  "字距",
+                  "Tracking",
                   choice.tracking,
                   TRACKING_MIN,
                   TRACKING_MAX,

@@ -56,6 +56,7 @@ describe("carousel layout", () => {
       ...DEFAULT_THEME_CHOICE,
       carouselLayout: "split",
     });
+    expect(draft).toContain("Carousel layout: B");
     expect(parseThemeChoice(draft)?.carouselLayout).toBe("split");
   });
 });

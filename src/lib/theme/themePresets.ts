@@ -10,16 +10,16 @@ export type ThemePresetId =
   | "cyan";
 
 export const COLOR_CONTROLS = [
-  { key: "header", label: "页头" },
-  { key: "page", label: "页面" },
-  { key: "button", label: "按钮" },
-  { key: "text", label: "文字" },
-  { key: "muted", label: "辅文" },
-  { key: "price", label: "价格" },
-  { key: "section", label: "区块" },
-  { key: "card", label: "卡片" },
-  { key: "media", label: "图片" },
-  { key: "border", label: "边框" },
+  { key: "header", label: "Header" },
+  { key: "page", label: "Page" },
+  { key: "button", label: "Button" },
+  { key: "text", label: "Text" },
+  { key: "muted", label: "Muted" },
+  { key: "price", label: "Price" },
+  { key: "section", label: "Section" },
+  { key: "card", label: "Card" },
+  { key: "media", label: "Image" },
+  { key: "border", label: "Border" },
 ] as const;
 
 export type ColorKey = (typeof COLOR_CONTROLS)[number]["key"];
@@ -28,7 +28,7 @@ export type ThemeColors = Record<ColorKey, string>;
 export const SCALE_CONTROLS = [
   {
     key: "carousel",
-    label: "轮播标题",
+    label: "Carousel title",
     prop: "--zivo-glyph-reel-heading-scale",
     base: "clamp(1.75rem, 3.2vw, 2.5rem)",
     leadingProp: "--zivo-glyph-reel-heading-rhythm",
@@ -36,7 +36,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "hero",
-    label: "页面标题",
+    label: "Page title",
     prop: "--zivo-glyph-screen-masthead-scale",
     base: "clamp(1.85rem, 3.2vw, 2.6rem)",
     leadingProp: "--zivo-glyph-screen-masthead-rhythm",
@@ -44,7 +44,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "block",
-    label: "区块标题",
+    label: "Block title",
     prop: "--zivo-glyph-chunk-heading-scale",
     base: "clamp(1.5rem, 2.2vw, 2rem)",
     leadingProp: "--zivo-glyph-chunk-heading-rhythm",
@@ -52,7 +52,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "section",
-    label: "分区标题",
+    label: "Section title",
     prop: "--zivo-glyph-lane-heading-scale",
     base: "1.25rem",
     leadingProp: "--zivo-glyph-lane-heading-rhythm",
@@ -60,7 +60,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "product",
-    label: "商品名",
+    label: "Product name",
     prop: "--zivo-glyph-shelf-heading-scale",
     base: "2rem",
     leadingProp: "--zivo-glyph-shelf-heading-rhythm",
@@ -68,7 +68,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "card",
-    label: "卡片标题",
+    label: "Card title",
     prop: "--zivo-glyph-tile-heading-scale",
     base: "0.95rem",
     leadingProp: "--zivo-glyph-tile-heading-rhythm",
@@ -76,7 +76,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "menu",
-    label: "菜单",
+    label: "Menu",
     prop: "--zivo-glyph-rail-scale",
     base: "0.85rem",
     leadingProp: "--zivo-glyph-rail-rhythm",
@@ -84,7 +84,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "lead",
-    label: "导语",
+    label: "Lead",
     prop: "--zivo-glyph-deck-scale",
     base: "1.125rem",
     leadingProp: "--zivo-glyph-deck-rhythm",
@@ -92,7 +92,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "price",
-    label: "价格",
+    label: "Price",
     prop: "--zivo-glyph-cost-scale",
     base: "0.95rem",
     leadingProp: "--zivo-glyph-cost-rhythm",
@@ -100,7 +100,7 @@ export const SCALE_CONTROLS = [
   },
   {
     key: "priceLg",
-    label: "大价格",
+    label: "Large price",
     prop: "--zivo-glyph-cost-lrg-scale",
     base: "2rem",
     leadingProp: "--zivo-glyph-cost-lrg-rhythm",
@@ -112,21 +112,21 @@ export type ScaleKey = (typeof SCALE_CONTROLS)[number]["key"];
 export type ThemeScales = Record<ScaleKey, number>;
 
 export const FONT_OPTIONS = [
-  { id: "default", label: "默认", stack: "" },
+  { id: "default", label: "Default", stack: "" },
   {
     id: "sans",
-    label: "系统无衬线",
+    label: "System sans",
     stack:
       'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   },
   {
     id: "serif",
-    label: "系统衬线",
+    label: "System serif",
     stack: 'Georgia, "Times New Roman", Times, serif',
   },
   {
     id: "mono",
-    label: "等宽",
+    label: "Monospace",
     stack:
       'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace',
   },
@@ -293,7 +293,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
   {
     id: "mono",
-    label: "黑白",
+    label: "Mono",
     swatch: ["#111111", "#ffffff"],
     vars: paletteVars({
       primary: "#111111",
@@ -318,7 +318,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
   {
     id: "wine",
-    label: "酒红",
+    label: "Wine",
     swatch: ["#3c1218", "#8d6436"],
     vars: paletteVars({
       primary: "#6e1d28",
@@ -343,7 +343,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
   {
     id: "navy",
-    label: "深蓝",
+    label: "Navy",
     swatch: ["#0e1c33", "#c6a15a"],
     vars: paletteVars({
       primary: "#16365f",
@@ -368,7 +368,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
   {
     id: "sand",
-    label: "暖沙",
+    label: "Sand",
     swatch: ["#4a3728", "#c4a574"],
     vars: paletteVars({
       primary: "#6b4e32",
@@ -393,7 +393,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
   {
     id: "forest",
-    label: "森绿",
+    label: "Forest",
     swatch: ["#062818", "#1b8a4a"],
     vars: paletteVars({
       primary: "#0b3d24",
@@ -418,7 +418,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
   {
     id: "cyan",
-    label: "青色",
+    label: "Cyan",
     swatch: ["#046975", "#00d6e6"],
     vars: paletteVars({
       primary: "#046975",
@@ -763,7 +763,7 @@ function firstLine(lines: Map<string, string[]>, key: string) {
   return lines.get(key)?.[0];
 }
 
-/** Color and type both use the label 价格. Keep the hex and the percent apart. */
+/** Color and type both use the label Price. Keep the hex and the percent apart. */
 function hexLine(lines: Map<string, string[]>, key: string) {
   return lines.get(key)?.find((value) => normalizeHex(value));
 }
@@ -799,8 +799,8 @@ function percentText(value: number) {
 
 export function formatThemeChoice(choice: ThemeChoice) {
   return [
-    `轮播布局: ${choice.carouselLayout === "split" ? "B" : "A"}`,
-    `配色: ${getThemePreset(choice.presetId).label}`,
+    `Carousel layout: ${choice.carouselLayout === "split" ? "B" : "A"}`,
+    `Palette: ${getThemePreset(choice.presetId).label}`,
     ...COLOR_CONTROLS.map(
       (control) => `${control.label}: ${choice.colors[control.key]}`,
     ),
@@ -808,43 +808,41 @@ export function formatThemeChoice(choice: ThemeChoice) {
       (control) =>
         `${control.label}: ${percentText(choice.scales[control.key])}`,
     ),
-    `行距: ${percentText(choice.leading)}`,
-    `间距: ${percentText(choice.space)}`,
-    `圆角: ${Math.round(choice.radius)}px`,
-    `边框粗细: ${Math.round(choice.borderWidth)}px`,
-    `正文字体: ${FONT_OPTIONS.find((font) => font.id === choice.fontBody)?.label ?? "默认"}`,
-    `标题字体: ${FONT_OPTIONS.find((font) => font.id === choice.fontTitle)?.label ?? "默认"}`,
-    `字距: ${choice.tracking.toFixed(2)}em`,
+    `Line height: ${percentText(choice.leading)}`,
+    `Spacing: ${percentText(choice.space)}`,
+    `Radius: ${Math.round(choice.radius)}px`,
+    `Border width: ${Math.round(choice.borderWidth)}px`,
+    `Body font: ${FONT_OPTIONS.find((font) => font.id === choice.fontBody)?.label ?? "Default"}`,
+    `Title font: ${FONT_OPTIONS.find((font) => font.id === choice.fontTitle)?.label ?? "Default"}`,
+    `Tracking: ${choice.tracking.toFixed(2)}em`,
   ].join("\n");
 }
 
 const CONFIG_KEYS = [
-  "轮播布局",
-  "配色",
+  "Carousel layout",
+  "Palette",
   ...COLOR_CONTROLS.map((control) => control.label),
   ...SCALE_CONTROLS.map((control) => control.label),
-  "行距",
-  "间距",
-  "圆角",
-  "按钮圆角",
-  "边框粗细",
-  "正文字体",
-  "标题字体",
-  "字体",
-  "字距",
+  "Line height",
+  "Spacing",
+  "Radius",
+  "Border width",
+  "Body font",
+  "Title font",
+  "Tracking",
 ];
 
 export function parseThemeChoice(text: string): ThemeChoice | null {
   const lines = readLines(text);
   if (!CONFIG_KEYS.some((key) => lines.has(key))) return null;
   const preset = THEME_PRESETS.find(
-    (item) => item.label === firstLine(lines, "配色"),
+    (item) => item.label === firstLine(lines, "Palette"),
   );
   const presetId = preset?.id ?? DEFAULT_THEME_CHOICE.presetId;
   const colors = colorsFromPreset(presetId);
   return {
     carouselLayout:
-      firstLine(lines, "轮播布局") === "B" ? "split" : "immersive",
+      firstLine(lines, "Carousel layout") === "B" ? "split" : "immersive",
     presetId,
     scales: Object.fromEntries(
       SCALE_CONTROLS.map((control) => [
@@ -852,32 +850,28 @@ export function parseThemeChoice(text: string): ThemeChoice | null {
         percentValue(measureLine(lines, control.label), 1),
       ]),
     ) as ThemeScales,
-    leading: percentValue(measureLine(lines, "行距"), 1),
-    space: percentValue(measureLine(lines, "间距"), 1),
+    leading: percentValue(measureLine(lines, "Line height"), 1),
+    space: percentValue(measureLine(lines, "Spacing"), 1),
     radius: unitValue(
-      measureLine(lines, "圆角") ?? measureLine(lines, "按钮圆角"),
+      measureLine(lines, "Radius"),
       RADIUS_DEFAULT,
       RADIUS_MIN,
       RADIUS_MAX,
     ),
     borderWidth: unitValue(
-      measureLine(lines, "边框粗细"),
+      measureLine(lines, "Border width"),
       BORDER_WIDTH_DEFAULT,
       BORDER_WIDTH_MIN,
       BORDER_WIDTH_MAX,
     ),
     tracking: unitValue(
-      measureLine(lines, "字距"),
+      measureLine(lines, "Tracking"),
       0,
       TRACKING_MIN,
       TRACKING_MAX,
     ),
-    fontBody: fontIdFromLabel(
-      firstLine(lines, "正文字体") ?? firstLine(lines, "字体"),
-    ),
-    fontTitle: fontIdFromLabel(
-      firstLine(lines, "标题字体") ?? firstLine(lines, "字体"),
-    ),
+    fontBody: fontIdFromLabel(firstLine(lines, "Body font")),
+    fontTitle: fontIdFromLabel(firstLine(lines, "Title font")),
     colors: Object.fromEntries(
       COLOR_CONTROLS.map((control) => [
         control.key,

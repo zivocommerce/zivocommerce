@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import nested from "postcss-nested";
-import fallback from "./postcss-aspect-ratio-fallback.js";
+import fallback from "../postcss-aspect-ratio-fallback.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
