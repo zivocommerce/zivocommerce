@@ -46,13 +46,11 @@ function formatRange(
   start: string | null | undefined,
   end: string | null | undefined,
   lang: AdminUiLang,
+  permanentLabel: string,
 ) {
   if (!start || !end) return "-";
   const formattedStart = formatAdminDate(start, lang);
-  if (end.startsWith("9999-"))
-    return (
-      formattedStart + " — " + (lang === "zh" ? "长期有效" : "No end date")
-    );
+  if (end.startsWith("9999-")) return formattedStart + " — " + permanentLabel;
   const formattedEnd = formatAdminDate(end, lang);
   if (formattedStart === "-" || formattedEnd === "-") return "-";
   return `${formattedStart} — ${formattedEnd}`;
@@ -166,6 +164,7 @@ export default function PromotionListPage() {
                         promotion.startDate,
                         promotion.endDate,
                         adminLang,
+                        t("marketing.permanent"),
                       )}
                     </TableCell>
                     <TableCell>{promotion.priority ?? 0}</TableCell>

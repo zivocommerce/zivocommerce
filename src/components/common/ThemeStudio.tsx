@@ -106,20 +106,21 @@ export default function ThemeStudio({
       {open ? (
         <section className="zivo-look-atelier-pane" aria-labelledby={titleId}>
           <h2 id={titleId} className="zivo-look-atelier-headingtext">
-            配色风格
+            Color style
           </h2>
           <p className="zivo-look-atelier-remark">
-            只保存在这个标签页。每个颜色和字号角色都能单独改。
+            Saved only in this tab. Each color and type role can be changed on
+            its own.
           </p>
           <fieldset className="zivo-look-atelier-cluster">
-            <legend>字体</legend>
+            <legend>Fonts</legend>
             <p className="zivo-look-atelier-remark">
-              系统自带的字，不下载字体文件。
+              Uses system fonts. No font files are downloaded.
             </p>
             {(
               [
-                ["fontBody", "正文字体"],
-                ["fontTitle", "标题字体"],
+                ["fontBody", "Body font"],
+                ["fontTitle", "Title font"],
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="zivo-look-atelier-slot">
@@ -148,7 +149,7 @@ export default function ThemeStudio({
                   background: `linear-gradient(135deg, ${active?.swatch[0]} 50%, ${active?.swatch[1]} 50%)`,
                 }}
               />
-              配色
+              Palette
             </span>
             <select
               className="zivo-look-atelier-choose"
@@ -166,7 +167,7 @@ export default function ThemeStudio({
             </select>
           </label>
           <fieldset className="zivo-look-atelier-cluster">
-            <legend>颜色</legend>
+            <legend>Colors</legend>
             <div className="zivo-look-atelier-hues">
               {COLOR_CONTROLS.map((control) => (
                 <label key={control.key} className="zivo-look-atelier-hue">
@@ -189,7 +190,7 @@ export default function ThemeStudio({
             </div>
           </fieldset>
           <fieldset className="zivo-look-atelier-cluster">
-            <legend>字号</legend>
+            <legend>Type size</legend>
             {SCALE_CONTROLS.map((control) => (
               <label key={control.key} className="zivo-look-atelier-slot">
                 <span>
@@ -215,9 +216,9 @@ export default function ThemeStudio({
             ))}
           </fieldset>
           <fieldset className="zivo-look-atelier-cluster">
-            <legend>间距</legend>
+            <legend>Spacing</legend>
             <label className="zivo-look-atelier-slot">
-              <span>行距 {Math.round(choice.leading * 100)}%</span>
+              <span>Line height {Math.round(choice.leading * 100)}%</span>
               <input
                 type="range"
                 min={TITLE_SCALE_MIN}
@@ -230,7 +231,7 @@ export default function ThemeStudio({
               />
             </label>
             <label className="zivo-look-atelier-slot">
-              <span>间距 {Math.round(choice.space * 100)}%</span>
+              <span>Spacing {Math.round(choice.space * 100)}%</span>
               <input
                 type="range"
                 min={TITLE_SCALE_MIN}
@@ -243,7 +244,7 @@ export default function ThemeStudio({
               />
             </label>
             <label className="zivo-look-atelier-slot">
-              <span>边框粗细 {choice.borderWidth}px</span>
+              <span>Border width {choice.borderWidth}px</span>
               <input
                 type="range"
                 min={BORDER_WIDTH_MIN}
@@ -256,7 +257,7 @@ export default function ThemeStudio({
               />
             </label>
             <label className="zivo-look-atelier-slot">
-              <span>圆角 {choice.radius}px</span>
+              <span>Radius {choice.radius}px</span>
               <input
                 type="range"
                 min={RADIUS_MIN}
@@ -269,7 +270,7 @@ export default function ThemeStudio({
               />
             </label>
             <label className="zivo-look-atelier-slot">
-              <span>字距 {choice.tracking.toFixed(2)}em</span>
+              <span>Tracking {choice.tracking.toFixed(2)}em</span>
               <input
                 type="range"
                 min={TRACKING_MIN}
@@ -287,7 +288,7 @@ export default function ThemeStudio({
             className="zivo-look-atelier-redo"
             onClick={() => setChoice(DEFAULT_THEME_CHOICE)}
           >
-            恢复默认
+            Restore default
           </button>
           <div className="zivo-look-atelier-setup">
             <div className="zivo-look-atelier-setup-acts">
@@ -297,30 +298,30 @@ export default function ThemeStudio({
                   const text = formatThemeChoice(choice);
                   setConfigDraft(text);
                   void navigator.clipboard.writeText(text).then(
-                    () => setConfigNote("已复制，可以直接贴过来。"),
-                    () => setConfigNote("请选中下面的文字复制。"),
+                    () => setConfigNote("Copied. You can paste it now."),
+                    () => setConfigNote("Select the text below to copy it."),
                   );
                 }}
               >
-                复制配置
+                Copy config
               </button>
               <button
                 type="button"
                 onClick={() => {
                   const next = parseThemeChoice(configDraft);
                   if (!next) {
-                    setConfigNote("没认出这份配置。");
+                    setConfigNote("This config was not recognized.");
                     return;
                   }
                   setChoice(next);
-                  setConfigNote("已套用。");
+                  setConfigNote("Applied.");
                 }}
               >
-                套用配置
+                Apply config
               </button>
             </div>
             <textarea
-              aria-label="当前配置"
+              aria-label="Current config"
               value={configDraft}
               spellCheck={false}
               onChange={(event) => {
@@ -329,7 +330,8 @@ export default function ThemeStudio({
               }}
             />
             <p className="zivo-look-atelier-setup-remark">
-              {configNote || "这是当前配置，复制后可以直接贴过来。"}
+              {configNote ||
+                "This is the current config. Copy it and paste it elsewhere."}
             </p>
           </div>
         </section>
@@ -337,7 +339,7 @@ export default function ThemeStudio({
       <button
         type="button"
         className="zivo-look-atelier-flip"
-        aria-label="调整配色"
+        aria-label="Adjust palette"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
