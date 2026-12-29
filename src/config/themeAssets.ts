@@ -14,7 +14,7 @@ const THEME_ASSETS: Record<OfficialImportTheme, ThemeAssetSet> = {
   zivo: {
     brandLogo: "/frontend/zivo/other/zivo-brand-logo.png",
     brandLogoWhite: "/frontend/zivo/other/zivo-brand-logo-white.png",
-    favicon: "/frontend/zivo/other/zivo-favicon.svg",
+    favicon: "/frontend/zivo/other/zivo-favicon.png",
   },
 };
 

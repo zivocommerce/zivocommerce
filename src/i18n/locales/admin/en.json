@@ -1550,7 +1550,7 @@
         "layout": "Import feature banners and layout"
       },
       "hints": {
-        "siteSettings": "Choose the site-settings folder.",
+        "siteSettings": "Choose the site-settings folder. PNG is supported for the favicon.",
         "seoPages": "Choose the seo-pages folder.",
         "menus": "Pick the menus folder. Pictures in img are uploaded. A brand-pack path with no file in the folder reuses the imported brand logo. Only languages currently turned on are imported.",
         "brandCategories": "Choose the brandCategories folder.",
@@ -1613,6 +1613,7 @@
       "multilingualHint": "Tabs follow the shop languages turned on under System → Language settings. Leave a language blank to use the site name above. If that is blank too, the shop keeps the built-in name. Names already saved for languages that are off stay stored.",
       "brandAssets": "Brand assets",
       "logoLight": "Logo (nav / light background)",
+      "favicon": "Favicon / Apple Touch Icon (PNG supported)",
       "logoDark": "Logo white (footer / dark background)",
       "emailDisplay": "Email display",
       "emailDisplayHint": "Sender name and address in emails.",
@@ -2354,7 +2355,7 @@
       },
       "site": {
         "name": "Site",
-        "note": "Logo and favicon."
+        "note": "Site logo and favicon. PNG is supported for the favicon."
       }
     }
   },

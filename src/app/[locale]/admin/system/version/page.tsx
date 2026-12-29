@@ -597,7 +597,7 @@ export default function SiteSettingsPage() {
                 64,
               )}
               {renderAssetField(
-                "Favicon / Apple Touch Icon",
+                t("system.version.favicon"),
                 "faviconUrl",
                 faviconUrl,
                 setFaviconUrl,
