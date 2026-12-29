@@ -1,0 +1,397 @@
+@import '../../../components/user/CartSkeleton.css';
+
+.zivo-shell[data-theme="zivo"] {
+  /* ===== Empty cart ===== */
+
+  .zivo-bag-vacant {
+    text-align: center;
+    padding: var(--zivo-gutter-3xl) var(--zivo-gutter-2xl);
+    background: var(--zivo-skin-opaque-core);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+
+    p {
+      color: var(--zivo-ink-quiet);
+      font-size: var(--zivo-glyph-scale-md);
+      margin-bottom: var(--zivo-gutter-lg);
+    }
+
+    .MuiButton-root {
+      background-color: var(--zivo-look-ctl-mainish-fillbg) !important;
+      color: var(--zivo-look-ctl-mainish-wording) !important;
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-xl) !important;
+      font-size: var(--zivo-glyph-scale-ground) !important;
+      border-radius: var(--zivo-corner-sml) !important;
+      transition: opacity var(--zivo-ease-quick) !important;
+
+      &:hover {
+        opacity: 0.88 !important;
+      }
+    }
+  }
+
+  /* ===== Cart content layout ===== */
+
+  .zivo-bag-matter {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: var(--zivo-gutter-lg);
+    align-items: start;
+  }
+
+  .zivo-bag-entries {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-sm);
+  }
+
+  .zivo-bag-entries-flip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2em;
+    width: 100%;
+    margin-top: var(--zivo-gutter-xs);
+    padding: var(--zivo-gutter-sm) 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--zivo-tone-highlight);
+    font-size: var(--zivo-glyph-scale-sm);
+    letter-spacing: 0.04em;
+  }
+
+  .zivo-bag-entries-flip .MuiSvgIcon-root {
+    font-size: 1.15em;
+  }
+
+  .zivo-bag-entries-flip:hover {
+    color: var(--zivo-tone-main);
+  }
+
+  /* ===== Cart items ===== */
+
+  .zivo-bag-entryitem {
+    display: grid;
+    grid-template-columns: auto 100px 1fr auto auto auto;
+    gap: var(--zivo-gutter-lg);
+    align-items: center;
+    background: var(--zivo-skin-opaque-core);
+    padding: var(--zivo-gutter-lg);
+    border: var(--zivo-rim-tile);
+    border-radius: var(--zivo-corner-mid);
+    transition:
+      background-color var(--zivo-ease-quick),
+      border-color var(--zivo-ease-quick);
+
+    &:hover {
+      background: var(--zivo-skin-opaque-tile);
+    }
+
+    .MuiCheckbox-root {
+      padding: 0;
+      color: var(--zivo-tone-alt);
+
+      &.Mui-checked {
+        color: var(--zivo-tone-main);
+      }
+    }
+  }
+
+  .zivo-bag-entryitem-photo {
+    width: 100px;
+    height: 100px;
+    background: var(--zivo-skin-opaque-tile);
+    border: var(--zivo-rim-tile);
+    border-radius: var(--zivo-corner-sml);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: var(--zivo-gutter-xs);
+    }
+  }
+
+  .zivo-bag-entryitem-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-xs);
+  }
+
+  .zivo-bag-entryitem-titletext {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink);
+    margin: 0;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.01em;
+  }
+
+  .zivo-bag-entryitem-optionvar {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+    margin: 0;
+  }
+
+  .zivo-bag-entryitem-units {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-xs);
+    border: var(--zivo-rim-tile);
+    background: var(--zivo-skin-opaque-tile);
+    border-radius: var(--zivo-corner-sml);
+    padding: var(--zivo-gutter-xs);
+
+    .MuiIconButton-root {
+      width: 28px;
+      height: 28px;
+      color: var(--zivo-tone-alt);
+
+      &.Mui-disabled {
+        opacity: 0.4;
+      }
+    }
+
+    .zivo-units-show {
+      min-width: 2rem;
+      text-align: center;
+      font-size: var(--zivo-glyph-scale-sm);
+      font-weight: var(--zivo-glyph-mass-midmass);
+      color: var(--zivo-ink);
+    }
+  }
+
+  .zivo-bag-entryitem-partialsum {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-cost);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    min-width: 100px;
+    text-align: right;
+  }
+
+  .zivo-bag-entryitem-drop {
+    color: var(--zivo-ink-quiet);
+    width: 36px;
+    height: 36px;
+    transition: color var(--zivo-ease-quick);
+
+    &:hover {
+      color: var(--zivo-tone-main);
+      background: #f5f3ef;
+    }
+  }
+
+  /* ===== Invalid / out-of-stock items ===== */
+
+  .zivo-bag-entryitem-bad {
+    opacity: 0.6;
+    background: #f6f5f2 !important;
+
+    .MuiCheckbox-root.Mui-disabled {
+      color: var(--zivo-edge) !important;
+    }
+  }
+
+  .zivo-bag-entryitem-outside-from-inventory {
+    color: var(--zivo-tone-main);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+
+  .zivo-bag-entryitem-markdown-timeremain {
+    margin-top: var(--zivo-gutter-xs);
+    max-width: 100%;
+  }
+
+  /* ===== Order summary ===== */
+
+  .zivo-bag-recap {
+    background: var(--zivo-skin-opaque-core);
+    padding: var(--zivo-gutter-xl);
+    border: var(--zivo-rim-tile);
+    border-radius: var(--zivo-corner-mid);
+    position: sticky;
+    top: calc(
+      var(--zivo-guiderail-tall) + var(--zivo-headrail-tall) + var(--zivo-guide-rail-tall) +
+        var(--zivo-region-hint-tall) + var(--zivo-gutter-md)
+    );
+  }
+
+  .zivo-bag-recap-headingtext {
+    font-size: var(--zivo-glyph-scale-lg);
+    color: var(--zivo-tone-highlight);
+    margin: 0 0 var(--zivo-gutter-lg);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.05em;
+    padding-bottom: var(--zivo-gutter-md);
+    border-bottom: var(--zivo-rim-tile);
+  }
+
+  .zivo-bag-deal-cue-v2 {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin: 0 0 var(--zivo-gutter-md);
+    padding: 0.7rem 0.8rem;
+    border-radius: var(--zivo-corner-sml);
+    border: 1px solid var(--zivo-look-deal-rim);
+    background: var(--zivo-look-deal-fillbg);
+  }
+
+  .zivo-bag-deal-cue--near {
+    border-color: var(--zivo-edge);
+    background: var(--zivo-skin-opaque-tile);
+  }
+
+  .zivo-bag-deal-cue-glyphicon {
+    margin-top: 0.1rem;
+    font-size: 1rem !important;
+    color: #6f6760;
+  }
+
+  .zivo-bag-deal-cue--near .zivo-bag-deal-cue-glyphicon {
+    color: var(--zivo-ink-dim);
+  }
+
+  .zivo-bag-deal-cue-core {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .zivo-bag-deal-cue-sum {
+    font-family: var(--zivo-glyph-stack);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #3f3a35;
+  }
+
+  .zivo-bag-deal-cue--near .zivo-bag-deal-cue-sum {
+    color: #3f3a35;
+  }
+
+  .zivo-bag-deal-cue-blurb {
+    font-size: var(--zivo-glyph-scale-xs, 0.75rem);
+    line-height: 1.4;
+    color: var(--zivo-ink-dim);
+  }
+
+  .zivo-bag-deal-cue--near .zivo-bag-deal-cue-blurb {
+    color: var(--zivo-ink-dim);
+  }
+
+  .zivo-bag-recap-rank {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--zivo-gutter-sm) 0;
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+
+  .zivo-bag-recap-rank--markdown {
+    color: var(--zivo-ink-dim);
+    font-weight: 600;
+  }
+
+  .zivo-bag-recap-split {
+    border-top: var(--zivo-rim-tile);
+    margin: var(--zivo-gutter-md) 0 var(--zivo-gutter-sm);
+  }
+
+  .zivo-bag-recap-entryitem-tally {
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-xs, 0.75rem);
+    padding-bottom: var(--zivo-gutter-xs, var(--zivo-gap-4));
+    text-align: right;
+  }
+
+  .zivo-bag-recap-grand {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--zivo-gutter-md) 0;
+    font-size: var(--zivo-glyph-scale-xl);
+    color: var(--zivo-ink);
+    font-weight: var(--zivo-glyph-mass-heavy);
+  }
+
+  .zivo-settle-ctl {
+    margin-top: var(--zivo-gutter-lg) !important;
+    background-color: var(--zivo-look-ctl-mainish-fillbg) !important;
+    color: var(--zivo-look-ctl-mainish-wording) !important;
+    padding: var(--zivo-gutter-sm) !important;
+    font-size: var(--zivo-glyph-scale-ground) !important;
+    border-radius: var(--zivo-corner-sml) !important;
+    letter-spacing: var(--zivo-ctl-kern) !important;
+    text-transform: uppercase !important;
+    transition: opacity var(--zivo-ease-quick) !important;
+
+    &:hover {
+      opacity: 0.88 !important;
+    }
+  }
+
+  /* ===== Responsive ===== */
+
+  @media (max-width: 1024px) {
+    .zivo-bag-matter {
+      grid-template-columns: 1fr;
+    }
+
+    .zivo-bag-recap {
+      position: static;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .zivo-bag-entryitem {
+      grid-template-columns: auto 80px 1fr auto;
+      gap: var(--zivo-gutter-sm);
+      padding: var(--zivo-gutter-md);
+
+      .MuiCheckbox-root {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        align-self: center;
+      }
+    }
+
+    .zivo-bag-entryitem-photo {
+      width: 80px;
+      height: 80px;
+      grid-row: 1 / 3;
+      grid-column: 2;
+    }
+
+    .zivo-bag-entryitem-facts {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .zivo-bag-entryitem-units {
+      grid-column: 3;
+      grid-row: 2;
+      justify-self: start;
+    }
+
+    .zivo-bag-entryitem-partialsum {
+      grid-column: 4;
+      grid-row: 1;
+      justify-self: end;
+      align-self: start;
+      min-width: auto;
+      font-size: var(--zivo-glyph-scale-sm);
+    }
+
+    .zivo-bag-entryitem-drop {
+      grid-column: 4;
+      grid-row: 2;
+      justify-self: end;
+      align-self: end;
+    }
+  }
+}

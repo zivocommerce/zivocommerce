@@ -1,0 +1,6 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-shelves-mesh-spotlight .MuiCard-root {
+    border: 2px solid var(--zivo-tone-main) !important;
+  }
+}

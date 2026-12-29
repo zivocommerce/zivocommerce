@@ -1,0 +1,121 @@
+.zivo-shell[data-theme="zivo"] {
+  /* Mirrors ProductDetail.css: sizes track the real title, price, and MUI large buttons. */
+  .zivo-shelf-specsheet-bones {
+    .zivo-bones-chunk {
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-pd-bones-primaryzone-photo {
+      width: 100%;
+      aspect-ratio: 1;
+      border: var(--zivo-rim);
+      border-radius: var(--zivo-corner-mid);
+    }
+
+    .zivo-pd-bones-mini {
+      width: 5rem;
+      height: 5rem;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 1025px) {
+      .zivo-pd-bones-mini {
+        width: 6rem;
+        height: 6rem;
+      }
+    }
+
+    .zivo-pd-bones-headingtext {
+      width: 70%;
+      height: calc(var(--zivo-glyph-scale-2xl) * 1.3);
+    }
+
+    .zivo-pd-bones-maker {
+      width: 6rem;
+      height: 1.25rem;
+    }
+
+    .zivo-pd-bones-pillmark {
+      width: 5rem;
+      height: 1.6rem;
+    }
+
+    .zivo-pd-bones-labeltag {
+      width: 4.5rem;
+      height: 1.5rem;
+    }
+
+    .zivo-pd-bones-strokes {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .zivo-pd-bones-stroke {
+      width: 100%;
+      height: 0.9rem;
+    }
+
+    .zivo-pd-bones-stroke-brief {
+      width: 60%;
+    }
+
+    .zivo-pd-bones-cost {
+      width: 8rem;
+      height: calc(var(--zivo-glyph-scale-2xl) * 1.2);
+    }
+
+    .zivo-pd-bones-caption {
+      width: 4rem;
+      height: 0.9rem;
+    }
+
+    .zivo-pd-bones-choiceitem {
+      width: 4.5rem;
+      height: 2.1rem;
+    }
+
+    .zivo-pd-bones-units {
+      width: 7.5rem;
+      height: 2.6rem;
+    }
+
+    .zivo-pd-bones-savelist {
+      width: 3rem;
+      height: 3rem;
+      border-radius: var(--zivo-corner-entire);
+    }
+
+    .zivo-pd-bones-ctl {
+      width: 100%;
+      height: 2.625rem;
+    }
+
+    .zivo-pd-bones-headline {
+      width: 10rem;
+      height: 1.5rem;
+      margin-bottom: var(--zivo-gutter-lg);
+    }
+
+    @media (max-width: 1024px) {
+      .zivo-pd-bones-headingtext {
+        height: calc(var(--zivo-glyph-scale-xl) * 1.3);
+      }
+    }
+
+    @media (max-width: 767px) {
+      .zivo-pd-bones-mini {
+        width: 4rem;
+        height: 4rem;
+      }
+
+      .zivo-pd-bones-headingtext {
+        height: calc(var(--zivo-glyph-scale-lg) * 1.3);
+      }
+
+      .zivo-pd-bones-cost {
+        height: calc(var(--zivo-glyph-scale-xl) * 1.2);
+      }
+    }
+  }
+}

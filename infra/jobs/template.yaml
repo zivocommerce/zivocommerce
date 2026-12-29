@@ -1,0 +1,281 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ZivoCommerce background jobs for one Amplify Gen 3 environment
+Parameters:
+  BackendUrl:
+    Type: String
+    AllowedPattern: 'https://[a-zA-Z0-9.-]+/?'
+  BranchArn:
+    Type: String
+    AllowedPattern: 'arn:[a-z0-9-]+:amplifygen3:[a-z0-9-]+:[0-9]{12}:[a-zA-Z0-9_./-]+'
+  ScheduleState:
+    Description: Run order expiration and optional queued order mail every ten minutes
+    Type: String
+    Default: DISABLED
+    AllowedValues: [DISABLED, ENABLED]
+  StatsScheduleState:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [DISABLED, ENABLED]
+  StoreTimezone:
+    Type: String
+    Default: UTC
+  SmtpPassword:
+    Type: String
+    NoEcho: true
+    Default: ""
+Resources:
+  DeliveryFailures:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+  ExecutionFailures:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+  # Preserve the original logical IDs for stack upgrades.
+  Expiration:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Expire overdue orders before checking queued email
+      CodeUri: dist/lambda/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Timeout: 150
+      MemorySize: 256
+      LoggingConfig:
+        LogGroup: !Ref WorkerLogs
+      Environment:
+        Variables:
+          AMPLIFY_BACKEND_URL: !Ref BackendUrl
+          SMTP_PASSWORD: !Ref SmtpPassword
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Ref BranchArn
+            - Effect: Allow
+              Action: sqs:SendMessage
+              Resource: !GetAtt ExecutionFailures.Arn
+      EventInvokeConfig:
+        MaximumRetryAttempts: 1
+        MaximumEventAgeInSeconds: 120
+        DestinationConfig:
+          OnFailure:
+            Type: SQS
+            Destination: !GetAtt ExecutionFailures.Arn
+  JobGroup:
+    Type: AWS::Scheduler::ScheduleGroup
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+              ArnEquals:
+                aws:SourceArn: !GetAtt JobGroup.Arn
+      Policies:
+        - PolicyName: InvokeExpiration
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Expiration.Arn
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt DeliveryFailures.Arn
+  ExpirationSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      GroupName: !Ref JobGroup
+      ScheduleExpression: rate(10 minutes)
+      State: !Ref ScheduleState
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !GetAtt Expiration.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+          MaximumEventAgeInSeconds: 120
+        DeadLetterConfig:
+          Arn: !GetAtt DeliveryFailures.Arn
+  DeliveryFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt DeliveryFailures.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 0
+      TreatMissingData: notBreaching
+  ExecutionFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt ExecutionFailures.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 0
+      TreatMissingData: notBreaching
+  OrderMailFailureMetric:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref WorkerLogs
+      FilterPattern: '"ORDER_MAIL_FAILURE"'
+      MetricTransformations:
+        - MetricNamespace: !Sub 'ZivoCommerce/${AWS::StackName}'
+          MetricName: OrderMailFailures
+          MetricValue: '1'
+  OrderMailFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: !Sub 'ZivoCommerce/${AWS::StackName}'
+      MetricName: OrderMailFailures
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 0
+      TreatMissingData: notBreaching
+  StatsDeliveryFailures:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+  StatsExecutionFailures:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+  StatsWorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+  Stats:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: dist/statsLambda/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Timeout: 180
+      MemorySize: 1024
+      LoggingConfig:
+        LogGroup: !Ref StatsWorkerLogs
+      Environment:
+        Variables:
+          AMPLIFY_BACKEND_URL: !Ref BackendUrl
+          STORE_TIMEZONE: !Ref StoreTimezone
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Ref BranchArn
+            - Effect: Allow
+              Action: sqs:SendMessage
+              Resource: !GetAtt StatsExecutionFailures.Arn
+      EventInvokeConfig:
+        MaximumRetryAttempts: 1
+        MaximumEventAgeInSeconds: 120
+        DestinationConfig:
+          OnFailure:
+            Type: SQS
+            Destination: !GetAtt StatsExecutionFailures.Arn
+  StatsJobGroup:
+    Type: AWS::Scheduler::ScheduleGroup
+  StatsSchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+              ArnEquals:
+                aws:SourceArn: !GetAtt StatsJobGroup.Arn
+      Policies:
+        - PolicyName: InvokeStats
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Stats.Arn
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt StatsDeliveryFailures.Arn
+  StatsSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      GroupName: !Ref StatsJobGroup
+      ScheduleExpression: cron(10 0 * * ? *)
+      ScheduleExpressionTimezone: !Ref StoreTimezone
+      State: !Ref StatsScheduleState
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Input: '{"scheduledTime":"<aws.scheduler.scheduled-time>"}'
+        Arn: !GetAtt Stats.Arn
+        RoleArn: !GetAtt StatsSchedulerRole.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+          MaximumEventAgeInSeconds: 120
+        DeadLetterConfig:
+          Arn: !GetAtt StatsDeliveryFailures.Arn
+  StatsDeliveryFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt StatsDeliveryFailures.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 0
+      TreatMissingData: notBreaching
+  StatsExecutionFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt StatsExecutionFailures.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 0
+      TreatMissingData: notBreaching

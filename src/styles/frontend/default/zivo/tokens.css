@@ -1,0 +1,211 @@
+/* Defaults shared by the storefront and MUI portals mounted under body. */
+:root,
+.zivo-shell[data-theme="zivo"] {
+  /* ===== Colors (demo palette: warm beige / cream) ===== */
+
+  /* Primary palette */
+  --zivo-tone-main: #4b5a65; /* Dark blue-gray — buttons, accents */
+  --zivo-tone-alt: #8a8580; /* Warm gray — logo, decoration */
+  --zivo-tone-highlight: #384650; /* Dark blue-gray — heading text */
+
+  /* Backgrounds */
+  --zivo-fill-canvas: #ffffff; /* White — page / collection base */
+  --zivo-fill-matter: #ffffff; /* White — cards, content areas */
+  --zivo-fill-lane: #f1eee8; /* Warm cream — section bands */
+  --zivo-fill-strip: #e4dcd0; /* Warm stone — inner-page hero and footer band */
+  --zivo-fill-night: #2f3c45; /* Dark blue-gray — footer */
+
+  /* Shared inner-page hero and footer-band height, from the original CTA art. */
+  --zivo-trim-lane-proportion: 11.51%;
+
+  /* Product card layers */
+  --zivo-shelf-photoarea: #ebe6df; /* Beige base for product image area */
+  --zivo-shelf-core: #faf9f7; /* Light cream base for product name area */
+
+  /* Text */
+  --zivo-ink: #2f3a42; /* Dark gray — primary text */
+  --zivo-ink-quiet: #767676; /* Medium gray — secondary text */
+  --zivo-ink-pale: #c9c4bc; /* Light warm gray — text on dark backgrounds */
+  --zivo-ink-cost: #33424c; /* Dark blue-gray — prices */
+
+  /* Borders */
+  --zivo-edge: #ddd7ce;
+  --zivo-edge-tile: #e6e1d8;
+
+  /* Layered surfaces */
+  --zivo-skin-leaf-ground: #ffffff;
+  --zivo-skin-leaf-grain: none;
+  --zivo-skin-leaf-grain-scale: auto;
+  --zivo-skin-pane: rgba(255, 255, 255, 0.94);
+  --zivo-skin-pane-soften: blur(6px);
+  --zivo-skin-raised: rgba(255, 255, 255, 0.9);
+  --zivo-skin-entrybox: rgba(255, 255, 255, 0.96);
+  --zivo-skin-veil: rgba(26, 26, 26, 0.45);
+  --zivo-skin-ink-bar: rgba(26, 26, 26, 0.9);
+  --zivo-skin-rim: rgba(221, 215, 206, 0.95);
+  --zivo-skin-shade: 0 4px 24px rgba(26, 26, 26, 0.08);
+  --zivo-skin-layer-1: rgba(255, 255, 255, 0.5);
+  --zivo-skin-layer-2: rgba(250, 249, 247, 0.85);
+  --zivo-skin-layer-3: rgba(255, 255, 255, 0.96);
+  --zivo-skin-layer-lane: rgba(241, 238, 232, 0.95);
+
+  /* Solid surface layers (home sections / cards) */
+  --zivo-skin-opaque-lane: var(--zivo-fill-lane);
+  --zivo-skin-opaque-tile: var(--zivo-shelf-core);
+  --zivo-skin-opaque-core: var(--zivo-fill-matter);
+
+  /* Buttons */
+  --zivo-look-ctl-mainish-fillbg: var(--zivo-tone-main);
+  --zivo-look-ctl-mainish-wording: #ffffff;
+
+  /* ===== Typography ===== */
+
+  --zivo-glyph-stack: "Figtree", "Helvetica Neue", sans-serif;
+  --zivo-glyph-show: var(--zivo-glyph-stack);
+  --zivo-glyph-masthead: var(--zivo-glyph-show);
+  --zivo-glyph-scale-sm: 0.875rem; /* 14px — secondary text, captions */
+  --zivo-glyph-scale-ground: 1rem; /* 16px — body text */
+  --zivo-glyph-scale-md: 1.125rem; /* 18px — small headings */
+
+  /* Font weights */
+  --zivo-glyph-mass-pale: 300;
+  --zivo-glyph-mass-midmass: 500;
+  --zivo-glyph-mass-heavy: 700;
+  --zivo-stroke-tall-ground: 1.6;
+
+  /* ===== Spacing ===== */
+  /* One spacing ladder for the storefront. */
+
+  --zivo-gap-2: 2px;
+  --zivo-gap-4: 4px;
+  --zivo-gap-6: 6px;
+  --zivo-gap-8: 8px;
+  --zivo-gap-10: 10px;
+  --zivo-gap-12: 12px;
+  --zivo-gap-14: 14px;
+  --zivo-gap-16: 16px;
+  --zivo-gap-18: 18px;
+  --zivo-gap-20: 20px;
+  --zivo-gap-24: 24px;
+  --zivo-gap-28: 28px;
+  --zivo-gap-32: 32px;
+  --zivo-gap-48: 48px;
+  --zivo-gap-64: 64px;
+
+  --zivo-gutter-2xs: var(--zivo-gap-2);
+  --zivo-gutter-xs: var(--zivo-gap-4);
+  --zivo-gutter-sm: var(--zivo-gap-8);
+  --zivo-gutter-md: var(--zivo-gap-16);
+  --zivo-gutter-lg: var(--zivo-gap-24);
+  --zivo-gutter-xl: var(--zivo-gap-32);
+  --zivo-gutter-2xl: var(--zivo-gap-48);
+  --zivo-gutter-3xl: var(--zivo-gap-64);
+
+  /* Repeated control padding. Change these, not each button or card. */
+  --zivo-inset-ctl: var(--zivo-gap-12) var(--zivo-gap-28);
+  --zivo-inset-ctl-tight: var(--zivo-gap-10) var(--zivo-gap-20);
+  --zivo-inset-tile: 0.9rem 0.95rem var(--zivo-gap-16);
+
+  /* ===== Border radius (cards stay nearly square) ===== */
+
+  --zivo-corner-sml: 2px;
+  --zivo-corner-mid: 4px;
+  --zivo-corner-lrg: 6px;
+  --zivo-corner-xlrg: 8px;
+  --zivo-corner-entire: 9999px;
+  --zivo-shade-lrg: 0 4px 16px rgba(26, 26, 26, 0.08);
+  --zivo-shade-tile: none;
+
+  /* Promo / focus / danger (no orange or burgundy) */
+  --zivo-look-deal-fillbg: var(--zivo-fill-lane);
+  --zivo-look-deal-xgf: var(--zivo-tone-highlight);
+  --zivo-look-deal-rim: var(--zivo-edge);
+  --zivo-look-main-mild: color-mix(
+    in srgb,
+    var(--zivo-tone-main) 8%,
+    transparent
+  );
+  --zivo-look-aim-halo: color-mix(in srgb, var(--zivo-tone-main) 20%, transparent);
+  --zivo-look-risk: #6e4d4a;
+  --zivo-look-risk-mild: color-mix(in srgb, var(--zivo-look-risk) 12%, transparent);
+  --zivo-ctl-kern: 0.1em;
+
+  /* ===== Transitions ===== */
+
+  --zivo-ease-quick: 0.15s ease;
+
+  /* ===== Borders ===== */
+
+  --zivo-rim: 1px solid var(--zivo-edge);
+  --zivo-rim-tile: 1px solid var(--zivo-edge-tile);
+}
+
+/* Layout-only values stay off :root to preserve portal and admin fallbacks. */
+.zivo-shell[data-theme="zivo"] {
+  --zivo-ink-dim: #5f5953;
+  --zivo-skin-hearth: rgba(253, 246, 236, 0.85);
+  --zivo-skin-hearth-firm: rgba(253, 246, 236, 0.95);
+  --zivo-fill-headrail: var(--zivo-fill-night); /* Dark blue-gray — top bar */
+  --zivo-look-ctl-bag-fillbg: var(--zivo-tone-main);
+
+  /* Font sizes */
+  --zivo-glyph-scale-xs: 0.75rem; /* 12px — copyright, labels */
+  --zivo-glyph-scale-lg: 1.25rem; /* 20px — card titles */
+  --zivo-glyph-scale-xl: 1.5rem; /* 24px — section titles */
+  --zivo-glyph-scale-2xl: 2rem; /* 32px — page titles */
+  --zivo-glyph-scale-3xl: 2.5rem; /* 40px — banner hero titles */
+  --zivo-glyph-mass-regular: 400;
+
+  /* Line heights */
+  --zivo-stroke-tall-snug: 1.3;
+  --zivo-stroke-tall-airy: 1.8;
+
+  /* ===== Shadows ===== */
+
+  --zivo-shade-sml: 0 1px 2px rgba(26, 26, 26, 0.04);
+  --zivo-shade-mid: 0 2px 8px rgba(26, 26, 26, 0.06);
+
+  /* ===== Layout ===== */
+
+  --zivo-holder-peak: 1660px;
+  --zivo-holder-inset: 24px;
+  --zivo-guiderail-tall: 80px;
+  --zivo-headrail-tall: 40px;
+  /* Desktop-only third nav row. Zero until the menu row is shown. */
+  --zivo-guide-rail-tall: 0px;
+  /* Set from LocaleSuggestBanner while it sits inside the fixed header. */
+  --zivo-region-hint-tall: 0px;
+  --zivo-ease-ground: 0.25s ease;
+  --zivo-ease-slowmo: 0.4s ease;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .zivo-shell[data-theme="zivo"] {
+    --zivo-holder-inset: 16px;
+    --zivo-glyph-scale-2xl: 1.5rem;
+    --zivo-glyph-scale-3xl: 1.75rem;
+  }
+}
+
+/* Phone and tablet use the drawer. The utility bar exists only on desktop. */
+@media (max-width: 899px) {
+  .zivo-shell[data-theme="zivo"] {
+    --zivo-headrail-tall: 0px;
+  }
+}
+
+/* Menu row is visible from the same point as the desktop navbar (MUI md). */
+@media (min-width: 900px) {
+  .zivo-shell[data-theme="zivo"] {
+    --zivo-guide-rail-tall: 44px;
+  }
+}
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .zivo-shell[data-theme="zivo"] {
+    --zivo-holder-inset: 20px;
+    --zivo-glyph-scale-3xl: 2rem;
+  }
+}

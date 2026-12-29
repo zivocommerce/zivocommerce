@@ -1,0 +1,9 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-maker-roster-waitingload {
+    text-align: center;
+    padding: var(--zivo-gutter-3xl);
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+  }
+}

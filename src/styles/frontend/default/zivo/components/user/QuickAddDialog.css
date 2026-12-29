@@ -1,0 +1,142 @@
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet .MuiDialog-paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(960px, calc(100vw - 48px));
+  max-width: min(960px, calc(100vw - 48px)) !important;
+  max-height: min(720px, calc(100vh - 48px));
+  margin: 24px;
+  overflow: hidden;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet-shut {
+  position: absolute !important;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-swift-insert-sheet-matter.MuiDialogContent-root {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2.25rem 2.5rem 2.25rem 1.75rem !important;
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-swift-insert-sheet
+  .zivo-shelf-specsheet-matter {
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 1.15rem;
+  margin-bottom: 0;
+  align-items: stretch;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet .zivo-shelf-headingtext {
+  font-size: 1.35rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet .zivo-shelf-photos {
+  width: 100%;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet .zivo-shelf-primaryzone-photo {
+  cursor: default;
+  width: 100%;
+  max-width: none;
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-swift-insert-sheet
+  .zivo-shelf-photos:has(.zivo-shelf-minipics) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet .zivo-shelf-minipics {
+  flex-direction: row;
+  height: auto;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  align-self: start;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet .zivo-shelf-minipic {
+  width: 5rem;
+  height: 5rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-waiting,
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-bones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-waiting-choiceitems {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-waiting-choiceitems .zivo-bones-chunk {
+  width: 4.5rem;
+  height: 2rem;
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-waiting-ctl,
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-bones-ctl {
+  width: 100%;
+  height: 42px;
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-bones {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 1.15rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-bones-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--zivo-corner-mid);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-bones-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-bones-stroke {
+  height: 1rem;
+  width: 78%;
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-bones-stroke--brief {
+  width: 46%;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet-fault,
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet-caption {
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 767px) {
+  .zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet .MuiDialog-paper {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100vh - 24px);
+    margin: 12px;
+  }
+
+  .zivo-shell[data-theme="zivo"]
+    .zivo-swift-insert-sheet
+    .zivo-shelf-specsheet-matter,
+  .zivo-shell[data-theme="zivo"] .zivo-swift-insert-bones {
+    grid-template-columns: 1fr;
+  }
+}

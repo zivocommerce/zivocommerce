@@ -1,0 +1,58 @@
+{
+  "home": {
+    "title": "{siteName} | {tagline} - {siteHost}",
+    "description": "{siteName} 매장을 둘러보세요. {tagline}"
+  },
+  "products": {
+    "title": "상품 목록 | {siteName}",
+    "description": "{siteName}의 전체 상품입니다. {tagline}"
+  },
+  "categories": {
+    "title": "상품 카테고리 | {siteName}",
+    "description": "{siteName} 상품을 분류별로 볼 수 있습니다."
+  },
+  "brands": {
+    "title": "브랜드 및 컬렉션 | {siteName}",
+    "description": "{siteName}에서 다루는 브랜드를 소개합니다."
+  },
+  "tags": {
+    "title": "상품 태그 | {siteName}",
+    "description": "{siteName} 상품을 태그로 찾을 수 있습니다."
+  },
+  "blog": {
+    "title": "저널 | {siteName}",
+    "description": "{siteName}의 최근 글을 읽을 수 있습니다."
+  },
+  "search": {
+    "title": "상품 검색 | {siteName}",
+    "description": "{siteName}에서 상품을 찾을 수 있습니다."
+  },
+  "cart": {
+    "title": "장바구니 | {siteName}",
+    "description": "장바구니를 확인한 뒤 {siteName}에서 결제를 이어 가세요."
+  },
+  "checkout": {
+    "title": "주문 및 결제 | {siteName}",
+    "description": "{siteName}에서 주문을 마칠 수 있습니다."
+  },
+  "orders": {
+    "title": "주문 내역 | {siteName}",
+    "description": "{siteName}의 주문과 배송 상태를 볼 수 있습니다."
+  },
+  "profile": {
+    "title": "내 계정 | {siteName}",
+    "description": "{siteName} 계정과 지난 주문을 관리할 수 있습니다."
+  },
+  "wishlist": {
+    "title": "위시리스트 | {siteName}",
+    "description": "마음에 드는 상품을 {siteName} 저장 목록에 둘 수 있습니다."
+  },
+  "login": {
+    "title": "로그인 | {siteName}",
+    "description": "{siteName} 계정에 로그인합니다."
+  },
+  "notfound": {
+    "title": "페이지를 찾을 수 없습니다 | {siteName}",
+    "description": "그 페이지가 없습니다. {siteName}으로 돌아가 쇼핑을 이어 가세요."
+  }
+}

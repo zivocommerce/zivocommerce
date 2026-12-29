@@ -1,0 +1,293 @@
+@keyframes zivo-gleam {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.zivo-shell[data-theme="zivo"] {
+
+  /* ===== Category header ===== */
+
+  .zivo-group-crest {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: var(--zivo-gutter-xl);
+    align-items: center;
+    margin-bottom: var(--zivo-gutter-2xl);
+    padding: var(--zivo-gutter-xl);
+    background: var(--zivo-skin-hearth);
+    backdrop-filter: blur(4px);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: var(--zivo-shade-tile);
+
+    .zivo-bones-headingtext,
+    .zivo-bones-wording {
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+  }
+
+  .zivo-group-crest-photo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-fill-lane);
+
+    &.zivo-bones {
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .zivo-group-crest-facts {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .zivo-group-crest-blurb {
+    font-size: var(--zivo-glyph-scale-md);
+    color: var(--zivo-ink-quiet);
+    line-height: var(--zivo-stroke-tall-airy);
+    margin: 0;
+  }
+
+  /* ===== Category cover image ===== */
+
+  .zivo-group-masthead-bones {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    height: 120px;
+    background: linear-gradient(90deg, var(--zivo-edge) 25%, var(--zivo-edge-tile) 50%, var(--zivo-edge) 75%);
+    background-size: 200% 100%;
+    animation: zivo-gleam 1.5s infinite;
+    margin-bottom: var(--zivo-gutter-2xl);
+  }
+
+  .zivo-group-lid-photo {
+    width: 100%;
+    max-height: 280px;
+    overflow: hidden;
+    border-radius: var(--zivo-corner-mid);
+    margin-bottom: var(--zivo-gutter-xl);
+    box-shadow: var(--zivo-shade-tile);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  /* ===== Category description ===== */
+
+  .zivo-group-blurb-head {
+    text-align: center;
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-md);
+    line-height: var(--zivo-stroke-tall-ground);
+    margin: 0 auto var(--zivo-gutter-2xl);
+    max-width: 700px;
+    padding: 0 var(--zivo-holder-inset);
+  }
+
+  /* ===== Subcategory section ===== */
+
+  .zivo-subgroups-bandsec {
+    margin-block: var(--zivo-gutter-lg);
+
+    h2 {
+      font-size: var(--zivo-glyph-scale-xl);
+      font-family: var(--zivo-glyph-masthead);
+      color: var(--zivo-tone-highlight);
+      margin: 0 0 var(--zivo-gutter-xl);
+      font-weight: var(--zivo-glyph-mass-midmass);
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+  }
+
+  /* ===== Category grid ===== */
+
+  .zivo-groups-mesh {
+    .zivo-group-photo {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      background: var(--zivo-fill-lane);
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity var(--zivo-ease-ground);
+      }
+    }
+
+    .zivo-group-blurb {
+      padding: 0 var(--zivo-gutter-md);
+      margin-bottom: var(--zivo-gutter-md);
+      font-size: var(--zivo-glyph-scale-xs);
+      color: var(--zivo-ink-quiet);
+      line-height: var(--zivo-stroke-tall-ground);
+      text-align: center;
+      text-decoration: none;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .zivo-group-tile {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--zivo-gutter-lg);
+
+    &:hover .zivo-group-photo img {
+      opacity: 0.88;
+    }
+  }
+
+  .zivo-group-tile-primaryzone {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .zivo-group-tile-kids {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+    list-style: none;
+    margin: 0 0 var(--zivo-gutter-md);
+    padding: 0 var(--zivo-gutter-md) var(--zivo-gutter-sm);
+
+    a {
+      font-size: var(--zivo-glyph-scale-xs);
+      color: var(--zivo-ink-quiet);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+
+      &:hover {
+        color: var(--zivo-tone-highlight);
+      }
+    }
+  }
+
+  .zivo-group-photo-ghosttext {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: var(--zivo-tone-alt);
+    font-weight: var(--zivo-glyph-mass-regular);
+  }
+
+  .zivo-group-titletext {
+    padding: var(--zivo-gutter-md);
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    text-align: center;
+    text-decoration: none;
+    border: none;
+  }
+
+  /* ===== Not found ===== */
+
+  .zivo-group-non-hit {
+    background: var(--zivo-skin-hearth);
+    backdrop-filter: blur(4px);
+    padding: var(--zivo-gutter-3xl);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: var(--zivo-shade-tile);
+    text-align: center;
+    margin: var(--zivo-gutter-3xl) auto;
+    max-width: 500px;
+  }
+
+  .zivo-group-non-hit-headingtext {
+    font-size: var(--zivo-glyph-scale-3xl);
+    font-family: var(--zivo-glyph-masthead);
+    color: var(--zivo-tone-main);
+    margin: 0 0 var(--zivo-gutter-lg);
+    font-weight: var(--zivo-glyph-mass-midmass);
+  }
+
+  .zivo-group-non-hit-note {
+    font-size: var(--zivo-glyph-scale-md);
+    color: var(--zivo-ink-quiet);
+    line-height: var(--zivo-stroke-tall-ground);
+    margin: 0 0 var(--zivo-gutter-2xl);
+  }
+
+  .zivo-group-non-hit-ctl {
+    background-color: var(--zivo-look-ctl-mainish-fillbg);
+    color: var(--zivo-look-ctl-mainish-wording);
+    padding: var(--zivo-gutter-sm) var(--zivo-gutter-xl);
+    border: none;
+    border-radius: var(--zivo-corner-sml);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    font-size: var(--zivo-glyph-scale-sm);
+    cursor: pointer;
+    transition: opacity var(--zivo-ease-quick), transform var(--zivo-ease-quick);
+
+    &:hover {
+      opacity: 0.88;
+      transform: translateY(-2px);
+    }
+  }
+
+  /* ===== Empty state ===== */
+
+  /* → .zivo-group-roster-vacant in CatalogGrid.css */
+
+  /* ===== Responsive ===== */
+
+  @media (max-width: 767px) {
+    .zivo-group-crest {
+      grid-template-columns: 1fr;
+    }
+
+    .zivo-group-crest-photo {
+      aspect-ratio: 16 / 9;
+    }
+
+    .zivo-group-non-hit {
+      padding: var(--zivo-gutter-xl);
+      margin: var(--zivo-gutter-xl) auto;
+    }
+
+    .zivo-group-non-hit-headingtext {
+      font-size: var(--zivo-glyph-scale-2xl);
+    }
+  }
+}

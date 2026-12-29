@@ -1,0 +1,103 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-notes-mesh {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--zivo-gutter-xl);
+    padding: var(--zivo-gutter-sm) 0;
+  }
+
+  .zivo-notes-mesh-entryitem {
+    background: var(--zivo-fill-matter);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    overflow: hidden;
+    text-decoration: none;
+    box-shadow: var(--zivo-shade-tile);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--zivo-ease-quick), box-shadow var(--zivo-ease-quick);
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--zivo-shade-mid);
+
+      .zivo-notes-mesh-photo img { opacity: 0.88; }
+      .zivo-notes-mesh-headingtext { color: var(--zivo-tone-main); }
+    }
+  }
+
+  .zivo-notes-mesh-photo {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    background: var(--zivo-fill-lane);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity var(--zivo-ease-ground);
+    }
+  }
+
+  .zivo-notes-mesh-matter {
+    padding: var(--zivo-gutter-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-sm);
+    flex: 1;
+  }
+
+  .zivo-notes-mesh-headingtext {
+    margin: 0;
+    font-family: var(--zivo-glyph-tile-heading-stack);
+    font-size: var(--zivo-glyph-tile-heading-scale);
+    font-weight: var(--zivo-glyph-tile-heading-mass);
+    letter-spacing: var(--zivo-glyph-tile-heading-kern);
+    line-height: var(--zivo-glyph-tile-heading-rhythm);
+    color: var(--zivo-glyph-tile-heading-hue);
+    transition: color var(--zivo-ease-quick);
+  }
+
+  .zivo-notes-mesh-snippet {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+    margin: 0;
+    line-height: var(--zivo-stroke-tall-ground);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .zivo-notes-mesh-asideinfo {
+    display: flex;
+    gap: var(--zivo-gutter-md);
+    font-size: var(--zivo-glyph-scale-xs);
+    color: var(--zivo-ink-quiet);
+    margin-top: auto;
+  }
+
+  .zivo-notes-mesh-vacant {
+    text-align: center;
+    padding: var(--zivo-gutter-3xl);
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+  }
+
+  @media (max-width: 1024px) {
+    .zivo-notes-mesh { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 767px) {
+    .zivo-notes-mesh {
+      grid-template-columns: 1fr;
+      gap: var(--zivo-gutter-lg);
+    }
+
+    .zivo-notes-mesh-photo { height: 180px; }
+    .zivo-notes-mesh-matter { padding: var(--zivo-gutter-md); }
+  }
+}

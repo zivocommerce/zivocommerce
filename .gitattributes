@@ -1,0 +1,3 @@
+# Keep each branch's theme.ts on merge (ours).
+# Developers: run once locally — git config merge.ours.driver true
+src/config/theme.ts merge=ours

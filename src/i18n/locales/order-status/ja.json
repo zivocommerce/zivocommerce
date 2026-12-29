@@ -1,0 +1,31 @@
+{
+  "orderStatus": {
+    "PENDING_PAYMENT": "支払い待ち",
+    "PROCESSING": "処理中",
+    "READY_FOR_PICKUP": "受け取り可能",
+    "SHIPPED": "発送済み",
+    "PARTIALLY_SHIPPED": "一部発送済み",
+    "DELIVERED": "配達完了",
+    "COMPLETED": "完了",
+    "CANCELLED": "キャンセル済み",
+    "EXPIRED": "期限切れ"
+  },
+  "paymentStatus": {
+    "PENDING": "保留中",
+    "PAID": "支払い済み",
+    "FAILED": "支払い失敗",
+    "CANCELLED": "キャンセル済み"
+  },
+  "shipmentStatus": {
+    "PENDING": "未発送",
+    "SHIPPED": "発送済み",
+    "IN_TRANSIT": "配送中",
+    "OUT_FOR_DELIVERY": "配達中",
+    "DELIVERED": "配達完了",
+    "FAILED": "配達失敗",
+    "RETURNED": "返送済み"
+  },
+  "common": {
+    "all": "すべて"
+  }
+}

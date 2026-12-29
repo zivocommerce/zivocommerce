@@ -1,0 +1,60 @@
+.zivo-shell[data-theme="zivo"] {
+
+  /* ===== Shared zivo-bones styles ===== */
+
+  .zivo-bones-ground {
+    background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+    background-size: 200% 100%;
+    animation: zivo-bones-wait 1.5s infinite;
+    border-radius: var(--zivo-corner-sml);
+  }
+
+  /* ===== BlogSkeleton ===== */
+
+  .zivo-notes-mesh-entryitem.zivo-bones {
+    background: var(--zivo-fill-lane);
+    border-radius: var(--zivo-corner-mid);
+    overflow: hidden;
+    pointer-events: none;
+
+    .zivo-bones-photo {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+    }
+
+    .zivo-bones-matter {
+      padding: var(--zivo-gutter-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--zivo-gutter-sm);
+    }
+
+    .zivo-bones-headingtext {
+      height: 20px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-snippet {
+      height: 60px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-asideinfo {
+      height: 14px;
+      width: 50%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+  }
+}

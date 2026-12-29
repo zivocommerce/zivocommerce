@@ -1,0 +1,35 @@
+# Separate infrastructure and local maintenance commands
+/infra/
+/scripts/
+/tsconfig.jobs.json
+
+# Documentation and development tools
+/docs/
+/todo/
+/README.md
+/AGENTS.md
+/.github/
+/.gitattributes
+/.vscode/
+/eslint.config.mjs
+/vitest.config.ts
+/src/**/*.test.ts
+/src/**/*.test.tsx
+/src/**/__tests__/
+
+# Local datasets, credentials and generated files
+/samples/
+/public/data/
+/src/data/test/
+/.gen3-media/
+/.secrets/
+/.env
+/.env.*
+/amplify.local.json
+/.next/
+/.next-prod/
+/coverage/
+*.tsbuildinfo
+
+/.aws-sam/
+/zivocommerce.deploy.json

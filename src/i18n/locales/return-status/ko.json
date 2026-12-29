@@ -1,0 +1,12 @@
+{
+  "returnStatus": {
+    "PENDING": "검토 대기",
+    "AWAITING_RETURN": "반품 대기",
+    "RETURN_RECEIVED": "반품 수령",
+    "EXCHANGE_PROCESSING": "교환 처리 중",
+    "EXCHANGE_SHIPPED": "교환 발송",
+    "COMPLETED": "완료",
+    "REJECTED": "거절",
+    "CANCELLED": "취소됨"
+  }
+}

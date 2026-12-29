@@ -1,0 +1,141 @@
+.zivo-shell[data-theme="zivo"] {
+
+  /* Hide storefront chrome (nav/footer), not the 404 itself.
+     Root `app/not-found.tsx` renders `.zivo-non-hit-screen` as a direct child
+     (no <main>), so `:not(main)` would otherwise hide the whole page. */
+  &:has(.zivo-non-hit-screen) > :not(main):not(.zivo-non-hit-screen) {
+    display: none !important;
+  }
+
+  &:has(.zivo-non-hit-screen) > main {
+    max-width: none;
+    margin: 0;
+    padding-top: 0 !important;
+    min-height: 100vh;
+  }
+
+  .zivo-non-hit-screen {
+    background: var(--zivo-fill-canvas);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--zivo-gutter-xl) var(--zivo-holder-inset);
+  }
+
+  .zivo-non-hit-holder {
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .zivo-non-hit-matter {
+    background: rgba(253, 246, 236, 0.92);
+    backdrop-filter: blur(4px);
+    padding: var(--zivo-gutter-3xl) var(--zivo-gutter-2xl);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: var(--zivo-shade-tile);
+  }
+
+  .zivo-non-hit-markimg-anchor {
+    display: inline-flex;
+    margin-bottom: var(--zivo-gutter-xl);
+    text-decoration: none;
+    transition: opacity var(--zivo-ease-quick);
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+
+  .zivo-non-hit-markimg {
+    width: auto;
+    height: 43px;
+    object-fit: contain;
+  }
+
+  .zivo-non-hit-token {
+    font-size: 5.5rem;
+    font-weight: var(--zivo-glyph-mass-regular);
+    color: var(--zivo-tone-main);
+    margin: 0 0 var(--zivo-gutter-sm);
+    letter-spacing: 0.14em;
+    line-height: 1;
+    opacity: 0.9;
+  }
+
+  .zivo-non-hit-subhead {
+    font-size: var(--zivo-glyph-scale-2xl);
+    color: var(--zivo-tone-highlight);
+    margin: 0 0 var(--zivo-gutter-md);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.05em;
+  }
+
+  .zivo-non-hit-note {
+    font-size: var(--zivo-glyph-scale-md);
+    color: var(--zivo-ink-quiet);
+    line-height: var(--zivo-stroke-tall-ground);
+    margin: 0 0 var(--zivo-gutter-lg);
+  }
+
+  .zivo-non-hit-timeremain {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+    margin: 0 0 var(--zivo-gutter-xl);
+    letter-spacing: 0.03em;
+  }
+
+  .zivo-non-hit-timeremain::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 1px;
+    background: var(--zivo-tone-alt);
+    opacity: 0.35;
+    margin: 0 auto var(--zivo-gutter-md);
+  }
+
+  .zivo-non-hit-anchor {
+    display: inline-block;
+    background-color: var(--zivo-look-ctl-mainish-fillbg);
+    color: var(--zivo-look-ctl-mainish-wording);
+    padding: var(--zivo-gutter-sm) var(--zivo-gutter-xl);
+    text-decoration: none;
+    border-radius: var(--zivo-corner-sml);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.05em;
+    font-size: var(--zivo-glyph-scale-sm);
+    transition: opacity var(--zivo-ease-quick), transform var(--zivo-ease-quick);
+
+    &:hover {
+      opacity: 0.88;
+      transform: translateY(-2px);
+    }
+  }
+
+  /* ===== Responsive ===== */
+
+  @media (max-width: 767px) {
+    .zivo-non-hit-matter {
+      padding: var(--zivo-gutter-xl) var(--zivo-gutter-lg);
+    }
+
+    .zivo-non-hit-markimg {
+      height: 33px;
+    }
+
+    .zivo-non-hit-token {
+      font-size: 3.75rem;
+    }
+
+    .zivo-non-hit-subhead {
+      font-size: var(--zivo-glyph-scale-xl);
+    }
+
+    .zivo-non-hit-note {
+      font-size: var(--zivo-glyph-scale-ground);
+    }
+  }
+}

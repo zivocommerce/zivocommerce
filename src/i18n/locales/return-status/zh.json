@@ -1,0 +1,12 @@
+{
+  "returnStatus": {
+    "PENDING": "待审核",
+    "AWAITING_RETURN": "待寄回",
+    "RETURN_RECEIVED": "已收到退货",
+    "EXCHANGE_PROCESSING": "换货处理中",
+    "EXCHANGE_SHIPPED": "换货已发出",
+    "COMPLETED": "已完成",
+    "REJECTED": "已拒绝",
+    "CANCELLED": "已取消"
+  }
+}

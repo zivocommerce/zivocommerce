@@ -1,0 +1,395 @@
+/* ─── MUI overrides inside admin ───────────────────────────── */
+
+.admin-layout .MuiContainer-root {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  max-width: none !important;
+}
+
+.admin-layout .MuiPaper-root:not(.MuiAlert-root):not(.MuiSnackbarContent-root) {
+  background: var(--admin-card-bg) !important;
+  border: 1px solid var(--admin-border) !important;
+  border-radius: var(--admin-radius-md) !important;
+  box-shadow: none !important;
+}
+
+.admin-layout .MuiTypography-h4,
+.admin-layout .MuiTypography-h5 {
+  font-family: var(--admin-font-display) !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--admin-text) !important;
+}
+
+.admin-layout .MuiTypography-h6 {
+  font-family: var(--admin-font-display) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.admin-layout .MuiTableHead-root .MuiTableCell-root {
+  background: var(--admin-surface-muted) !important;
+  color: var(--admin-text-secondary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid var(--admin-border) !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+.admin-layout .MuiTableBody-root .MuiTableRow-root:hover {
+  background: var(--admin-surface-muted) !important;
+}
+
+.admin-layout .MuiTableCell-root {
+  border-bottom: 1px solid var(--admin-border) !important;
+  color: var(--admin-text) !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+.admin-layout .MuiTableCell-root .MuiIconButton-root {
+  padding: 6px;
+  text-decoration: none;
+}
+
+.admin-layout .MuiButton-contained:not(.MuiButton-colorError):not(
+    .MuiButton-colorWarning
+  ):not(.MuiButton-colorSuccess) {
+  background-color: var(--admin-primary) !important;
+  color: #f8fafc !important;
+  border-radius: var(--admin-radius-sm) !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+.admin-layout .MuiButton-contained:not(.MuiButton-colorError):not(
+    .MuiButton-colorWarning
+  ):not(.MuiButton-colorSuccess):hover {
+  background-color: var(--admin-primary-hover) !important;
+  color: #f8fafc !important;
+  box-shadow: none !important;
+}
+
+.admin-layout .MuiButton-contained.Mui-disabled:not(.MuiButton-colorError):not(
+    .MuiButton-colorWarning
+  ):not(.MuiButton-colorSuccess) {
+  background-color: var(--admin-border-strong) !important;
+  color: var(--admin-text-secondary) !important;
+}
+
+.admin-layout .MuiButton-outlined:not(.MuiButton-colorError):not(
+    .MuiButton-colorWarning
+  ):not(.MuiButton-colorSuccess) {
+  border-color: var(--admin-border-strong) !important;
+  border-radius: var(--admin-radius-sm) !important;
+  color: var(--admin-primary) !important;
+  text-transform: none !important;
+}
+
+.admin-layout .MuiButton-outlined:not(.MuiButton-colorError):not(
+    .MuiButton-colorWarning
+  ):not(.MuiButton-colorSuccess):hover {
+  border-color: var(--admin-primary) !important;
+  background: var(--admin-primary-soft) !important;
+  color: var(--admin-primary) !important;
+}
+
+.admin-layout .MuiToggleButtonGroup-root .MuiToggleButton-root {
+  border-color: var(--admin-border) !important;
+  text-transform: none !important;
+  padding: 8px 16px;
+}
+
+.admin-layout .MuiToggleButtonGroup-root .MuiToggleButton-root.Mui-selected {
+  background-color: var(--admin-primary) !important;
+  color: #fff !important;
+}
+
+.admin-layout
+  .MuiToggleButtonGroup-root
+  .MuiToggleButton-root.Mui-selected:hover {
+  background-color: var(--admin-primary-hover) !important;
+}
+
+.admin-layout .MuiChip-colorSuccess {
+  background: rgba(46, 125, 50, 0.12) !important;
+  color: var(--admin-success) !important;
+}
+
+.admin-layout .MuiChip-colorPrimary {
+  background: var(--admin-primary-soft) !important;
+  color: var(--admin-primary) !important;
+}
+
+.admin-layout .MuiTextField-root .MuiOutlinedInput-root,
+.admin-layout .MuiFormControl-root .MuiOutlinedInput-root {
+  border-radius: var(--admin-radius-sm) !important;
+}
+
+.admin-layout .MuiFormControl-root:has(> .MuiInputLabel-root) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.admin-layout .MuiInputLabel-root {
+  position: static !important;
+  transform: none !important;
+  display: block !important;
+  max-width: 100% !important;
+  margin-bottom: 6px;
+  color: var(--admin-text-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.admin-layout .MuiInputLabel-root.Mui-focused {
+  color: var(--admin-text-secondary) !important;
+}
+
+.admin-layout .MuiInputLabel-root.Mui-error {
+  color: var(--admin-error) !important;
+}
+
+.admin-layout .MuiOutlinedInput-notchedOutline legend {
+  width: 0 !important;
+  max-width: 0.01px !important;
+  padding: 0 !important;
+}
+
+.admin-layout .MuiOutlinedInput-root:not(.MuiInputBase-multiline):not(:has(textarea)):not(:has(.MuiSelect-multiple)):not(:has(.MuiChip-root)) {
+  height: 32px;
+  min-height: 32px;
+}
+
+.admin-layout .MuiOutlinedInput-root {
+  font-size: 13px;
+}
+
+.admin-layout .MuiOutlinedInput-input,
+.admin-layout .MuiInputBase-inputSizeSmall,
+.admin-layout .MuiSelect-select {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  font-size: 13px;
+}
+
+/*
+  Labels sit above the input, so centering a sibling button on the whole
+  field lifts it above the box. Pin that button to the input instead.
+  In a shrink-wrapped column there is no free cross-space, so auto margin
+  stays 0 and stacked actions keep their place.
+*/
+.admin-layout
+  :is(div, form):not(.admin-form-section-fields):has(
+    > .MuiFormControl-root
+      > .MuiInputLabel-root
+  )
+  > .MuiButton-root {
+  margin-top: auto;
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.admin-layout
+  :is(div, form):not(.admin-form-section-fields):has(
+    > .MuiFormControl-root
+      > .MuiInputLabel-root
+  ):has(> .MuiButton-root)
+  > .MuiTypography-root {
+  margin-top: auto;
+}
+
+.admin-layout .MuiInputBase-multiline {
+  height: auto;
+  align-items: flex-start;
+  padding: 6px 10px;
+}
+
+.admin-layout .MuiInputBase-multiline .MuiInputBase-input {
+  height: auto;
+  padding: 0 !important;
+  overflow: auto;
+}
+
+.admin-layout .MuiAutocomplete-inputRoot.MuiOutlinedInput-root {
+  height: auto;
+  min-height: 32px;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.admin-layout .MuiFormHelperText-root {
+  margin-left: 0 !important;
+  margin-top: 4px !important;
+  font-size: 12px !important;
+}
+
+.admin-layout .MuiTextField-root .MuiOutlinedInput-root.Mui-focused fieldset,
+.admin-layout .MuiFormControl-root .MuiOutlinedInput-root.Mui-focused fieldset,
+.admin-layout .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline,
+.admin-layout .MuiOutlinedInput-root:focus-within .MuiOutlinedInput-notchedOutline {
+  border-color: var(--admin-focus) !important;
+  border-width: 1px !important;
+}
+
+.admin-layout .MuiCircularProgress-root:not(.MuiCircularProgress-colorError) {
+  color: var(--admin-primary) !important;
+}
+
+.admin-layout .MuiIconButton-colorPrimary {
+  color: var(--admin-primary) !important;
+}
+
+.admin-layout .MuiIconButton-colorSecondary {
+  color: var(--admin-text-secondary) !important;
+}
+
+.admin-layout .MuiIconButton-colorError {
+  color: var(--admin-error) !important;
+}
+
+.admin-layout .MuiIconButton-colorWarning {
+  color: var(--admin-warning) !important;
+}
+
+/* Table identity/action text links stay body color (not brand orange).
+   IconButtons rendered as <a> (edit nav) keep MUI color, not this override. */
+.admin-layout .MuiTableCell-root .MuiButton-text {
+  color: var(--admin-text) !important;
+}
+
+.admin-layout .MuiTableCell-root .MuiButton-text:hover {
+  background: transparent !important;
+  color: var(--admin-text) !important;
+  text-decoration: underline;
+}
+
+.admin-layout .MuiTableCell-root a:not(.MuiIconButton-root),
+.admin-layout .MuiTableCell-root .MuiLink-root {
+  color: var(--admin-text) !important;
+  text-decoration-color: var(--admin-border-strong);
+}
+
+.admin-layout .MuiTableCell-root a:not(.MuiIconButton-root):hover,
+.admin-layout .MuiTableCell-root .MuiLink-root:hover {
+  color: var(--admin-text) !important;
+  text-decoration-color: var(--admin-text);
+}
+
+.admin-layout .MuiAccordion-root {
+  border: 1px solid var(--admin-border) !important;
+  border-radius: var(--admin-radius-md) !important;
+  box-shadow: none !important;
+  background: var(--admin-card-bg) !important;
+}
+
+.admin-layout .MuiAccordion-root::before {
+  display: none;
+}
+
+.admin-layout .MuiAccordionSummary-root {
+  min-height: 40px !important;
+  background: transparent !important;
+}
+
+.admin-layout .MuiAccordionSummary-root.Mui-expanded {
+  min-height: 40px !important;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-layout .MuiAlert-root {
+  color: var(--admin-text) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  align-items: center;
+}
+
+.admin-layout .MuiAlert-action {
+  flex-shrink: 0;
+  align-self: center;
+  padding-top: 0;
+  margin-right: 0;
+}
+
+.admin-layout .MuiAlert-action .MuiButton-root {
+  white-space: nowrap;
+}
+
+.admin-layout .MuiAlert-message {
+  color: var(--admin-text-secondary) !important;
+}
+
+.admin-layout .MuiAlert-message strong,
+.admin-layout .MuiAlertTitle-root {
+  color: var(--admin-text) !important;
+}
+
+.admin-layout .MuiAlert-colorInfo {
+  background: #f3f7fc !important;
+  border: 1px solid #d5e4f5 !important;
+}
+
+.admin-layout .MuiAlert-colorInfo .MuiAlert-icon {
+  color: var(--admin-primary) !important;
+}
+
+.admin-layout .MuiAlert-colorSuccess {
+  background: #f1f8f4 !important;
+  border: 1px solid #cfe3d6 !important;
+}
+
+.admin-layout .MuiAlert-colorSuccess .MuiAlert-icon {
+  color: #157347 !important;
+}
+
+.admin-layout .MuiAlert-colorWarning {
+  background: #fbf6ee !important;
+  border: 1px solid #eadfce !important;
+}
+
+.admin-layout .MuiAlert-colorWarning .MuiAlert-icon {
+  color: #9a6700 !important;
+}
+
+.admin-layout .MuiAlert-colorError {
+  background: #fdf4f4 !important;
+  border: 1px solid #f0d4d4 !important;
+}
+
+.admin-layout .MuiAlert-colorError .MuiAlert-icon {
+  color: #b42318 !important;
+}
+
+.admin-layout .MuiLink-root {
+  color: var(--admin-link) !important;
+}
+
+.admin-layout .admin-main a:not(.admin-dashboard a):not(.MuiButton-root):not(.MuiIconButton-root):not(.admin-stat-link):not(.MuiChip-root) {
+  color: var(--admin-link);
+}
+
+.admin-layout .MuiDialogTitle-root {
+  padding: 16px !important;
+}
+
+.admin-layout .MuiDialogContent-root {
+  padding: 16px !important;
+}
+
+.admin-layout .MuiDialogActions-root {
+  padding: 8px 16px 16px !important;
+}
+

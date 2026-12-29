@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { Editor } from "@tiptap/core";
+import { afterEach, describe, expect, it } from "vitest";
+import { richTextExtensions } from "@/lib/richText/extensions";
+import {
+  canonicalHtml,
+  prepareEditorHtml,
+  serializeEditorHtml,
+} from "@/lib/richText/editorHtml";
+
+const editors: Editor[] = [];
+
+afterEach(() => {
+  while (editors.length) editors.pop()?.destroy();
+});
+
+function load(html: string) {
+  const prepared = prepareEditorHtml(html);
+  const editor = new Editor({
+    extensions: richTextExtensions(),
+    content: prepared,
+  });
+  editors.push(editor);
+  return { editor, prepared };
+}
+
+function roundTrip(html: string) {
+  const { editor, prepared } = load(html);
+  return { prepared, output: serializeEditorHtml(editor.state.doc) };
+}
+
+function expectLossless(html: string) {
+  const { prepared, output } = roundTrip(html);
+  expect(canonicalHtml(output)).toBe(canonicalHtml(prepared));
+}
+
+/** `samples/` is gitignored, so CI checkouts do not have it. */
+const SAMPLES_ROOT = path.resolve(__dirname, "../../../samples");
+const HAS_SAMPLES = existsSync(SAMPLES_ROOT);
+
+function sampleHtml(): Array<[string, string]> {
+  if (!HAS_SAMPLES) return [];
+  const root = SAMPLES_ROOT;
+  const found: Array<[string, string]> = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (name.endsWith(".json")) collect(full);
+    }
+  };
+  const collect = (file: string) => {
+    const visit = (value: unknown, key: string) => {
+      if (typeof value === "string") {
+        if (/^(detailContent|content)(\.|$)/.test(key) && /<\w/.test(value)) {
+          found.push([`${path.relative(root, file)} ${key}`, value]);
+        }
+        return;
+      }
+      if (value && typeof value === "object") {
+        for (const [child, nested] of Object.entries(value)) {
+          const next = /^\d+$/.test(child)
+            ? key
+            : key
+              ? `${key}.${child}`
+              : child;
+          visit(nested, Array.isArray(value) ? key : next);
+        }
+      }
+    };
+    visit(JSON.parse(readFileSync(file, "utf8")), "");
+  };
+  walk(root);
+  return found;
+}
+
+describe("rich text editor round trip", () => {
+  it("keeps inline-styled wrapper divs, spacer divs, and images", () => {
+    expectLossless(
+      '<div style="display:flex;gap:0"><div style="width:24px;height:2px;background:#c4b49a"></div>' +
+        '<div style="flex:1;font-weight:700">Materials</div>' +
+        '<div style="line-height:0"><img src="https://cdn.example/a.jpg" alt="Sample Product" style="width:100%"></div></div>',
+    );
+  });
+
+  it("keeps paragraph styles, links, and text alignment", () => {
+    expectLossless(
+      '<p style="margin:0 0 28px;color:#2a2a28;text-align:center">Built with <strong>zivocommerce</strong>, see ' +
+        '<a href="https://zivocommerce.example" target="_blank" rel="noopener noreferrer" style="color:#8a6a4a">zivocommerce.example</a>.</p>',
+    );
+  });
+
+  it("keeps table sections, header cells, and plain cell text", () => {
+    expectLossless(
+      '<table class="spec"><thead><tr><th>Key</th><th>Value</th></tr></thead>' +
+        '<tbody><tr><td>Size</td><td style="color:red">80 cm</td></tr>' +
+        "<tr><td><p>Wrapped</p><p>Two lines</p></td><td></td></tr></tbody></table>",
+    );
+  });
+
+  it("keeps figures with video, YouTube iframes, and list items without <p>", () => {
+    expectLossless(
+      '<figure><video controls playsinline src="https://cdn.example/clip.mp4" poster="https://cdn.example/p.jpg"></video>' +
+        "<figcaption><strong>Title</strong></figcaption></figure>" +
+        '<p style="text-align:center"><iframe width="560" height="315" src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe></p>' +
+        "<ul><li>One</li><li><p>Two</p><p>Three</p></li></ul><blockquote>Quote</blockquote>",
+    );
+  });
+
+  it("detects HTML the editor cannot represent, so it can warn", () => {
+    const { prepared, output } = roundTrip(
+      '<p><a name="top">Anchor without href</a></p>',
+    );
+    expect(canonicalHtml(output)).not.toBe(canonicalHtml(prepared));
+  });
+
+  it("does not report empty content as an empty paragraph", () => {
+    expect(roundTrip("").output).toBe("");
+  });
+
+  it("writes user edits without disturbing the surrounding HTML", () => {
+    const { editor } = load(
+      '<div style="padding:4px"><p style="color:#333">Hello</p></div>',
+    );
+    editor.commands.setTextSelection(editor.state.doc.content.size - 2);
+    editor.commands.insertContent("!");
+    expect(serializeEditorHtml(editor.state.doc)).toBe(
+      '<div style="padding:4px"><p style="color:#333">Hello!</p></div>',
+    );
+  });
+});
+
+describe.skipIf(!HAS_SAMPLES)("rich text round trip on local samples", () => {
+  const samples = sampleHtml();
+
+  it("finds sample HTML to check", () => {
+    expect(samples.length).toBeGreaterThan(10);
+  });
+
+  it.each(samples)("keeps %s unchanged", (_name, html) => {
+    expectLossless(html);
+  });
+});

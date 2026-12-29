@@ -1,0 +1,50 @@
+.zivo-crumb-assent-sheet .MuiDialog-container {
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.zivo-crumb-assent-sheet .MuiDialog-paper {
+  max-width: 520px !important;
+}
+
+.zivo-crumb-assent-sheet .MuiDialogContent-root,
+.zivo-crumb-assent-sheet .zivo-crumb-assent-sheet-matter {
+  padding: var(--zivo-gap-20) var(--zivo-gap-20) var(--zivo-gap-8) !important;
+}
+
+.zivo-crumb-assent-sheet-matter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zivo-gutter-lg);
+}
+
+.zivo-crumb-assent-note {
+  margin: 0 !important;
+  color: var(--zivo-ink) !important;
+  font-size: var(--zivo-glyph-scale-sm) !important;
+  line-height: var(--zivo-stroke-tall-airy) !important;
+}
+
+.zivo-crumb-assent-sheet .MuiDialogActions-root {
+  justify-content: flex-end !important;
+  padding: var(--zivo-gap-12) var(--zivo-gap-20) var(--zivo-gap-16) !important;
+  gap: var(--zivo-gap-12);
+  background: var(--zivo-skin-opaque-tile) !important;
+  border-top: var(--zivo-rim-tile);
+}
+
+.zivo-crumb-assent-allow {
+  background-color: var(--zivo-tone-main) !important;
+  color: var(--zivo-look-ctl-mainish-wording) !important;
+  font-family: var(--zivo-glyph-stack) !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  border-radius: var(--zivo-corner-sml) !important;
+  padding: var(--zivo-gap-10) var(--zivo-gap-28) !important;
+  box-shadow: none !important;
+}
+
+.zivo-crumb-assent-allow:hover {
+  background-color: var(--zivo-tone-highlight) !important;
+}

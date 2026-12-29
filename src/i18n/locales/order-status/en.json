@@ -1,0 +1,31 @@
+{
+  "orderStatus": {
+    "PENDING_PAYMENT": "Pending Payment",
+    "PROCESSING": "Processing",
+    "READY_FOR_PICKUP": "Ready for pickup",
+    "SHIPPED": "Shipped",
+    "PARTIALLY_SHIPPED": "Partially Shipped",
+    "DELIVERED": "Delivered",
+    "COMPLETED": "Completed",
+    "CANCELLED": "Cancelled",
+    "EXPIRED": "Expired"
+  },
+  "paymentStatus": {
+    "PENDING": "Pending",
+    "PAID": "Paid",
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled"
+  },
+  "shipmentStatus": {
+    "PENDING": "Pending",
+    "SHIPPED": "Shipped",
+    "IN_TRANSIT": "In Transit",
+    "OUT_FOR_DELIVERY": "Out for Delivery",
+    "DELIVERED": "Delivered",
+    "FAILED": "Failed",
+    "RETURNED": "Returned"
+  },
+  "common": {
+    "all": "All"
+  }
+}

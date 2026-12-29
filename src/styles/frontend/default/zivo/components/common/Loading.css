@@ -1,0 +1,29 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-waitingload-holder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    gap: var(--zivo-gutter-md);
+  }
+
+  .zivo-waitingload-holder--inrow {
+    min-height: 0;
+    padding: var(--zivo-gutter-lg) 0;
+  }
+
+  .zivo-waitingload-whirl {
+    color: var(--zivo-tone-main);
+  }
+
+  .zivo-waitingload-whirl--inrow {
+    color: var(--zivo-tone-main);
+  }
+
+  .zivo-waitingload-wording {
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-ground);
+    margin: 0;
+  }
+}

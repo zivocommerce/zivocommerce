@@ -1,0 +1,36 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-group-tile.zivo-bones {
+    background: var(--zivo-fill-lane);
+    border-radius: var(--zivo-corner-mid);
+    overflow: hidden;
+    cursor: default;
+    pointer-events: none;
+
+    .zivo-bones-photo {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+    }
+
+    .zivo-bones-titletext {
+      height: 20px;
+      margin: var(--zivo-gutter-md);
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-blurb {
+      height: 40px;
+      margin: 0 var(--zivo-gutter-md) var(--zivo-gutter-md);
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+  }
+}

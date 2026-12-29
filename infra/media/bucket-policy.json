@@ -1,0 +1,58 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::REPLACE_BUCKET",
+        "arn:aws:s3:::REPLACE_BUCKET/*"
+      ],
+      "Condition": {
+        "Bool": {
+          "aws:SecureTransport": "false"
+        }
+      }
+    },
+    {
+      "Sid": "DenyPrivateMediaToCloudFront",
+      "Effect": "Deny",
+      "Principal": {
+        "Service": "cloudfront.amazonaws.com"
+      },
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": [
+        "arn:aws:s3:::REPLACE_BUCKET/helpdesk-sealed/*",
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/vault-hold/*"
+      ]
+    },
+    {
+      "Sid": "AllowPublishedMediaThroughOAC",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudfront.amazonaws.com"
+      },
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/notes/*",
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/notegroups/*",
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/shelfitems/*",
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/groups/*",
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/makers/*",
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/pennants/*",
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/storefrontsite/*",
+        "arn:aws:s3:::REPLACE_BUCKET/zivo-gallery/vault/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "AWS:SourceArn": "arn:aws:cloudfront::REPLACE_ACCOUNT:distribution/REPLACE_DISTRIBUTION"
+        }
+      }
+    }
+  ]
+}

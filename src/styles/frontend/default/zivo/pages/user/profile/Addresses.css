@@ -1,0 +1,289 @@
+.zivo-shell[data-theme="zivo"] {
+  /* ===== Address buttons ===== */
+
+  .zivo-locus-insert-ctl {
+    background-color: var(--zivo-look-ctl-mainish-fillbg) !important;
+    color: var(--zivo-look-ctl-mainish-wording) !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    transition: background-color var(--zivo-ease-quick) !important;
+
+    &:hover {
+      background-color: var(--zivo-tone-highlight) !important;
+    }
+
+    &.Mui-disabled {
+      background-color: var(--zivo-edge) !important;
+      color: var(--zivo-ink-quiet) !important;
+    }
+  }
+
+  .zivo-locus-screen-cue,
+  .zivo-locus-crest-cue {
+    color: var(--zivo-ink-quiet);
+    margin: 0 0 var(--zivo-gutter-lg);
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: 1.55;
+    max-width: 36rem;
+  }
+
+  .zivo-locus-roster {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+    gap: var(--zivo-gutter-md);
+    width: 100%;
+  }
+
+  .zivo-locus-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-sm);
+    height: 100%;
+    padding: var(--zivo-gutter-lg);
+    border: var(--zivo-rim-tile);
+    border-radius: var(--zivo-corner-mid);
+    background: var(--zivo-skin-opaque-tile);
+    box-shadow: 0 1px 0 rgba(26, 26, 26, 0.03);
+    transition:
+      border-color var(--zivo-ease-quick),
+      box-shadow var(--zivo-ease-quick);
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--zivo-tone-main) 28%, var(--zivo-edge-tile));
+      box-shadow: var(--zivo-shade-sml);
+    }
+  }
+
+  .zivo-locus-tile-crest {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--zivo-gutter-md);
+  }
+
+  .zivo-locus-tile-caption {
+    align-self: flex-start;
+    margin-bottom: 0.1rem;
+  }
+
+  .zivo-locus-tile-basebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: var(--zivo-gutter-sm);
+    border-top: var(--zivo-rim-tile);
+    flex-shrink: 0;
+  }
+
+  .zivo-locus-tile-basebar--gapfill {
+    padding: 0;
+    border-top: none;
+  }
+
+  .zivo-locus-chipmark {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--zivo-corner-entire);
+    font-size: 0.68rem;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .zivo-locus-chipmark--caption {
+    color: var(--zivo-ink-quiet);
+    background: var(--zivo-skin-opaque-core);
+    border: var(--zivo-rim-tile);
+  }
+
+  .zivo-locus-chipmark--freight {
+    color: var(--zivo-tone-main);
+    background: color-mix(in srgb, var(--zivo-tone-main) 8%, var(--zivo-skin-opaque-core));
+    border: 1px solid color-mix(in srgb, var(--zivo-tone-main) 16%, var(--zivo-edge-tile));
+  }
+
+  .zivo-locus-chipmark--invoice {
+    color: var(--zivo-tone-highlight);
+    background: color-mix(in srgb, var(--zivo-tone-highlight) 8%, var(--zivo-skin-opaque-core));
+    border: 1px solid color-mix(in srgb, var(--zivo-tone-highlight) 16%, var(--zivo-edge-tile));
+  }
+
+  .zivo-locus-tile-acts {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.15rem;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .zivo-locus-tile-act-ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zivo-gap-4);
+    padding: 0.2rem 0.45rem;
+    border: none;
+    border-radius: var(--zivo-corner-sml);
+    background: transparent;
+    color: var(--zivo-ink-quiet);
+    font-family: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--zivo-ease-quick),
+      background-color var(--zivo-ease-quick);
+
+    svg {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+
+    &:hover {
+      color: var(--zivo-tone-highlight);
+      background: color-mix(in srgb, var(--zivo-tone-main) 6%, var(--zivo-skin-opaque-core));
+    }
+  }
+
+  .zivo-locus-tile-act-ctl--risk:hover {
+    color: #9a3b32;
+    background: rgba(154, 59, 50, 0.08);
+  }
+
+  .zivo-locus-tile-reach {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .zivo-locus-tile-titletext {
+    margin: 0;
+    color: var(--zivo-ink);
+    font-size: var(--zivo-glyph-scale-md);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .zivo-locus-tile-handset {
+    margin: 0;
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: 1.4;
+  }
+
+  .zivo-locus-tile-locus {
+    flex: 1;
+    margin: 0;
+    padding-top: var(--zivo-gutter-sm);
+    border-top: var(--zivo-rim-tile);
+    font-style: normal;
+
+    p {
+      margin: 0;
+      color: var(--zivo-ink-quiet);
+      font-size: var(--zivo-glyph-scale-sm);
+      line-height: 1.55;
+      word-break: break-word;
+
+      & + p {
+        margin-top: 0.15rem;
+      }
+    }
+  }
+
+  .zivo-locus-vacant-mode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zivo-gutter-md);
+    padding: var(--zivo-gutter-2xl) var(--zivo-gutter-lg);
+    border: 1px dashed var(--zivo-edge);
+    border-radius: var(--zivo-corner-mid);
+    background: var(--zivo-skin-opaque-tile);
+    text-align: center;
+  }
+
+  .zivo-locus-vacant-mode-glyphicon {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+    color: color-mix(in srgb, var(--zivo-tone-main) 55%, var(--zivo-ink-quiet));
+  }
+
+  .zivo-locus-vacant-mode-wording {
+    margin: 0;
+    max-width: 18rem;
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: 1.55;
+  }
+
+  /* Address chip labels */
+  .zivo-locus-tile-labeltags {
+    display: flex;
+    gap: var(--zivo-gutter-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--zivo-gutter-md);
+  }
+
+  .zivo-locus-pillmark {
+    font-weight: var(--zivo-glyph-mass-regular) !important;
+    font-size: var(--zivo-glyph-scale-xs) !important;
+    height: 24px !important;
+  }
+
+  .zivo-locus-pillmark--caption {
+    background: var(--zivo-skin-opaque-tile) !important;
+    color: var(--zivo-ink-quiet) !important;
+    border: var(--zivo-rim-tile) !important;
+  }
+
+  .zivo-locus-pillmark--freight {
+    background: var(--zivo-tone-main) !important;
+    color: #fff !important;
+  }
+
+  .zivo-locus-pillmark--invoice {
+    background: var(--zivo-tone-highlight) !important;
+    color: #fff !important;
+  }
+
+  .zivo-locus-tile-core {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--zivo-gutter-md);
+  }
+
+  .zivo-locus-tile-facts {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .zivo-locus-tile-stroke {
+    color: var(--zivo-ink-quiet) !important;
+    line-height: 1.6 !important;
+  }
+
+  .zivo-locus-tile-act {
+    color: var(--zivo-ink-quiet) !important;
+
+    &:hover {
+      color: var(--zivo-tone-main) !important;
+      background-color: color-mix(in srgb, var(--zivo-tone-main) 8%, transparent) !important;
+    }
+  }
+
+  .zivo-locus-vacant,
+  .zivo-locus-waitingload {
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+}

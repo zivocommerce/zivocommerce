@@ -1,0 +1,326 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-shelves-mesh-v2 {
+    .zivo-shelf-tile.zivo-pile-tile.MuiCard-root {
+      position: relative;
+      max-width: none !important;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      background-color: var(--zivo-shelf-core) !important;
+      background-image: none !important;
+      border: var(--zivo-rim) !important;
+      border-radius: var(--zivo-corner-mid) !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
+      transition: background-color var(--zivo-ease-quick), border-color var(--zivo-ease-quick) !important;
+
+      &:hover {
+        transform: none;
+        background-color: #f3f0eb !important;
+        box-shadow: none !important;
+      }
+    }
+
+    .zivo-shelf-tile-tapzone {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .zivo-shelf-tile__photo,
+    .zivo-shelf-tile__photo.zivo-pile-tile__photo {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--zivo-shelf-photoarea);
+      border-bottom: none !important;
+    }
+
+    .zivo-shelf-tile-photoarea--gone .zivo-shelf-tile-photo {
+      filter: grayscale(100%);
+    }
+
+    /* A wash rather than img opacity, which the hover-swap rules own. */
+    .zivo-shelf-tile-photoarea--gone::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+    }
+
+    .zivo-shelf-tile-gone-caption {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 2;
+      transform: translate(-50%, -50%);
+      padding: var(--zivo-gap-8) 1.1rem;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--zivo-tone-highlight);
+      border: 1px solid var(--zivo-tone-highlight);
+      font-family: var(--zivo-glyph-stack);
+      font-size: 0.75rem;
+      font-weight: var(--zivo-glyph-mass-heavy);
+      letter-spacing: 0.14em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .zivo-shelf-tile--gone .zivo-shelf-tile-titletext,
+    .zivo-shelf-tile--gone .zivo-shelf-tile-cost {
+      color: var(--zivo-ink-quiet);
+    }
+
+    .zivo-shelf-tile-photo {
+      object-fit: contain;
+    }
+
+    .zivo-shelf-tile-photoarea--with-float .zivo-shelf-tile-photo {
+      transition: opacity 0.35s ease;
+    }
+
+    .zivo-shelf-tile-photoarea--with-float .zivo-shelf-tile-photo--mainish {
+      opacity: 1;
+    }
+
+    .zivo-shelf-tile-photoarea--with-float .zivo-shelf-tile-photo--float {
+      opacity: 0;
+    }
+
+    .zivo-shelf-tile-photoarea--with-float.zivo-flag-floating .zivo-shelf-tile-photo--mainish,
+    .zivo-shelf-tile:hover .zivo-shelf-tile-photoarea--with-float .zivo-shelf-tile-photo--mainish {
+      opacity: 0;
+    }
+
+    .zivo-shelf-tile-photoarea--with-float.zivo-flag-floating .zivo-shelf-tile-photo--float,
+    .zivo-shelf-tile:hover .zivo-shelf-tile-photoarea--with-float .zivo-shelf-tile-photo--float {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .zivo-shelf-tile-photoarea--with-float .zivo-shelf-tile-photo--float {
+        display: none;
+      }
+
+      .zivo-shelf-tile-photoarea--with-float .zivo-shelf-tile-photo--mainish {
+        opacity: 1 !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .zivo-shelf-tile-photoarea--with-float .zivo-shelf-tile-photo {
+        transition: none;
+      }
+    }
+
+    /* Top-right wishlist heart — show on cover hover */
+    .zivo-shelf-tile-savelist.MuiIconButton-root {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      color: var(--zivo-tone-highlight) !important;
+      background: rgba(255, 255, 255, 0.72) !important;
+      border-radius: var(--zivo-corner-entire) !important;
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        background-color var(--zivo-ease-quick),
+        color var(--zivo-ease-quick);
+
+      .MuiSvgIcon-root {
+        font-size: 1.05rem;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.95) !important;
+      }
+
+      &.zivo-flag-lit {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        color: var(--zivo-tone-highlight) !important;
+      }
+    }
+
+    .zivo-shelf-tile:hover .zivo-shelf-tile-savelist.MuiIconButton-root {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    @media (hover: none) {
+      .zivo-shelf-tile-savelist.MuiIconButton-root {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
+    }
+
+    .zivo-shelf-tile-core.MuiCardContent-root,
+    .zivo-shelf-tile .zivo-pile-tile__core {
+      display: flex;
+      flex-direction: column;
+      gap: var(--zivo-gutter-sm);
+      flex: 1;
+      padding: var(--zivo-inset-tile) !important;
+      background-color: var(--zivo-shelf-core) !important;
+      background-image: none !important;
+      border-top: none !important;
+
+      &:last-child {
+        padding-bottom: var(--zivo-gap-16) !important;
+      }
+    }
+
+    .zivo-shelf-tile-asideinfo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .zivo-shelf-tile-titletext {
+      margin: 0;
+      font-family: var(--zivo-glyph-tile-heading-stack);
+      font-size: var(--zivo-glyph-tile-heading-scale);
+      font-weight: var(--zivo-glyph-tile-heading-mass);
+      letter-spacing: var(--zivo-glyph-tile-heading-kern);
+      line-height: var(--zivo-glyph-tile-heading-rhythm);
+      color: var(--zivo-glyph-tile-heading-hue);
+      text-transform: none;
+      word-break: break-word;
+    }
+
+    .zivo-shelf-tile-labeltags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--zivo-gap-6);
+      margin-top: 0.15rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .zivo-shelf-tile-chipmark-v2 {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      padding: var(--zivo-gap-4) var(--zivo-gap-8);
+      border-radius: var(--zivo-corner-sml);
+      background: var(--zivo-fill-lane);
+      color: var(--zivo-tone-highlight);
+      border: var(--zivo-rim);
+      font-family: var(--zivo-glyph-stack);
+      font-size: 0.625rem;
+      font-weight: var(--zivo-glyph-mass-heavy);
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    a.zivo-shelf-tile-chipmark-v2:hover,
+    a.zivo-shelf-tile-chipmark-v2:focus-visible {
+      border-color: var(--zivo-tone-highlight);
+      color: var(--zivo-tone-highlight);
+    }
+
+    .zivo-shelf-tile-chipmark--markdown {
+      background: var(--zivo-tone-highlight);
+      color: #fff;
+      border-color: var(--zivo-tone-highlight);
+    }
+
+    .zivo-shelf-tile-basebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--zivo-gutter-sm);
+      margin-top: auto;
+    }
+
+    .zivo-shelf-tile-cost-rank {
+      display: flex;
+      align-items: baseline;
+      gap: var(--zivo-gap-8);
+      min-width: 0;
+    }
+
+    .zivo-shelf-tile-cost {
+      font-family: var(--zivo-glyph-cost-stack);
+      font-size: var(--zivo-glyph-cost-scale);
+      font-weight: var(--zivo-glyph-cost-mass);
+      letter-spacing: var(--zivo-glyph-cost-kern);
+      line-height: var(--zivo-glyph-cost-rhythm);
+      color: var(--zivo-glyph-cost-hue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zivo-shelf-tile-cost-priorcost {
+      color: var(--zivo-ink-quiet);
+      font-size: var(--zivo-glyph-scale-xs);
+      text-decoration: line-through;
+    }
+
+    .zivo-shelf-tile-insert.MuiIconButton-root {
+      position: relative;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      padding: 0;
+      color: var(--zivo-tone-highlight) !important;
+      background: transparent !important;
+      border: var(--zivo-rim) !important;
+      border-radius: var(--zivo-corner-entire) !important;
+      transition: background-color var(--zivo-ease-quick), border-color var(--zivo-ease-quick), color var(--zivo-ease-quick);
+
+      .MuiSvgIcon-root {
+        font-size: 1.1rem;
+      }
+
+      &:hover {
+        background: var(--zivo-tone-main) !important;
+        border-color: var(--zivo-tone-main) !important;
+        color: #fff !important;
+      }
+    }
+  }
+
+  @media (max-width: 767px) {
+    .zivo-shelves-mesh-v2 {
+      .zivo-shelf-tile-core.MuiCardContent-root {
+        padding: 0.9rem 0.85rem var(--zivo-gap-16) !important;
+
+        &:last-child {
+          padding-bottom: var(--zivo-gap-16) !important;
+        }
+      }
+
+      .zivo-shelf-tile-savelist.MuiIconButton-root,
+      .zivo-shelf-tile-insert.MuiIconButton-root {
+        width: 30px;
+        height: 30px;
+      }
+    }
+  }
+}

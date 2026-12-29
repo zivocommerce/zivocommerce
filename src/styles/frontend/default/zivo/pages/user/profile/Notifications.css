@@ -1,0 +1,162 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-persona-labeltag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--zivo-corner-entire);
+    font-size: var(--zivo-glyph-scale-xs);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    white-space: nowrap;
+    line-height: 1.4;
+    border: 1px solid transparent;
+  }
+
+  .zivo-persona-labeltag--unseen {
+    background: color-mix(in srgb, var(--zivo-tone-main) 12%, transparent);
+    color: var(--zivo-tone-main);
+    border-color: color-mix(in srgb, var(--zivo-tone-main) 16%, transparent);
+  }
+
+  .zivo-persona-labeltag--platform {
+    background: rgba(107, 58, 42, 0.1);
+    color: var(--zivo-tone-highlight);
+    border-color: rgba(107, 58, 42, 0.14);
+  }
+
+  .zivo-persona-labeltag--dealoffer {
+    background: color-mix(in srgb, var(--zivo-tone-alt) 18%, transparent);
+    color: #7a5f12;
+    border-color: color-mix(in srgb, var(--zivo-tone-alt) 28%, transparent);
+  }
+
+  .zivo-persona-labeltag--purchase {
+    background: rgba(40, 100, 160, 0.12);
+    color: #285a8a;
+    border-color: rgba(40, 100, 160, 0.18);
+  }
+
+  .zivo-ping-utensilrail--inlaid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zivo-gutter-md);
+    margin-bottom: var(--zivo-gutter-md);
+  }
+
+  .zivo-ping-stamp-seen-ctl {
+    color: var(--zivo-tone-highlight) !important;
+    border-color: var(--zivo-edge) !important;
+    text-transform: none !important;
+    background: rgba(255, 255, 255, 0.55) !important;
+
+    &:hover {
+      border-color: var(--zivo-tone-alt) !important;
+      background: var(--zivo-skin-hearth-firm) !important;
+    }
+  }
+  /* ===== Notifications ===== */
+
+  .zivo-ping-roster {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-md);
+  }
+
+  .zivo-ping-entryitem {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zivo-gutter-md);
+    width: 100%;
+    text-align: left;
+    padding: var(--zivo-gutter-lg);
+    font-family: inherit;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid color-mix(in srgb, var(--zivo-tone-alt) 28%, transparent);
+    border-left: 4px solid color-mix(in srgb, var(--zivo-tone-alt) 50%, transparent);
+    border-radius: var(--zivo-corner-sml);
+    cursor: pointer;
+    transition:
+      box-shadow var(--zivo-ease-quick),
+      border-color var(--zivo-ease-quick),
+      background var(--zivo-ease-quick);
+
+    &:hover {
+      box-shadow: var(--zivo-shade-mid);
+      border-color: color-mix(in srgb, var(--zivo-tone-alt) 55%, transparent);
+      border-left-color: var(--zivo-tone-alt);
+      background: rgba(255, 252, 245, 0.95);
+    }
+
+    &.zivo-flag-unseen {
+      border-color: color-mix(in srgb, var(--zivo-tone-alt) 45%, transparent);
+      border-left-color: var(--zivo-tone-alt);
+      border-left-width: 5px;
+      background: rgba(255, 252, 245, 0.98);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--zivo-tone-alt) 12%, transparent);
+    }
+  }
+
+  .zivo-ping-entryitem-glyphicon {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-skin-opaque-tile);
+    border: var(--zivo-rim-tile);
+    color: var(--zivo-tone-main);
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  .zivo-ping-entryitem-core {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .zivo-ping-entryitem-crest {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--zivo-gutter-sm);
+    margin-bottom: var(--zivo-gutter-xs);
+  }
+
+  .zivo-ping-entryitem-headingtext {
+    color: var(--zivo-tone-highlight);
+    font-size: var(--zivo-glyph-scale-md);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    line-height: 1.4;
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .zivo-ping-entryitem-glance {
+    margin: 0 0 var(--zivo-gutter-sm);
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: var(--zivo-stroke-tall-ground);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .zivo-ping-entryitem-asideinfo {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-sm);
+    flex-wrap: wrap;
+  }
+
+  .zivo-ping-entryitem-clock {
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-xs);
+  }
+}

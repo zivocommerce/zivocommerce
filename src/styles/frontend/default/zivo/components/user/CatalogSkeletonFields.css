@@ -1,0 +1,31 @@
+/* Shared by product, blog, category and wishlist placeholders. */
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-bones-headingtext {
+    height: 32px;
+    width: 70%;
+    border-radius: var(--zivo-corner-sml);
+    margin-bottom: var(--zivo-gutter-md);
+  }
+
+  .zivo-bones-asideinfo {
+    height: 20px;
+    width: 40%;
+    border-radius: var(--zivo-corner-sml);
+    margin-bottom: var(--zivo-gutter-md);
+  }
+
+  .zivo-bones-cost {
+    height: 36px;
+    width: 30%;
+    border-radius: var(--zivo-corner-sml);
+    margin-bottom: var(--zivo-gutter-md);
+  }
+
+  .zivo-bones-blurb {
+    height: 60px;
+    width: 100%;
+    border-radius: var(--zivo-corner-sml);
+    margin-bottom: var(--zivo-gutter-lg);
+  }
+}

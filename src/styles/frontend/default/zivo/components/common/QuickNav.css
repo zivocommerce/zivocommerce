@@ -1,0 +1,109 @@
+@keyframes zivo-pointer-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-swift-guide-holder {
+    max-width: var(--zivo-holder-peak);
+    margin: 0 auto;
+    padding: var(--zivo-gutter-lg) var(--zivo-holder-inset);
+  }
+
+  .zivo-swift-guide-crest {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zivo-gutter-md);
+    margin-bottom: var(--zivo-gutter-lg);
+    padding-bottom: var(--zivo-gutter-md);
+    border-bottom: var(--zivo-rim);
+  }
+
+  .zivo-swift-guide-crest-west {
+    display: flex;
+    align-items: baseline;
+    gap: var(--zivo-gutter-md);
+  }
+
+  .zivo-swift-guide-headline {
+    margin: 0;
+    font-family: var(--zivo-glyph-chunk-heading-stack);
+    font-size: var(--zivo-glyph-chunk-heading-scale);
+    font-weight: var(--zivo-glyph-chunk-heading-mass);
+    letter-spacing: var(--zivo-glyph-chunk-heading-kern);
+    line-height: var(--zivo-glyph-chunk-heading-rhythm);
+    color: var(--zivo-glyph-chunk-heading-hue);
+  }
+
+  /* ===== View more ===== */
+
+  .zivo-lookat-extra-anchor {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zivo-gutter-xs);
+    color: var(--zivo-tone-alt);
+    font-size: var(--zivo-glyph-scale-sm);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    padding: var(--zivo-gutter-xs) var(--zivo-gutter-lg);
+    border: 1px solid var(--zivo-tone-main);
+    border-radius: var(--zivo-corner-sml);
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+    transition: background var(--zivo-ease-quick), color var(--zivo-ease-quick), transform var(--zivo-ease-quick);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.6s ease;
+    }
+
+    &:hover::before {
+      left: 100%;
+    }
+
+    &::after {
+      content: '→';
+      display: inline-block;
+      animation: zivo-pointer-drift 1.5s ease-in-out infinite;
+    }
+
+    &:hover {
+      background: var(--zivo-tone-main);
+      color: #ffffff;
+      opacity: 0.92;
+    }
+  }
+
+  /* ===== Responsive ===== */
+
+  @media (max-width: 767px) {
+    .zivo-swift-guide-holder {
+      padding: var(--zivo-gutter-lg) var(--zivo-holder-inset);
+    }
+
+    .zivo-swift-guide-crest {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--zivo-gutter-sm);
+    }
+
+    .zivo-swift-guide-crest-west {
+      flex-direction: column;
+      gap: var(--zivo-gutter-xs);
+    }
+  }
+}

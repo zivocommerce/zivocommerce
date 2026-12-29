@@ -1,0 +1,220 @@
+/* Ticket composer & chat attachments — MUI Portal / shared user+admin */
+
+.zivo-casefile-writerbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zivo-gap-10);
+}
+
+.zivo-casefile-writerbox-glances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zivo-gap-8);
+}
+
+.zivo-casefile-writerbox-glance {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--zivo-corner-lrg);
+  overflow: hidden;
+  border: var(--zivo-rim);
+  background: #fff;
+}
+
+.zivo-casefile-writerbox-glance img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zivo-casefile-writerbox-glance-drop {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--zivo-corner-entire);
+  background: rgba(42, 31, 20, 0.72);
+  color: #fff;
+  cursor: pointer;
+}
+
+.zivo-casefile-writerbox-utensilrail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zivo-gap-8);
+}
+
+.zivo-casefile-writerbox-utensils {
+  display: flex;
+  align-items: center;
+  gap: var(--zivo-gap-2);
+}
+
+.zivo-casefile-writerbox-utensil-ctl {
+  color: var(--zivo-tone-highlight) !important;
+}
+
+.zivo-casefile-writerbox-utensil-ctl:hover {
+  background: color-mix(in srgb, var(--zivo-tone-main) 8%, transparent) !important;
+}
+
+.zivo-casefile-writerbox-glyph-enclose {
+  position: relative;
+}
+
+.zivo-casefile-writerbox-glyph-pane {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--zivo-gap-2);
+  width: 204px;
+  padding: var(--zivo-gap-8);
+  border: var(--zivo-rim);
+  border-radius: var(--zivo-corner-xlrg);
+  background: var(--zivo-fill-canvas);
+  box-shadow: 0 6px 20px rgba(42, 31, 20, 0.14);
+}
+
+.zivo-casefile-writerbox-glyph-ctl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: var(--zivo-corner-mid);
+  background: transparent;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.zivo-casefile-writerbox-glyph-ctl:hover {
+  background: color-mix(in srgb, var(--zivo-tone-main) 8%, transparent);
+}
+
+.zivo-casefile-talk-annexes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zivo-gap-8);
+  margin-top: var(--zivo-gap-8);
+}
+
+.zivo-casefile-talk-annex {
+  display: block;
+  width: 140px;
+  height: 140px;
+  padding: 0;
+  border: none;
+  border-radius: var(--zivo-corner-lrg);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--zivo-tone-main) 12%, transparent);
+  transition: box-shadow 0.15s ease;
+  cursor: pointer;
+  background: #fff;
+}
+
+.zivo-casefile-talk-annex:hover {
+  box-shadow: 0 4px 12px rgba(42, 31, 20, 0.12);
+}
+
+.zivo-casefile-talk-annex img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zivo-casefile-talk-annex--waitingload {
+  background: linear-gradient(
+    90deg,
+    var(--zivo-fill-lane) 0%,
+    #ebe0d0 50%,
+    var(--zivo-fill-lane) 100%
+  );
+  cursor: default;
+}
+
+.zivo-casefile-talk-annex--fault {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--zivo-ink-quiet);
+  cursor: default;
+}
+
+.zivo-casefile-photo-viewer .MuiBackdrop-root {
+  background-color: var(--zivo-skin-veil) !important;
+}
+
+.zivo-casefile-photo-viewer .MuiDialog-paper {
+  max-width: min(92vw, 960px) !important;
+  max-height: 92vh !important;
+  margin: var(--zivo-gap-16) !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.zivo-casefile-photo-viewer-shut {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  z-index: 2;
+  background: rgba(20, 14, 10, 0.65) !important;
+  color: #fff !important;
+}
+
+.zivo-casefile-photo-viewer-shut:hover {
+  background: rgba(20, 14, 10, 0.85) !important;
+}
+
+.zivo-casefile-photo-viewer-photo {
+  display: block;
+  max-width: min(92vw, 960px);
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--zivo-corner-xlrg);
+  object-fit: contain;
+  background: #fff;
+}
+
+.zivo-staff-shell .zivo-casefile-writerbox-utensil-ctl {
+  color: var(--admin-text-secondary) !important;
+}
+
+.zivo-staff-shell .zivo-casefile-writerbox-glyph-pane {
+  background: var(--admin-card-bg);
+  border-color: var(--admin-border);
+}
+
+.zivo-staff-shell .zivo-casefile-talk-annex {
+  border-color: var(--admin-border);
+}
+
+@media (max-width: 600px) {
+  .zivo-casefile-writerbox-utensilrail {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .zivo-casefile-writerbox-glyph-pane {
+    left: auto;
+    right: 0;
+  }
+}

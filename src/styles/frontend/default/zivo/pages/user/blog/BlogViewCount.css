@@ -1,0 +1,16 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-notes-lookat-tally--fresh {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem var(--zivo-gap-8);
+    font-size: var(--zivo-glyph-scale-xs);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: var(--zivo-tone-main);
+    background: color-mix(in srgb, var(--zivo-tone-main) 10%, var(--zivo-fill-canvas));
+    border: 1px solid color-mix(in srgb, var(--zivo-tone-main) 28%, transparent);
+    border-radius: var(--zivo-corner-sml);
+  }
+}

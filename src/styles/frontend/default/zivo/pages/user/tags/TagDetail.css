@@ -1,0 +1,80 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-labeltag-specsheet-blurb {
+    text-align: center;
+    margin-bottom: var(--zivo-gutter-xl);
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-md);
+    line-height: var(--zivo-stroke-tall-ground);
+  }
+
+  .zivo-offer-status {
+    margin-top: var(--zivo-gutter-lg);
+  }
+
+  .zivo-offer-status .zivo-bandsec-headingtext {
+    margin: 0 0 var(--zivo-gutter-xl);
+    text-align: center;
+    font-family: var(--zivo-glyph-chunk-heading-stack);
+    font-size: var(--zivo-glyph-chunk-heading-scale);
+    font-weight: var(--zivo-glyph-chunk-heading-mass);
+    letter-spacing: var(--zivo-glyph-chunk-heading-kern);
+    line-height: var(--zivo-glyph-chunk-heading-rhythm);
+    color: var(--zivo-glyph-chunk-heading-hue);
+  }
+
+  .zivo-labeltag-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-sm);
+    height: 100%;
+    min-height: 9.5rem;
+    padding: var(--zivo-gutter-md);
+    background: var(--zivo-fill-matter);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: var(--zivo-shade-tile);
+    transition: transform var(--zivo-ease-quick), box-shadow var(--zivo-ease-quick);
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--zivo-shade-mid);
+    }
+
+    &.zivo-bones {
+      min-height: 9.5rem;
+      background: var(--zivo-fill-lane);
+      box-shadow: none;
+      pointer-events: none;
+    }
+  }
+
+  .zivo-labeltag-tile-chipcolor {
+    display: block;
+    width: 100%;
+    height: 8px;
+    border-radius: var(--zivo-corner-sml);
+  }
+
+  .zivo-labeltag-tile-titletext {
+    color: var(--zivo-tone-highlight);
+    font-family: var(--zivo-glyph-stack);
+    font-size: var(--zivo-glyph-scale-md);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+  }
+
+  .zivo-labeltag-tile-blurb {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    flex: none;
+    max-height: calc(1.45em * 3);
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: 1.45;
+  }
+}

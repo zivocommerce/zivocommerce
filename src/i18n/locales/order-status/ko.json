@@ -1,0 +1,31 @@
+{
+  "orderStatus": {
+    "PENDING_PAYMENT": "결제 대기",
+    "PROCESSING": "처리 중",
+    "READY_FOR_PICKUP": "수령 가능",
+    "SHIPPED": "배송 중",
+    "PARTIALLY_SHIPPED": "부분 배송",
+    "DELIVERED": "배송 완료",
+    "COMPLETED": "주문 완료",
+    "CANCELLED": "주문 취소",
+    "EXPIRED": "만료됨"
+  },
+  "paymentStatus": {
+    "PENDING": "결제 대기 중",
+    "PAID": "결제 완료",
+    "FAILED": "결제 실패",
+    "CANCELLED": "결제 취소"
+  },
+  "shipmentStatus": {
+    "PENDING": "상품 준비 중",
+    "SHIPPED": "배송 시작",
+    "IN_TRANSIT": "배송 중",
+    "OUT_FOR_DELIVERY": "배송 출발",
+    "DELIVERED": "배송 완료",
+    "FAILED": "배송 실패",
+    "RETURNED": "반송 완료"
+  },
+  "common": {
+    "all": "전체"
+  }
+}

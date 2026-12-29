@@ -1,0 +1,163 @@
+.zivo-phone-slideout {
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 48px));
+  background-color: color-mix(in srgb, var(--zivo-fill-lane) 72%, var(--zivo-fill-canvas)) !important;
+  background-image: var(--zivo-skin-leaf-grain) !important;
+  background-size: var(--zivo-skin-leaf-grain-scale) !important;
+  background-repeat: repeat !important;
+  color: var(--zivo-ink) !important;
+}
+
+.zivo-phoneui-slideout-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.zivo-phoneui-slideout-shut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(4px, env(safe-area-inset-top)) 8px 8px 16px;
+}
+
+.zivo-phoneui-slideout-mark {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.zivo-phoneui-slideout-markimg {
+  width: auto;
+  height: 24px;
+  object-fit: contain;
+}
+
+.zivo-phone-slideout .zivo-phoneui-slideout-shut-ctl {
+  border: var(--zivo-rim);
+  border-radius: var(--zivo-corner-mid);
+  color: var(--zivo-ink);
+}
+
+.zivo-phoneui-slideout-core {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.zivo-phoneui-slideout-search {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border: var(--zivo-rim);
+  background: var(--zivo-skin-opaque-core);
+}
+
+.zivo-phoneui-slideout-search:focus-within {
+  outline: 2px solid var(--zivo-tone-main);
+}
+
+.zivo-phoneui-slideout-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px 0 0;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--zivo-ink);
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+
+.zivo-phoneui-slideout-search input::placeholder {
+  color: var(--zivo-ink-quiet);
+}
+
+.zivo-phone-slideout .MuiListItem-root,
+.zivo-phoneui-slideout-account a {
+  min-height: 48px;
+  padding-inline-end: 0;
+  color: var(--zivo-ink);
+  text-decoration: none;
+}
+
+.zivo-phone-slideout nav > div > .MuiListItem-root {
+  padding-inline-start: 0;
+  border: 0;
+  background: transparent;
+}
+
+.zivo-phone-slideout .MuiListItemText-primary,
+.zivo-phoneui-slideout-account a {
+  font-family: var(--zivo-glyph-stack);
+  font-size: 1rem;
+  font-weight: var(--zivo-glyph-mass-midmass);
+}
+
+.zivo-phoneui-slideout-account {
+  border-top: var(--zivo-rim);
+  padding-block: 10px;
+}
+
+.zivo-phoneui-slideout-account a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline-start: 4px;
+}
+
+.zivo-phoneui-slideout-account svg,
+.zivo-phoneui-slideout-search .MuiIconButton-root {
+  color: var(--zivo-tone-main);
+}
+
+.zivo-phoneui-slideout-account svg {
+  font-size: 22px;
+}
+
+.zivo-phoneui-slideout-maker {
+  display: flex;
+  align-items: center;
+  gap: var(--zivo-gap-10);
+  width: 100%;
+  min-width: 0;
+}
+
+.zivo-phoneui-slideout-maker .zivo-storefrontsite-guide-maker-stamp {
+  width: 40px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #2f3c45;
+}
+
+.zivo-phoneui-slideout-maker .zivo-storefrontsite-guide-maker-markimg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zivo-phoneui-slideout-maker .zivo-storefrontsite-guide-maker-spare {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--zivo-fill-lane);
+  color: var(--zivo-tone-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.zivo-phoneui-slideout-maker .MuiListItemText-primary {
+  white-space: normal;
+}

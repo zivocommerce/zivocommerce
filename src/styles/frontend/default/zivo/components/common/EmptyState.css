@@ -1,0 +1,20 @@
+/* Also rendered by CtaBanner and MobileDrawer away from home. */
+.zivo-shell[data-theme="zivo"] {
+  .zivo-start-vacant-headingtext {
+    margin: 0 0 var(--zivo-gutter-sm);
+    font-family: var(--zivo-glyph-chunk-heading-stack);
+    font-size: var(--zivo-glyph-chunk-heading-scale);
+    font-weight: var(--zivo-glyph-chunk-heading-mass);
+    letter-spacing: var(--zivo-glyph-chunk-heading-kern);
+    line-height: var(--zivo-glyph-chunk-heading-rhythm);
+    color: var(--zivo-glyph-chunk-heading-hue);
+  }
+
+  .zivo-start-vacant-blurb {
+    margin: 0 auto var(--zivo-gutter-lg);
+    max-width: 32rem;
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: var(--zivo-stroke-tall-ground);
+    color: var(--zivo-ink-quiet);
+  }
+}

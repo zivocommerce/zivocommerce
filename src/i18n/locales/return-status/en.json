@@ -1,0 +1,12 @@
+{
+  "returnStatus": {
+    "PENDING": "Pending Review",
+    "AWAITING_RETURN": "Awaiting Return",
+    "RETURN_RECEIVED": "Return Received",
+    "EXCHANGE_PROCESSING": "Exchange Processing",
+    "EXCHANGE_SHIPPED": "Exchange Shipped",
+    "COMPLETED": "Completed",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled"
+  }
+}

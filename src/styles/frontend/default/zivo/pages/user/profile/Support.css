@@ -1,0 +1,410 @@
+.zivo-shell[data-theme="zivo"] {
+  /* ===== Support tickets ===== */
+
+  .zivo-helpdesk-casefile-roster {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-md);
+    margin-top: var(--zivo-gutter-md);
+  }
+
+  .zivo-persona-roster-flip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2em;
+    width: 100%;
+    margin: 0;
+    padding: var(--zivo-gutter-sm) 0 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--zivo-tone-highlight);
+    font-family: inherit;
+    font-size: var(--zivo-glyph-scale-sm);
+    letter-spacing: 0.04em;
+
+    .MuiSvgIcon-root {
+      font-size: 1.15em;
+    }
+
+    &:hover {
+      color: var(--zivo-tone-main);
+    }
+  }
+
+  .zivo-helpdesk-casefile-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zivo-gutter-md);
+    border: var(--zivo-rim);
+    border-left: 4px solid color-mix(in srgb, var(--zivo-tone-main) 35%, transparent);
+    border-radius: var(--zivo-corner-sml);
+    padding: var(--zivo-gutter-lg);
+    background: rgba(240, 234, 218, 0.75);
+    cursor: pointer;
+    transition: box-shadow var(--zivo-ease-quick), border-color var(--zivo-ease-quick);
+
+    &:hover {
+      box-shadow: var(--zivo-shade-mid);
+      border-color: var(--zivo-tone-main);
+      border-left-color: var(--zivo-tone-main);
+    }
+  }
+
+  .zivo-helpdesk-casefile-tile-glyphicon {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-skin-opaque-tile);
+    border: var(--zivo-rim-tile);
+    color: var(--zivo-tone-main);
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  .zivo-helpdesk-casefile-tile-core {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .zivo-helpdesk-casefile-crest {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--zivo-gutter-md);
+    margin-bottom: var(--zivo-gutter-sm);
+    padding-bottom: var(--zivo-gutter-sm);
+    border-bottom: 1px dashed color-mix(in srgb, var(--zivo-tone-main) 15%, transparent);
+  }
+
+  .zivo-helpdesk-casefile-headingtext {
+    color: var(--zivo-tone-highlight);
+    font-size: var(--zivo-glyph-scale-md);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    line-height: 1.4;
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .zivo-helpdesk-casefile-headingtext-enclose {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zivo-gutter-sm);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .zivo-helpdesk-casefile-unseen-pip {
+    width: 8px;
+    height: 8px;
+    margin-top: 0.45rem;
+    border-radius: var(--zivo-corner-entire);
+    background: #c62828;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px var(--zivo-skin-hearth);
+  }
+
+  .zivo-helpdesk-casefile-tile.zivo-flag-unseen {
+    border-color: rgba(198, 40, 40, 0.28);
+    border-left-color: var(--zivo-tone-main);
+    border-left-width: 5px;
+    box-shadow: 0 0 0 1px rgba(198, 40, 40, 0.08);
+  }
+
+  .zivo-helpdesk-casefile-asideinfo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zivo-gutter-xs) var(--zivo-gutter-md);
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-xs);
+    margin-bottom: var(--zivo-gutter-xs);
+  }
+
+  .zivo-helpdesk-casefile-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--zivo-corner-mid);
+    background: color-mix(in srgb, var(--zivo-tone-main) 8%, transparent);
+    color: var(--zivo-tone-highlight);
+  }
+
+  .zivo-helpdesk-casefile-clock {
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-xs);
+  }
+
+  .zivo-casefile-phase-chipmark {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--zivo-corner-entire);
+    font-size: var(--zivo-glyph-scale-xs);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+
+  .zivo-casefile-phase-chipmark--unfold {
+    background: rgba(180, 120, 20, 0.15);
+    color: #8a5a10;
+  }
+
+  .zivo-casefile-phase-chipmark--awaiting-staff {
+    background: color-mix(in srgb, var(--zivo-tone-main) 12%, transparent);
+    color: var(--zivo-tone-main);
+  }
+
+  .zivo-casefile-phase-chipmark--awaiting-member {
+    background: rgba(40, 100, 160, 0.12);
+    color: #285a8a;
+  }
+
+  .zivo-casefile-phase-chipmark--cleared {
+    background: rgba(40, 120, 60, 0.12);
+    color: #28643c;
+  }
+
+  .zivo-casefile-phase-chipmark--shut {
+    background: rgba(120, 120, 120, 0.12);
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-casefile-specsheet-screen {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .zivo-casefile-specsheet-tile {
+    background: var(--zivo-skin-hearth);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: var(--zivo-shade-tile);
+    padding: var(--zivo-gutter-xl);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .zivo-casefile-thread {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .zivo-persona-matter .zivo-waitingload-holder,
+  .zivo-casefile-specsheet-holder .zivo-waitingload-holder {
+    min-height: 240px;
+  }
+
+  .zivo-casefile-specsheet-crest {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--zivo-gutter-md);
+    margin-bottom: var(--zivo-gutter-lg);
+    padding-bottom: var(--zivo-gutter-md);
+    border-bottom: var(--zivo-rim);
+  }
+
+  .zivo-casefile-specsheet-headingtext {
+    color: var(--zivo-tone-highlight);
+    font-size: var(--zivo-glyph-scale-lg);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    margin: 0 0 var(--zivo-gutter-xs);
+  }
+
+  .zivo-casefile-specsheet-asideinfo {
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+
+  .zivo-casefile-talk-pane {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-sm);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .zivo-casefile-talk-bulletin {
+    margin: 0;
+    padding: 0.55rem var(--zivo-gap-12);
+    border-radius: var(--zivo-corner-sml);
+    background: rgba(40, 120, 60, 0.1);
+    border: 1px solid rgba(40, 120, 60, 0.18);
+    color: #2d6a42;
+    font-size: var(--zivo-glyph-scale-xs);
+    line-height: 1.6;
+  }
+
+  .zivo-casefile-talk-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-md);
+    height: clamp(280px, 45vh, 460px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--zivo-gutter-md);
+    background: rgba(240, 234, 218, 0.45);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-sml);
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+  }
+
+  .zivo-casefile-talk-orb {
+    max-width: 82%;
+    padding: var(--zivo-gutter-md);
+    border-radius: var(--zivo-corner-sml);
+    border: 1px solid color-mix(in srgb, var(--zivo-tone-main) 8%, transparent);
+  }
+
+  .zivo-casefile-talk-orb--own {
+    align-self: flex-end;
+    background: var(--zivo-skin-hearth-firm);
+    border-color: color-mix(in srgb, var(--zivo-tone-main) 18%, transparent);
+  }
+
+  .zivo-casefile-talk-orb--otherparty {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.75);
+  }
+
+  .zivo-casefile-talk-orb-asideinfo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zivo-gutter-xs) var(--zivo-gutter-sm);
+    margin-bottom: var(--zivo-gutter-xs);
+    font-size: var(--zivo-glyph-scale-xs);
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-casefile-talk-orb-writer {
+    font-weight: var(--zivo-glyph-mass-midmass);
+    color: var(--zivo-tone-highlight);
+  }
+
+  .zivo-casefile-talk-orb-core {
+    margin: 0 !important;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--zivo-ink);
+    line-height: 1.6;
+  }
+
+  .zivo-casefile-answer-crate {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-md);
+    padding-top: var(--zivo-gutter-md);
+    margin-top: var(--zivo-gutter-md);
+    border-top: var(--zivo-rim);
+    flex-shrink: 0;
+  }
+
+  .zivo-casefile-answer-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zivo-gutter-sm);
+  }
+
+  /* ===== Customer service ===== */
+
+  .zivo-buyer-helpdesk-crest {
+    margin-bottom: var(--zivo-gutter-lg);
+  }
+
+  .zivo-buyer-helpdesk-headingtext-rank {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-sm);
+    margin-bottom: var(--zivo-gutter-xs);
+  }
+
+  .zivo-buyer-helpdesk-headingtext {
+    color: var(--zivo-tone-highlight) !important;
+    font-weight: var(--zivo-glyph-mass-midmass) !important;
+  }
+
+  .zivo-buyer-helpdesk-blurb {
+    color: var(--zivo-ink-quiet) !important;
+    line-height: var(--zivo-stroke-tall-ground);
+  }
+
+  .zivo-buyer-helpdesk-panetabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .zivo-persona-bandsec-headingtext-rank .zivo-buyer-helpdesk-panetabs {
+    margin-left: 0.15rem;
+    padding-left: var(--zivo-gutter-md);
+    border-left: var(--zivo-rim-tile);
+  }
+
+  .zivo-buyer-helpdesk-panetab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.7rem;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: var(--zivo-ink-quiet);
+    font-family: inherit;
+    font-size: var(--zivo-glyph-scale-sm);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: none;
+    transition: color var(--zivo-ease-quick);
+
+    &:hover {
+      color: var(--zivo-ink);
+      background: none;
+    }
+
+    &.zivo-flag-lit {
+      color: var(--zivo-ink);
+      background: none;
+      box-shadow: none;
+    }
+  }
+
+  .zivo-buyer-helpdesk-panetab-tally {
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.75rem;
+    font-weight: var(--zivo-glyph-mass-regular);
+    line-height: 1;
+    opacity: 0.65;
+  }
+
+  .zivo-buyer-helpdesk-pane {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,128 @@
+.zivo-shell[data-theme="zivo"] {
+
+  /* ===== List grid (shared by products / categories / brands) ===== */
+
+  .zivo-shelves-mesh-v2,
+  .zivo-groups-mesh,
+  .zivo-makers-mesh,
+  .zivo-labeltags-mesh {
+    display: grid;
+    gap: var(--zivo-gutter-md);
+    padding: var(--zivo-gutter-sm) 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .zivo-shelves-mesh-v2,
+  .zivo-makers-mesh {
+    gap: var(--zivo-gutter-md);
+  }
+
+  .zivo-shelves-mesh-v2 > *,
+  .zivo-groups-mesh > *,
+  .zivo-makers-mesh > *,
+  .zivo-labeltags-mesh > * {
+    min-width: 0;
+  }
+
+  .zivo-shelves-mesh-2 { grid-template-columns: repeat(2, 1fr); }
+  .zivo-shelves-mesh-3 { grid-template-columns: repeat(3, 1fr); }
+  .zivo-shelves-mesh-4,
+  .zivo-groups-mesh {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .zivo-shelves-mesh-5 { grid-template-columns: repeat(5, 1fr); }
+
+  .zivo-makers-mesh {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .zivo-labeltags-mesh {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* ===== Card links (no underline) ===== */
+
+  a.zivo-group-tile,
+  a.zivo-maker-tile,
+  a.zivo-labeltag-tile {
+    text-decoration: none;
+    color: inherit;
+
+    &:hover,
+    &:focus,
+    &:visited {
+      text-decoration: none;
+      color: inherit;
+    }
+  }
+
+  /* ===== Unified card appearance ===== */
+
+  .zivo-group-tile,
+  .zivo-maker-tile {
+    background: var(--zivo-fill-matter);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: var(--zivo-shade-tile);
+    overflow: hidden;
+    cursor: pointer;
+    min-width: 0;
+    transition: transform var(--zivo-ease-quick), box-shadow var(--zivo-ease-quick);
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--zivo-shade-mid);
+    }
+  }
+
+  /* ===== Empty state ===== */
+
+  .zivo-shelves-vacant,
+  .zivo-group-roster-vacant,
+  .zivo-maker-vacant,
+  .zivo-maker-roster-vacant,
+  .zivo-labeltag-roster-vacant {
+    text-align: center;
+    padding: var(--zivo-gutter-3xl);
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-md);
+  }
+
+  /* ===== Responsive ===== */
+
+  @media (max-width: 1400px) {
+    .zivo-makers-mesh {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .zivo-makers-mesh {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .zivo-shelves-mesh-4,
+    .zivo-shelves-mesh-5,
+    .zivo-groups-mesh,
+    .zivo-makers-mesh,
+    .zivo-labeltags-mesh {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .zivo-shelves-mesh-2,
+    .zivo-shelves-mesh-3,
+    .zivo-shelves-mesh-4,
+    .zivo-shelves-mesh-5,
+    .zivo-groups-mesh,
+    .zivo-makers-mesh,
+    .zivo-labeltags-mesh {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--zivo-gutter-xs);
+    }
+  }
+}

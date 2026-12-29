@@ -1,0 +1,301 @@
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-slideout.MuiDrawer-paper {
+  width: min(400px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--zivo-skin-opaque-core) !important;
+  color: var(--zivo-ink);
+  box-sizing: border-box;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-crest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 0.75rem 0.9rem 1.15rem;
+  background: var(--zivo-skin-opaque-tile);
+  border-bottom: 1px solid var(--zivo-edge-tile);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-crest h2 {
+  margin: 0;
+  font-family: var(--zivo-glyph-stack);
+  font-size: 1.05rem;
+  font-weight: var(--zivo-glyph-mass-midmass);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-core {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 0.85rem 1rem 1rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-vacant {
+  margin: 2.5rem 0;
+  text-align: center;
+  color: var(--zivo-ink-quiet);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-entryitem {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--zivo-edge);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-entryitem.zivo-flag-held {
+  opacity: 0.72;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-photoarea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--zivo-edge-tile);
+  border-radius: var(--zivo-corner-sml);
+  background: var(--zivo-skin-opaque-tile);
+  overflow: hidden;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-photoarea img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-titletext {
+  color: var(--zivo-ink);
+  font-size: 0.92rem;
+  font-weight: var(--zivo-glyph-mass-midmass);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-titletext:hover {
+  color: var(--zivo-tone-highlight);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-optionvar,
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bulletin,
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-asideinfo {
+  margin: 0;
+  color: var(--zivo-ink-quiet);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-asideinfo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-units {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--zivo-edge-tile);
+  border-radius: var(--zivo-corner-sml);
+  background: var(--zivo-skin-opaque-tile);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-units .MuiIconButton-root {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--zivo-corner-sml);
+  color: var(--zivo-ink);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-bag-glance-units
+  .MuiIconButton-root.Mui-disabled {
+  opacity: 0.4;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-units .zivo-units-show {
+  min-width: 1.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--zivo-ink);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-drop {
+  margin-left: auto;
+  color: var(--zivo-ink-quiet);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-drop:hover {
+  color: var(--zivo-tone-highlight);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-costs {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-cost {
+  color: var(--zivo-ink-cost);
+  font-variant-numeric: tabular-nums;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-cost-priorcost {
+  color: var(--zivo-ink-quiet);
+  text-decoration: line-through;
+  font-size: 0.75rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-basebar {
+  padding: 0.9rem 1rem 1.1rem;
+  border-top: 1px solid var(--zivo-edge-tile);
+  background: var(--zivo-skin-opaque-tile);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-partialsum {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-partialsum strong {
+  font-weight: var(--zivo-glyph-mass-midmass);
+  font-variant-numeric: tabular-nums;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-basebar-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-basebar-acts .MuiButton-root {
+  border-radius: var(--zivo-corner-sml);
+  font-family: var(--zivo-glyph-stack);
+  min-height: 44px;
+  box-shadow: none;
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-bag-glance-basebar-acts
+  .MuiButton-contained {
+  background-color: var(--zivo-look-ctl-bag-fillbg);
+  color: var(--zivo-look-ctl-mainish-wording);
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-bag-glance-basebar-acts
+  .MuiButton-contained:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--zivo-look-ctl-bag-fillbg) 92%,
+    var(--zivo-look-ctl-mainish-wording)
+  );
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-bag-glance-basebar-acts
+  .MuiButton-outlined {
+  border-color: var(--zivo-edge-tile);
+  color: var(--zivo-ink);
+  background-color: transparent;
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-bag-glance-basebar-acts
+  .MuiButton-outlined:hover {
+  border-color: var(--zivo-ink);
+  background-color: var(--zivo-skin-opaque-core);
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-bag-glance-basebar-acts
+  .MuiButton-contained.Mui-disabled {
+  opacity: 0.45;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bones-photoarea {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bones-stroke {
+  height: 0.85rem;
+  width: 78%;
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bones-stroke--brief {
+  width: 46%;
+  height: 0.7rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bones-asideinfo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bones-units {
+  width: 5.5rem;
+  height: 28px;
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bones-cost {
+  width: 3.5rem;
+  height: 0.85rem;
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bones-basebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-bones-ctl {
+  width: 100%;
+  height: 36.5px;
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-bag-glance-slideout .zivo-a11y-clip,
+.zivo-shell[data-theme="zivo"] .zivo-swift-insert-sheet .zivo-a11y-clip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

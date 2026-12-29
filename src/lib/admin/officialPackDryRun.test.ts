@@ -1,0 +1,306 @@
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { dryRunOfficialTheme } from "./officialPackDryRun";
+
+function writeJson(file: string, data: unknown) {
+  writeFileSync(file, JSON.stringify(data, null, 2));
+}
+
+function makeThemeRoot(): string {
+  const root = mkdtempSync(join(tmpdir(), "official-pack-"));
+  const tags = join(root, "tags");
+  mkdirSync(tags);
+  writeJson(join(tags, "official-pack.json"), {
+    schemaVersion: 1,
+    pack: "tags",
+    theme: "zivo",
+  });
+  writeJson(join(tags, "data.json"), [
+    { slug: "minimal", name: { en: "Minimal" } },
+  ]);
+  return root;
+}
+
+describe("dryRunOfficialTheme", () => {
+  it("reports missing official-pack.json", () => {
+    const root = makeThemeRoot();
+    mkdirSync(join(root, "productData"));
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["tags", "productData"],
+    });
+    expect(
+      result.issues.some(
+        (item) =>
+          item.level === "error" &&
+          item.pack === "productData" &&
+          item.message.includes("official-pack.json"),
+      ),
+    ).toBe(true);
+  });
+
+  it("reports a wrong theme in the sidecar", () => {
+    const root = makeThemeRoot();
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "other-brand",
+      contentLangs: ["en"],
+      onlyPacks: ["tags"],
+    });
+    expect(
+      result.issues.some(
+        (item) =>
+          item.level === "error" && item.message.includes("does not match"),
+      ),
+    ).toBe(true);
+  });
+
+  it("warns shipping SKU mismatches and duplicates", () => {
+    const root = makeThemeRoot();
+    const productDir = join(root, "productData", "sample-product");
+    mkdirSync(productDir, { recursive: true });
+    writeJson(join(root, "productData", "official-pack.json"), {
+      schemaVersion: 1,
+      pack: "productData",
+      theme: "zivo",
+    });
+    writeJson(join(productDir, "data.json"), {
+      slug: "sample-product",
+      name: { en: "Sample Product" },
+      variants: [{ sku: "SAMPLE-1" }, { sku: "SAMPLE-UNLISTED" }],
+    });
+    const shippingDir = join(root, "shipping-templates");
+    mkdirSync(shippingDir);
+    writeJson(join(shippingDir, "official-pack.json"), {
+      schemaVersion: 1,
+      pack: "shipping-templates",
+      theme: "zivo",
+    });
+    writeJson(join(shippingDir, "data.json"), {
+      templates: [
+        { name: "Flat", skus: ["SAMPLE-1", "MISSING"] },
+        { name: "Other", skus: ["SAMPLE-1"] },
+      ],
+    });
+
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["tags", "productData", "shipping-templates"],
+    });
+    const warns = result.issues
+      .filter((item) => item.level === "warn")
+      .map((item) => item.message);
+    expect(warns.some((msg) => msg.includes("unknown variant MISSING"))).toBe(
+      true,
+    );
+    expect(warns.some((msg) => msg.includes("duplicate sku SAMPLE-1"))).toBe(
+      true,
+    );
+    expect(
+      warns.some((msg) => msg.includes("SAMPLE-UNLISTED is not listed")),
+    ).toBe(true);
+  });
+
+  it("accepts a tags pack with en names", () => {
+    const root = makeThemeRoot();
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["tags"],
+    });
+    const errors = result.issues.filter((item) => item.level === "error");
+    expect(errors).toEqual([]);
+    expect(result.records).toBe(1);
+  });
+
+  it("errors when EXTERNAL products omit purchase links", () => {
+    const root = makeThemeRoot();
+    const productDir = join(root, "productData", "sample-product");
+    mkdirSync(productDir, { recursive: true });
+    writeJson(join(root, "productData", "official-pack.json"), {
+      schemaVersion: 1,
+      pack: "productData",
+      theme: "zivo",
+    });
+    writeJson(join(productDir, "data.json"), {
+      slug: "sample-product",
+      name: { en: "Sample Product" },
+      fulfillmentType: "EXTERNAL",
+      variants: [{ sku: "SAMPLE-1" }],
+    });
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["tags", "productData"],
+    });
+    expect(
+      result.issues.some(
+        (item) =>
+          item.level === "error" &&
+          item.message.includes("EXTERNAL products need"),
+      ),
+    ).toBe(true);
+  });
+
+  it("warns when a brand names a category the pack does not contain", () => {
+    const root = makeThemeRoot();
+    const categories = join(root, "brandCategories");
+    mkdirSync(categories);
+    writeJson(join(categories, "official-pack.json"), {
+      schemaVersion: 1,
+      pack: "brandCategories",
+      theme: "zivo",
+    });
+    writeJson(join(categories, "data.json"), [
+      { name: { en: "Sample Category" } },
+    ]);
+    const brandDir = join(root, "brandsData", "sample-brand");
+    mkdirSync(brandDir, { recursive: true });
+    writeJson(join(root, "brandsData", "official-pack.json"), {
+      schemaVersion: 1,
+      pack: "brandsData",
+      theme: "zivo",
+    });
+    writeJson(join(brandDir, "data.json"), {
+      slug: "sample-brand",
+      name: { en: "Sample Brand" },
+      categoryNames: ["Missing Category"],
+    });
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["tags", "brandCategories", "brandsData"],
+    });
+    expect(
+      result.issues.some(
+        (item) =>
+          item.level === "warn" &&
+          item.pack === "brandsData" &&
+          item.message.includes("Missing Category"),
+      ),
+    ).toBe(true);
+  });
+
+  it("warns when the menus pack folder is absent", () => {
+    const root = makeThemeRoot();
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["tags", "menus"],
+    });
+    expect(
+      result.issues.some(
+        (item) =>
+          item.level === "warn" &&
+          item.pack === "menus" &&
+          item.message.includes("missing pack folder"),
+      ),
+    ).toBe(true);
+    expect(result.issues.filter((item) => item.level === "error")).toEqual([]);
+  });
+
+  it("accepts a merged layout pack and rejects zivo-reel positions", () => {
+    const root = makeThemeRoot();
+    const layout = join(root, "layout");
+    mkdirSync(join(layout, "img"), { recursive: true });
+    writeJson(join(layout, "official-pack.json"), {
+      schemaVersion: 1,
+      pack: "layout",
+      theme: "zivo",
+    });
+    writeJson(join(layout, "data.json"), [
+      {
+        slug: "feature-1",
+        image: "feature.jpg",
+        locale: "en",
+        position: "BLOCK",
+      },
+      {
+        slug: "hero",
+        backgroundColor: "#f1eee8",
+        locale: "en",
+        position: "PAGE_HERO",
+      },
+    ]);
+    writeFileSync(join(layout, "img", "feature.jpg"), "img");
+    const ok = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["layout"],
+    });
+    expect(ok.issues.filter((item) => item.level === "error")).toEqual([]);
+    expect(ok.records).toBe(2);
+
+    writeJson(join(layout, "data.json"), [
+      {
+        slug: "slide",
+        image: "feature.jpg",
+        locale: "en",
+        position: "HOME",
+      },
+    ]);
+    const bad = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["layout"],
+    });
+    expect(
+      bad.issues.some(
+        (item) =>
+          item.level === "error" &&
+          item.pack === "layout" &&
+          item.message.includes("BLOCK, PAGE_HERO, or CTA"),
+      ),
+    ).toBe(true);
+  });
+
+  // samples/ lives in a separate repository and is absent from CI checkouts.
+  const sampleRoot = join(process.cwd(), "samples", "zivo");
+  it.skipIf(!existsSync(sampleRoot))(
+    "accepts the bundled zivo sample packs",
+    () => {
+      const result = dryRunOfficialTheme(sampleRoot, {
+        expectedTheme: "zivo",
+        contentLangs: ["en", "zh", "ja", "ko"],
+      });
+      expect(result.issues.filter((item) => item.level === "error")).toEqual(
+        [],
+      );
+      expect(result.packsChecked).toBeGreaterThan(0);
+    },
+  );
+
+  it("accepts a header menu pack", () => {
+    const root = makeThemeRoot();
+    const menus = join(root, "menus");
+    mkdirSync(menus);
+    writeJson(join(menus, "official-pack.json"), {
+      schemaVersion: 1,
+      pack: "menus",
+      theme: "zivo",
+    });
+    writeJson(join(menus, "data.json"), {
+      itemsByLanguage: {
+        en: [
+          {
+            id: "home",
+            label: "Home",
+            imageKey: null,
+            link: { type: "home" },
+            children: [],
+          },
+        ],
+      },
+    });
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["menus"],
+    });
+    expect(result.issues.filter((item) => item.level === "error")).toEqual([]);
+    expect(result.records).toBe(1);
+  });
+});

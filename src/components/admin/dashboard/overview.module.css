@@ -1,0 +1,311 @@
+.dashboard {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.content,
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.content[aria-busy="true"] {
+  opacity: 0.65;
+}
+.content {
+  margin-bottom: 16px;
+}
+.split {
+  grid-template-columns: minmax(0, 2fr) minmax(285px, 1fr);
+}
+.change,
+.legend,
+.hint {
+  font-size: 0.75rem;
+  color: var(--admin-text-secondary);
+  line-height: 1.45;
+}
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+.change span {
+  font-weight: 600;
+}
+.up {
+  color: var(--admin-success);
+}
+.down {
+  color: var(--admin-error);
+}
+.panelTitle,
+.panelTitle a,
+.dialogTitle,
+.product {
+  display: flex;
+  align-items: center;
+}
+.panelTitle,
+.dialogTitle {
+  justify-content: space-between;
+  gap: 8px;
+}
+.panelTitle {
+  margin-bottom: 12px;
+}
+.split .panelTitle {
+  margin-bottom: 8px;
+}
+.split :global(.admin-panel-title) {
+  margin-bottom: 0;
+}
+.panelTitle h2 {
+  margin: 0;
+}
+.panelTitle a,
+.table a {
+  color: var(--admin-link);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  gap: 4px;
+}
+.panelTitle a:hover,
+.table a:hover {
+  text-decoration: underline;
+}
+.panelTitle svg {
+  font-size: 16px;
+}
+.legend {
+  font-weight: 500;
+}
+.chart,
+.placeholder {
+  height: 180px;
+  margin: 12px 0 24px;
+}
+.placeholder,
+.empty {
+  display: grid;
+  place-items: center;
+  color: var(--admin-text-secondary);
+  font-size: 13px;
+}
+.chart {
+  display: flex;
+  gap: 12px;
+  padding-right: 9px;
+}
+.axis,
+.dates {
+  display: flex;
+  justify-content: space-between;
+  color: var(--admin-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.axis {
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 0;
+}
+.plot {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.plot > i {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed var(--admin-border);
+}
+.plot svg,
+.plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot input {
+  opacity: 0;
+  cursor: crosshair;
+  margin: 0;
+}
+.plot:focus-within {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: 4px;
+}
+.cursor {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed var(--admin-primary);
+  pointer-events: none;
+}
+.cursor b {
+  width: 10px;
+  height: 10px;
+  background: var(--admin-primary);
+  border: 2px solid white;
+  border-radius: 50%;
+  position: absolute;
+  transform: translate(-55%, -50%);
+  box-shadow: 0 1px 4px #14499844;
+}
+.cursor div {
+  position: absolute;
+  top: 6px;
+  white-space: nowrap;
+  background: var(--admin-sidebar-bg);
+  color: var(--admin-sidebar-text-active);
+  font-size: 12px;
+  border-radius: var(--admin-radius-sm);
+  padding: 8px 12px;
+  box-shadow: 0 4px 12px #162c4920;
+}
+.cursor strong {
+  display: block;
+  font-size: 14px;
+  color: white;
+  margin-top: 3px;
+}
+.dates {
+  position: absolute;
+  inset: calc(100% + 14px) -7px auto;
+}
+
+.tasks {
+  display: grid;
+}
+.tasks > a,
+.tasks > button,
+.tasks > .todoRow,
+.product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: left;
+  background: none;
+  color: var(--admin-text);
+  border: none;
+  border-bottom: 1px solid var(--admin-border);
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 0;
+}
+.tasks > a,
+.tasks > button,
+.tasks > .todoRow {
+  min-height: 46px;
+  padding: 6px 0;
+}
+.tasks > :last-child,
+.product:last-child {
+  border-bottom: none;
+}
+.tasks > :hover,
+.product:hover {
+  color: var(--admin-link);
+  background: var(--admin-bg);
+}
+.tasks strong,
+.product strong {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tasks > .todoRow {
+  cursor: default;
+}
+.todoCount,
+.todoAdd {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.todoCount {
+  margin-left: auto;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.todoCount:disabled {
+  cursor: default;
+}
+.todoAdd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  color: var(--admin-text-muted);
+}
+.todoAdd svg {
+  font-size: 18px;
+}
+.todoAdd:hover {
+  color: var(--admin-link);
+}
+.tasks > :is(a, button) > svg,
+.product svg {
+  font-size: 18px;
+  color: var(--admin-text-muted);
+}
+.product strong {
+  color: var(--admin-warning);
+}
+.hint {
+  margin: 0 0 8px;
+}
+.table td {
+  white-space: nowrap;
+}
+@container (max-width:940px) {
+  .dashboard :global(.admin-stats-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:760px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tasks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+}
+@container (max-width:570px) {
+  .content,
+  .split {
+    gap: 12px;
+  }
+  .tasks {
+    grid-template-columns: 1fr;
+  }
+  .dates span:nth-child(even),
+  .table :is(th, td):nth-child(2),
+  .dashboard :global(.admin-stat-icon):not(.tasks *) {
+    display: none;
+  }
+  .table :is(th, td) {
+    padding-inline: 5px;
+  }
+  .dashboard :global(.admin-stat-card) {
+    padding: 10px;
+  }
+  .dashboard :global(.admin-stat-value) {
+    font-size: 1.0625rem;
+  }
+  .dashboard :global(.admin-panel) {
+    padding: 12px;
+  }
+}

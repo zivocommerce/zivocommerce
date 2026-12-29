@@ -1,0 +1,73 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-savelist-entryitem.zivo-bones {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-lg);
+    padding: var(--zivo-gutter-lg);
+    border-radius: var(--zivo-corner-mid);
+    margin-bottom: var(--zivo-gutter-md);
+    pointer-events: none;
+
+    .zivo-bones-photo {
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-facts {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--zivo-gutter-sm);
+    }
+
+    .zivo-bones-titletext {
+      height: 24px;
+      width: 60%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-inventory {
+      height: 18px;
+      width: 30%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-remark {
+      height: 36px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-cost {
+      width: 100px;
+      height: 28px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-ctl {
+      width: 120px;
+      height: 40px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+  }
+}

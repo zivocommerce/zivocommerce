@@ -1,0 +1,39 @@
+/* ─── Analytics overview ─────────────────────────────────── */
+
+.admin-analytics-overview-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-analytics-stat-section__title {
+  margin: 0 0 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.admin-analytics-stat-section__hint {
+  display: block;
+  margin: -4px 0 10px;
+}
+
+.admin-analytics-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-analytics-stat-card {
+  padding: 16px;
+  border: 1px solid var(--admin-border, #e7e5e4);
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* Soft slate tint — same size as traffic cards, visually distinct group */
+.admin-analytics-stat-card--source,
+.admin-analytics-stat-card--device {
+  background: #f3f6f8;
+  border-color: #d5dde3;
+}
+

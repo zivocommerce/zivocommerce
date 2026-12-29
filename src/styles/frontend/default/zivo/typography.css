@@ -1,0 +1,116 @@
+/*
+ * Storefront type roles. A future palette writes these variables
+ * (and the existing --zivo-tone-* colors). Components only reference them.
+ *
+ * Sizes are set at three steps: default (>768), max-width 768, max-width 480.
+ * Both selectors stay in sync: dialogs portal to body and only see :root.
+ */
+
+.zivo-shell[data-theme="zivo"],
+:root {
+  --zivo-glyph-reel-heading-stack: var(--zivo-glyph-masthead);
+  --zivo-glyph-reel-heading-scale: clamp(1.75rem, 3.2vw, 2.5rem);
+  --zivo-glyph-reel-heading-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-reel-heading-kern: -0.015em;
+  --zivo-glyph-reel-heading-rhythm: 1.3;
+  --zivo-glyph-reel-heading-hue: var(--zivo-tone-highlight);
+
+  --zivo-glyph-screen-masthead-stack: var(--zivo-glyph-masthead);
+  --zivo-glyph-screen-masthead-scale: clamp(1.85rem, 3.2vw, 2.6rem);
+  --zivo-glyph-screen-masthead-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-screen-masthead-kern: -0.015em;
+  --zivo-glyph-screen-masthead-rhythm: 1.15;
+  --zivo-glyph-screen-masthead-hue: var(--zivo-tone-highlight);
+
+  --zivo-glyph-chunk-heading-stack: var(--zivo-glyph-masthead);
+  --zivo-glyph-chunk-heading-scale: clamp(1.5rem, 2.2vw, 2rem);
+  --zivo-glyph-chunk-heading-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-chunk-heading-kern: -0.01em;
+  --zivo-glyph-chunk-heading-rhythm: 1.3;
+  --zivo-glyph-chunk-heading-hue: var(--zivo-tone-highlight);
+
+  --zivo-glyph-lane-heading-stack: var(--zivo-glyph-stack);
+  --zivo-glyph-lane-heading-scale: 1.25rem;
+  --zivo-glyph-lane-heading-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-lane-heading-kern: 0.05em;
+  --zivo-glyph-lane-heading-rhythm: 1.3;
+  --zivo-glyph-lane-heading-hue: var(--zivo-tone-highlight);
+
+  --zivo-glyph-shelf-heading-stack: var(--zivo-glyph-masthead);
+  --zivo-glyph-shelf-heading-scale: 2rem;
+  --zivo-glyph-shelf-heading-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-shelf-heading-kern: -0.015em;
+  --zivo-glyph-shelf-heading-rhythm: 1.3;
+  --zivo-glyph-shelf-heading-hue: var(--zivo-tone-highlight);
+
+  --zivo-glyph-tile-heading-stack: var(--zivo-glyph-stack);
+  --zivo-glyph-tile-heading-scale: 0.95rem;
+  --zivo-glyph-tile-heading-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-tile-heading-kern: 0.01em;
+  --zivo-glyph-tile-heading-rhythm: 1.35;
+  --zivo-glyph-tile-heading-hue: var(--zivo-tone-highlight);
+
+  --zivo-glyph-rail-stack: var(--zivo-glyph-stack);
+  --zivo-glyph-rail-scale: 0.85rem;
+  --zivo-glyph-rail-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-rail-kern: 0.08em;
+  --zivo-glyph-rail-rhythm: 1;
+  --zivo-glyph-rail-hue: var(--zivo-ink);
+
+  --zivo-glyph-deck-stack: var(--zivo-glyph-stack);
+  --zivo-glyph-deck-scale: 1.125rem;
+  --zivo-glyph-deck-mass: 400;
+  --zivo-glyph-deck-kern: 0.02em;
+  --zivo-glyph-deck-rhythm: var(--zivo-stroke-tall-ground);
+  --zivo-glyph-deck-hue: var(--zivo-ink-quiet);
+
+  --zivo-glyph-cost-stack: var(--zivo-glyph-stack);
+  --zivo-glyph-cost-scale: 0.95rem;
+  --zivo-glyph-cost-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-cost-kern: 0.01em;
+  --zivo-glyph-cost-rhythm: 1.2;
+  --zivo-glyph-cost-hue: var(--zivo-ink-cost);
+
+  --zivo-glyph-cost-lrg-stack: var(--zivo-glyph-stack);
+  --zivo-glyph-cost-lrg-scale: 2rem;
+  --zivo-glyph-cost-lrg-mass: var(--zivo-glyph-mass-midmass);
+  --zivo-glyph-cost-lrg-kern: 0;
+  --zivo-glyph-cost-lrg-rhythm: 1.3;
+  --zivo-glyph-cost-lrg-hue: var(--zivo-ink-cost);
+}
+
+/* Former 1024px title steps live here. */
+@media (max-width: 768px) {
+  .zivo-shell[data-theme="zivo"],
+  :root {
+    --zivo-glyph-reel-heading-scale: 2rem;
+    --zivo-glyph-screen-masthead-scale: 1.5rem;
+    --zivo-glyph-chunk-heading-scale: 1.5rem;
+    --zivo-glyph-lane-heading-scale: 1rem;
+    --zivo-glyph-shelf-heading-scale: 1.5rem;
+    --zivo-glyph-tile-heading-scale: 0.875rem;
+    --zivo-glyph-deck-scale: 0.875rem;
+    --zivo-glyph-cost-scale: 0.875rem;
+    --zivo-glyph-cost-lrg-scale: 1.5rem;
+  }
+}
+
+/* Former phone title steps. */
+@media (max-width: 480px) {
+  .zivo-shell[data-theme="zivo"],
+  :root {
+    --zivo-glyph-reel-heading-scale: 1.25rem;
+    --zivo-glyph-reel-heading-rhythm: 1.35;
+    --zivo-glyph-chunk-heading-scale: 1.25rem;
+    --zivo-glyph-shelf-heading-scale: 1.25rem;
+    --zivo-glyph-deck-rhythm: 1.5;
+  }
+}
+
+/* Drawer replaces the menu bar below the desktop navbar (MUI md). */
+@media (max-width: 899px) {
+  .zivo-shell[data-theme="zivo"],
+  :root {
+    --zivo-glyph-rail-scale: 1rem;
+  }
+}

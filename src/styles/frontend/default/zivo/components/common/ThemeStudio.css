@@ -1,0 +1,232 @@
+.zivo-look-atelier {
+  position: fixed;
+  right: 20px;
+  bottom: 96px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.zivo-look-atelier-flip,
+.zivo-look-atelier-pane,
+.zivo-look-atelier-redo,
+.zivo-look-atelier-recipe {
+  pointer-events: auto;
+}
+
+.zivo-look-atelier-flip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: conic-gradient(
+    #2f3c45,
+    #4b5a65,
+    #8a8580,
+    #384650,
+    #c9c4bc,
+    #2f3c45
+  );
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.zivo-look-atelier-flip svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+.zivo-look-atelier-pane {
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(78vh, 720px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  background: #fff;
+  color: #14261e;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+}
+
+.zivo-look-atelier-headingtext {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.zivo-look-atelier-remark {
+  margin: 4px 0 12px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #5c6b66;
+}
+
+.zivo-look-atelier-choose-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zivo-look-atelier-choose {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.zivo-look-atelier-cluster {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.zivo-look-atelier-cluster legend {
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  color: #5c6b66;
+}
+
+.zivo-look-atelier-hues {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.zivo-look-atelier-hue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+
+.zivo-look-atelier-hue input[type="color"] {
+  width: 100%;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.zivo-look-atelier-chipcolor {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+}
+
+.zivo-look-atelier-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  font-size: 0.875rem;
+}
+
+.zivo-look-atelier-slot input {
+  width: 100%;
+  accent-color: #4b5a65;
+}
+
+.zivo-look-atelier-redo {
+  width: 100%;
+  margin-top: 16px;
+  min-height: 40px;
+  border: 1px solid #d3e2da;
+  border-radius: 6px;
+  background: #f4f7f5;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zivo-look-atelier-redo:hover {
+  background: #e7f0eb;
+}
+
+.zivo-look-atelier-setup {
+  margin-top: 12px;
+}
+
+.zivo-look-atelier-setup-acts {
+  display: flex;
+  gap: 8px;
+}
+
+.zivo-look-atelier-setup-acts button {
+  flex: 1;
+  min-height: 36px;
+  border: 1px solid #d3e2da;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zivo-look-atelier-setup-acts button:hover {
+  background: #f4f7f5;
+}
+
+.zivo-look-atelier-setup textarea {
+  width: 100%;
+  min-height: 168px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  resize: vertical;
+  box-sizing: border-box;
+  font: 12px/1.45 ui-monospace, "SF Mono", Menlo, monospace;
+  color: #14261e;
+}
+
+.zivo-look-atelier-setup-remark {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #5c6b66;
+}
+
+@media (max-width: 767px) {
+  .zivo-look-atelier {
+    right: 12px;
+    left: 12px;
+    bottom: 76px;
+    align-items: stretch;
+  }
+
+  .zivo-look-atelier-flip {
+    align-self: flex-end;
+  }
+
+  .zivo-look-atelier-pane {
+    width: auto;
+    max-height: 60vh;
+  }
+}

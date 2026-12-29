@@ -1,0 +1,71 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-shelf-deal-cue {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gap-12);
+    margin: 0 0 var(--zivo-gutter-md);
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--zivo-look-deal-rim);
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-look-deal-fillbg);
+  }
+
+  .zivo-shelf-deal-cue-chipmark {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zivo-gap-4);
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-tone-highlight);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    line-height: 1.2;
+    letter-spacing: var(--zivo-ctl-kern);
+    text-transform: uppercase;
+  }
+
+  .zivo-shelf-deal-cue-chipmark .MuiSvgIcon-root {
+    font-size: 0.9rem;
+  }
+
+  .zivo-shelf-deal-cue-core {
+    min-width: 0;
+  }
+
+  .zivo-shelf-deal-cue-titletext {
+    margin: 0;
+    font-family: var(--zivo-glyph-stack);
+    font-size: var(--zivo-glyph-scale-sm);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    color: var(--zivo-look-deal-xgf);
+    letter-spacing: 0.01em;
+  }
+
+  .zivo-deal-finish-timeremain {
+    display: inline;
+    font-size: var(--zivo-glyph-scale-xs, 0.75rem);
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-deal-finish-timeremain--chunk {
+    display: block;
+    margin-top: var(--zivo-gap-2);
+  }
+
+  .zivo-deal-finish-timeremain-figures {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.01em;
+    color: var(--zivo-tone-highlight);
+  }
+
+  .zivo-deal-finish-timeremain--lapsed {
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-deal-finish-timeremain--lapsed .zivo-deal-finish-timeremain-figures {
+    color: inherit;
+  }
+}

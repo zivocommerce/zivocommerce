@@ -1,0 +1,12 @@
+{
+  "returnStatus": {
+    "PENDING": "審査待ち",
+    "AWAITING_RETURN": "返送待ち",
+    "RETURN_RECEIVED": "返品受領",
+    "EXCHANGE_PROCESSING": "交換処理中",
+    "EXCHANGE_SHIPPED": "交換品発送済み",
+    "COMPLETED": "完了",
+    "REJECTED": "却下",
+    "CANCELLED": "キャンセル"
+  }
+}

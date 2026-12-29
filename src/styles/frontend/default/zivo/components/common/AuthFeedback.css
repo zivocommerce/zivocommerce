@@ -1,0 +1,73 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-signin-screen.zivo-gate-replynote-screen {
+    min-height: 70vh;
+    padding-top: var(--zivo-gutter-3xl);
+  }
+
+  .zivo-signin-screen.zivo-gate-replynote-screen .zivo-signin-holder {
+    padding-top: 0;
+  }
+
+  .zivo-gate-replynote__tile {
+    text-align: center;
+    padding: var(--zivo-gutter-2xl) var(--zivo-gutter-xl);
+    background: var(--zivo-skin-opaque-core);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+  }
+
+  .zivo-gate-replynote__kickerline {
+    margin: 0 0 var(--zivo-gutter-sm);
+    font-size: var(--zivo-glyph-scale-xs);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--zivo-tone-alt);
+  }
+
+  .zivo-gate-replynote__headingtext {
+    margin: 0 0 var(--zivo-gutter-md);
+    font-family: var(--zivo-glyph-masthead);
+    font-size: var(--zivo-glyph-scale-xl);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: -0.01em;
+    line-height: var(--zivo-stroke-tall-snug);
+    color: var(--zivo-tone-highlight);
+  }
+
+  .zivo-gate-replynote__note {
+    margin: 0 0 var(--zivo-gutter-xl);
+    font-size: var(--zivo-glyph-scale-ground);
+    line-height: var(--zivo-stroke-tall-airy);
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-gate-replynote__ctl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: var(--zivo-gutter-sm) var(--zivo-gutter-lg);
+    background: var(--zivo-look-ctl-mainish-fillbg);
+    color: var(--zivo-look-ctl-mainish-wording);
+    border-radius: var(--zivo-corner-sml);
+    font-family: var(--zivo-glyph-stack);
+    font-size: var(--zivo-glyph-scale-sm);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: var(--zivo-ctl-kern);
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    transition: opacity var(--zivo-ease-quick);
+  }
+
+  .zivo-gate-replynote__ctl:hover,
+  .zivo-gate-replynote__ctl:focus-visible {
+    opacity: 0.88;
+    color: var(--zivo-look-ctl-mainish-wording);
+  }
+}

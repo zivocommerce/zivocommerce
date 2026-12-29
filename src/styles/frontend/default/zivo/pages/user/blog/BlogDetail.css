@@ -1,0 +1,484 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-notes-specsheet-holder {
+    max-width: var(--zivo-holder-peak);
+    margin: 0 auto;
+    background: var(--zivo-skin-opaque-core);
+    padding: 0 var(--zivo-gutter-3xl) var(--zivo-gutter-3xl);
+    border-left: var(--zivo-rim-tile);
+    border-right: var(--zivo-rim-tile);
+    border-bottom: var(--zivo-rim-tile);
+    border-top: 0;
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: 0 6px 22px rgba(26, 26, 26, 0.06);
+  }
+
+  /* ===== Cover image ===== */
+
+  .zivo-notes-specsheet-lid {
+    position: relative;
+    margin: 0 0 var(--zivo-gutter-xl);
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 260px;
+    border-radius: var(--zivo-corner-mid);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  /* ===== Header ===== */
+
+  .zivo-notes-specsheet-crest {
+    margin-bottom: var(--zivo-gutter-xl);
+    padding-bottom: var(--zivo-gutter-md);
+    border-bottom: var(--zivo-rim-tile);
+  }
+
+  .zivo-notes-specsheet-headingtext {
+    font-size: var(--zivo-glyph-scale-2xl);
+    color: var(--zivo-tone-highlight);
+    margin: 0 0 var(--zivo-gutter-xl);
+    text-align: left;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: -0.015em;
+  }
+
+  .zivo-notes-specsheet-asideinfo {
+    display: flex;
+    gap: var(--zivo-gutter-md);
+    justify-content: flex-start;
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+    flex-wrap: wrap;
+  }
+
+  .zivo-notes-specsheet-labeltags {
+    display: flex;
+    gap: var(--zivo-gutter-sm);
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-top: var(--zivo-gutter-md);
+  }
+
+  .zivo-notes-specsheet-snippet {
+    margin: var(--zivo-gutter-lg) 0 0;
+    font-size: var(--zivo-glyph-scale-md);
+    line-height: var(--zivo-stroke-tall-airy);
+    color: var(--zivo-ink-quiet);
+    font-style: italic;
+  }
+
+  /* Posts without a cover should not stack header and body borders. */
+  .zivo-notes-specsheet-holder:not(:has(> .zivo-notes-specsheet-lid)) .zivo-notes-specsheet-crest {
+    border-bottom: 0;
+  }
+
+  .zivo-notes-specsheet-labeltag {
+    background: #f7f5f1;
+    color: var(--zivo-tone-alt);
+    padding: var(--zivo-gutter-xs) var(--zivo-gutter-sm);
+    border-radius: var(--zivo-corner-sml);
+    border: var(--zivo-rim-tile);
+    font-size: var(--zivo-glyph-scale-xs);
+    letter-spacing: 0.05em;
+  }
+
+  .zivo-notes-specsheet-passon {
+    margin: var(--zivo-gutter-lg) 0 var(--zivo-gutter-xl);
+    padding: var(--zivo-gutter-sm) 0 0;
+  }
+
+  /* ===== Body content ===== */
+
+  .zivo-notes-specsheet-matter {
+    color: var(--zivo-ink);
+    line-height: var(--zivo-stroke-tall-airy);
+    font-size: var(--zivo-glyph-scale-ground);
+    border-top: var(--zivo-rim-tile);
+    padding-top: var(--zivo-gutter-xl);
+    overflow-x: auto;
+
+    h1 {
+      font-size: var(--zivo-glyph-scale-2xl);
+      font-family: var(--zivo-glyph-masthead);
+      color: var(--zivo-tone-highlight);
+      margin: var(--zivo-gutter-xl) 0 var(--zivo-gutter-md);
+      font-weight: var(--zivo-glyph-mass-midmass);
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      font-size: var(--zivo-glyph-scale-xl);
+      font-family: var(--zivo-glyph-masthead);
+      color: var(--zivo-tone-alt);
+      margin: var(--zivo-gutter-lg) 0 var(--zivo-gutter-md);
+      font-weight: var(--zivo-glyph-mass-midmass);
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin-bottom: var(--zivo-gutter-md);
+      color: var(--zivo-ink);
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      margin: 0 0 var(--zivo-gutter-md);
+    }
+
+    /* Embeds sized in the editor keep that size and follow text-align. */
+    iframe {
+      max-width: 100%;
+      border: 0;
+      vertical-align: top;
+    }
+
+    iframe:not([width]):not([style*="width"]) {
+      display: block;
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      margin: 0 0 var(--zivo-gutter-md);
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    p.zivo-notes-overline {
+      margin: 0 0 var(--zivo-gutter-xl);
+      padding: var(--zivo-gutter-md) var(--zivo-gutter-lg);
+      background: #faf8f4;
+      border: var(--zivo-rim-tile);
+      border-left: 3px solid var(--zivo-tone-highlight);
+      font-size: var(--zivo-glyph-scale-ground);
+      line-height: var(--zivo-stroke-tall-airy);
+      color: var(--zivo-ink);
+      font-style: normal;
+
+      a {
+        color: var(--zivo-tone-highlight);
+        font-weight: var(--zivo-glyph-mass-midmass);
+        border-bottom: 1px solid currentColor;
+      }
+    }
+
+    a {
+      color: var(--zivo-ink);
+      font-weight: var(--zivo-glyph-mass-midmass);
+      text-decoration: none;
+      border-bottom: none;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      max-width: 62rem;
+      height: auto;
+      margin: var(--zivo-gutter-lg) auto;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    h3 {
+      font-size: var(--zivo-glyph-scale-lg);
+      font-family: var(--zivo-glyph-masthead);
+      color: var(--zivo-tone-alt);
+      margin: var(--zivo-gutter-lg) 0 var(--zivo-gutter-sm);
+      font-weight: var(--zivo-glyph-mass-midmass);
+      letter-spacing: -0.01em;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 var(--zivo-gutter-md);
+      padding-left: 1.35em;
+    }
+
+    li {
+      margin-bottom: var(--zivo-gutter-xs);
+    }
+
+    blockquote {
+      margin: var(--zivo-gutter-lg) 0;
+      padding: var(--zivo-gutter-sm) 0 var(--zivo-gutter-sm) var(--zivo-gutter-lg);
+      border-left: 2px solid var(--zivo-tone-highlight);
+      color: var(--zivo-ink-quiet);
+      font-style: italic;
+    }
+
+    figure {
+      width: 100%;
+      max-width: 62rem;
+      margin: var(--zivo-gutter-lg) auto;
+
+      img {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+      }
+    }
+
+    figcaption {
+      margin-top: var(--zivo-gutter-sm);
+      font-size: var(--zivo-glyph-scale-sm);
+      color: var(--zivo-ink-quiet);
+      text-align: center;
+    }
+
+    hr {
+      border: 0;
+      border-top: var(--zivo-rim-tile);
+      margin: var(--zivo-gutter-xl) 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 var(--zivo-gutter-lg);
+      font-size: var(--zivo-glyph-scale-sm);
+    }
+
+    thead th {
+      text-align: left;
+      font-weight: var(--zivo-glyph-mass-midmass);
+      color: var(--zivo-tone-alt);
+      background: #faf8f4;
+      border-bottom: var(--zivo-rim-tile);
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+    }
+
+    td {
+      border-bottom: var(--zivo-rim-tile);
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    code {
+      font-family:
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      background: #f7f5f1;
+      border: var(--zivo-rim-tile);
+      border-radius: 3px;
+      padding: 0.1em 0.35em;
+    }
+
+    pre {
+      margin: 0 0 var(--zivo-gutter-lg);
+      padding: var(--zivo-gutter-md);
+      background: #f7f5f1;
+      border: var(--zivo-rim-tile);
+      border-radius: var(--zivo-corner-sml);
+      overflow-x: auto;
+    }
+
+    pre code {
+      display: block;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: var(--zivo-glyph-scale-sm);
+      line-height: 1.55;
+      white-space: pre;
+    }
+  }
+
+  /* ===== States ===== */
+
+  .zivo-notes-specsheet-waitingload,
+  .zivo-notes-specsheet-fault {
+    text-align: center;
+    padding: var(--zivo-gutter-3xl);
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-notes-specsheet-holder .zivo-trail {
+    margin-top: var(--zivo-gutter-lg);
+  }
+
+  /* ===== Detail zivo-bones ===== */
+
+  .zivo-notes-specsheet-bones-speck {
+    min-height: 2.125rem;
+  }
+
+  .zivo-notes-specsheet-bones-pack {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: var(--zivo-corner-mid);
+  }
+
+  .zivo-notes-specsheet-bones-headingtext {
+    width: 82%;
+    height: 1.7rem;
+    margin-bottom: var(--zivo-gutter-lg);
+  }
+
+  .zivo-notes-specsheet-bones-asideinfo {
+    width: 38%;
+    margin-bottom: var(--zivo-gutter-md);
+  }
+
+  .zivo-notes-specsheet-bones-snippet {
+    width: 100%;
+    height: 0.85rem;
+    margin-top: var(--zivo-gutter-sm);
+  }
+
+  .zivo-notes-specsheet-bones-snippet-brief {
+    width: 72%;
+  }
+
+  .zivo-notes-specsheet-bones-passon {
+    width: 42%;
+    height: 1.4rem;
+  }
+
+  .zivo-notes-specsheet-bones-core {
+    width: 100%;
+    margin-bottom: var(--zivo-gutter-sm);
+  }
+
+  .zivo-notes-specsheet-bones-core-middle {
+    width: 86%;
+  }
+
+  .zivo-notes-specsheet-bones-core-brief {
+    width: 64%;
+  }
+
+  .zivo-notes-specsheet-bones-pic {
+    display: block;
+    width: min(100%, 36rem);
+    height: 14rem;
+    margin: var(--zivo-gutter-lg) auto;
+    border-radius: var(--zivo-corner-sml);
+  }
+
+  /* ===== Responsive ===== */
+
+  /* Desktop: zivo-trail full row; cover and title side by side; body full width */
+  @media (min-width: 1100px) {
+    .zivo-notes-specsheet-holder {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--zivo-gutter-2xl);
+      row-gap: var(--zivo-gutter-lg);
+      align-items: start;
+    }
+
+    .zivo-notes-specsheet-holder .zivo-trail {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      justify-self: stretch;
+    }
+
+    .zivo-notes-specsheet-lid {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      margin: 0;
+      aspect-ratio: 4 / 3;
+      min-height: 380px;
+    }
+
+    .zivo-notes-specsheet-crest {
+      grid-column: 2;
+      grid-row: 2;
+      margin: 0;
+      padding-bottom: var(--zivo-gutter-lg);
+      align-self: center;
+    }
+
+    .zivo-notes-specsheet-passon {
+      grid-column: 2;
+      grid-row: 3;
+      margin: 0;
+      padding-top: 0;
+      align-self: start;
+    }
+
+    .zivo-notes-specsheet-matter {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      margin-top: var(--zivo-gutter-md);
+    }
+
+    /* Without a cover, the empty left column would leave the excerpt in a half-width gap. */
+    .zivo-notes-specsheet-holder:not(:has(> .zivo-notes-specsheet-lid)) {
+      display: block;
+
+      .zivo-notes-specsheet-crest {
+        margin-bottom: var(--zivo-gutter-xl);
+      }
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .zivo-notes-specsheet-holder {
+      padding: 0 var(--zivo-gutter-2xl) var(--zivo-gutter-2xl);
+    }
+
+    .zivo-notes-specsheet-lid {
+      min-height: 220px;
+    }
+
+    .zivo-notes-specsheet-headingtext {
+      font-size: var(--zivo-glyph-scale-xl);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .zivo-notes-specsheet-holder {
+      padding: 0 var(--zivo-gutter-md) var(--zivo-gutter-xl);
+    }
+
+    .zivo-notes-specsheet-lid {
+      min-height: 180px;
+      margin-bottom: var(--zivo-gutter-lg);
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-notes-specsheet-headingtext {
+      font-size: var(--zivo-glyph-scale-lg);
+      letter-spacing: 0.08em;
+    }
+
+    .zivo-notes-specsheet-matter {
+      font-size: var(--zivo-glyph-scale-sm);
+
+      h1 {
+        font-size: var(--zivo-glyph-scale-xl);
+      }
+      h2 {
+        font-size: var(--zivo-glyph-scale-lg);
+      }
+      h3 {
+        font-size: var(--zivo-glyph-scale-md);
+      }
+
+      table {
+        font-size: var(--zivo-glyph-scale-xs);
+      }
+    }
+  }
+}

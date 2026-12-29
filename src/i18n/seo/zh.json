@@ -1,0 +1,58 @@
+{
+  "home": {
+    "title": "{siteName} | {tagline} - {siteHost}",
+    "description": "逛逛 {siteName}。{tagline}"
+  },
+  "products": {
+    "title": "全部商品 | {siteName}",
+    "description": "查看 {siteName} 的全部商品。{tagline}"
+  },
+  "categories": {
+    "title": "商品分类 | {siteName}",
+    "description": "按分类浏览 {siteName} 的商品。"
+  },
+  "brands": {
+    "title": "品牌系列 | {siteName}",
+    "description": "查看 {siteName} 在售的品牌。"
+  },
+  "tags": {
+    "title": "商品标签 | {siteName}",
+    "description": "按标签浏览 {siteName} 的商品。"
+  },
+  "blog": {
+    "title": "博客 | {siteName}",
+    "description": "阅读 {siteName} 的近期文章。"
+  },
+  "search": {
+    "title": "搜索商品 | {siteName}",
+    "description": "在 {siteName} 查找商品。"
+  },
+  "cart": {
+    "title": "购物车 | {siteName}",
+    "description": "核对购物车，然后在 {siteName} 继续结账。"
+  },
+  "checkout": {
+    "title": "结账 | {siteName}",
+    "description": "在 {siteName} 完成订单。"
+  },
+  "orders": {
+    "title": "我的订单 | {siteName}",
+    "description": "查看 {siteName} 的订单和配送进度。"
+  },
+  "profile": {
+    "title": "我的账户 | {siteName}",
+    "description": "管理 {siteName} 的账户和过往订单。"
+  },
+  "wishlist": {
+    "title": "心愿单 | {siteName}",
+    "description": "把喜欢的商品留在 {siteName} 的收藏里。"
+  },
+  "login": {
+    "title": "登录 | {siteName}",
+    "description": "登录 {siteName} 账户。"
+  },
+  "notfound": {
+    "title": "找不到页面 | {siteName}",
+    "description": "找不到这个页面。回到 {siteName} 继续选购。"
+  }
+}

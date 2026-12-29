@@ -1,0 +1,39 @@
+type JSONValue =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: JSONValue }
+  | JSONValue[];
+
+export interface CheckoutItem {
+  id: string;
+  productSlug: string;
+  variantId: string;
+  quantity: number;
+  product: {
+    name: JSONValue;
+    imageKeys?: string[] | null;
+    fulfillmentType?: string | null;
+  };
+  variant: {
+    price: JSONValue;
+    salePrice?: JSONValue | null;
+    attributes: JSONValue;
+  };
+}
+
+export const CHECKOUT_ITEMS_KEY = "zivo-settle-lines";
+
+export function saveCheckoutItems(items: CheckoutItem[]): void {
+  sessionStorage.setItem(CHECKOUT_ITEMS_KEY, JSON.stringify(items));
+}
+
+export function getCheckoutItems(): CheckoutItem[] | null {
+  const data = sessionStorage.getItem(CHECKOUT_ITEMS_KEY);
+  return data ? JSON.parse(data) : null;
+}
+
+export function clearCheckoutItems(): void {
+  sessionStorage.removeItem(CHECKOUT_ITEMS_KEY);
+}

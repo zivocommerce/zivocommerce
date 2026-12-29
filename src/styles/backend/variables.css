@@ -1,0 +1,58 @@
+:root {
+  /* Actions, links, and primary icons share one navy. */
+  --admin-primary: #1d4e89;
+  --admin-primary-hover: #163e6e;
+  --admin-primary-soft: rgba(29, 78, 137, 0.1);
+  --admin-focus: #3b82f6;
+  --admin-link: #1d4e89;
+  --admin-accent: #8b97a8;
+  --admin-accent-soft: rgba(139, 151, 168, 0.2);
+
+  /* Semantic */
+  --admin-success: #16a34a;
+  --admin-warning: #d97706;
+  --admin-error: #dc2626;
+  --admin-info: #0284c7;
+
+  /* Dark slate sidebar; the workspace stays light. */
+  --admin-sidebar-width: 220px;
+  --admin-sidebar-bg: #161d29;
+  --admin-sidebar-nav-bg: #161d29;
+  --admin-sidebar-sub-bg: #1a222e;
+  --admin-sidebar-bg-hover: rgba(255, 255, 255, 0.07);
+  --admin-sidebar-text: #b7c3d4;
+  --admin-sidebar-text-active: #f4f7fb;
+  --admin-sidebar-border: rgba(255, 255, 255, 0.08);
+  --admin-sidebar-active-bg: #1d4e89;
+  --admin-sidebar-active-text: #f8fafc;
+
+  /* Shell */
+  --admin-topbar-height: 48px;
+  --admin-topbar-bg: #eef2f7;
+  --admin-bg: #f7f8fa;
+  --admin-card-bg: #ffffff;
+  --admin-surface-muted: #eef2f7;
+  --admin-border: #e3e8ef;
+  --admin-border-strong: #cfd6e0;
+
+  /* Text */
+  --admin-text: #1c2433;
+  --admin-text-secondary: #5c6b80;
+  --admin-text-muted: #8b97a8;
+
+  /* Elevation — hairline borders only */
+  --admin-shadow-sm: none;
+  --admin-shadow-md: none;
+  --admin-shadow-lg: none;
+
+  /* Radius */
+  --admin-radius-sm: 6px;
+  --admin-radius-md: 8px;
+  --admin-radius-lg: 8px;
+
+  /* Typography — built-in default stays UI-neutral */
+  --admin-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --admin-font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}

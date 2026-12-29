@@ -1,0 +1,118 @@
+/* ===== Language trigger (topbar / drawer / footer) ===== */
+/* Drawer paper can portal; keep chip styles on the drawer class too. */
+
+.zivo-shell[data-theme="zivo"] .zivo-tongue-toggler-kick-v2,
+.zivo-phone-slideout .zivo-tongue-toggler-kick-v2 {
+  appearance: none;
+  -moz-appearance: none;
+  margin: 0;
+  cursor: pointer;
+  font-family: inherit;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--zivo-gap-4);
+  border-radius: var(--zivo-corner-entire);
+  transition:
+    background-color var(--zivo-ease-quick),
+    border-color var(--zivo-ease-quick);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-tongue-toggler-kick-v2::-moz-focus-inner,
+.zivo-phone-slideout .zivo-tongue-toggler-kick-v2::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-tongue-toggler-kick--tiny,
+.zivo-phone-slideout .zivo-tongue-toggler-kick--tiny {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-tongue-toggler-kick--std,
+.zivo-phone-slideout .zivo-tongue-toggler-kick--std {
+  padding: var(--zivo-gap-4) var(--zivo-gap-12) !important;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-tongue-toggler-kick--slideout,
+.zivo-phone-slideout .zivo-tongue-toggler-kick--slideout {
+  color: var(--zivo-ink) !important;
+  border: var(--zivo-rim-tile) !important;
+  background-color: var(--zivo-skin-opaque-core) !important;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-tongue-toggler-kick--slideout:hover,
+.zivo-phone-slideout .zivo-tongue-toggler-kick--slideout:hover {
+  background-color: var(--zivo-skin-opaque-tile) !important;
+  border-color: color-mix(in srgb, var(--zivo-tone-main) 35%, var(--zivo-edge-tile)) !important;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-tongue-toggler-kick__glyphicon,
+.zivo-phone-slideout .zivo-tongue-toggler-kick__glyphicon {
+  font-size: 14px !important;
+}
+
+.zivo-shell[data-theme="zivo"]
+  .zivo-tongue-toggler-kick--tiny
+  .zivo-tongue-toggler-kick__glyphicon,
+.zivo-phone-slideout
+  .zivo-tongue-toggler-kick--tiny
+  .zivo-tongue-toggler-kick__glyphicon {
+  font-size: 14px !important;
+}
+
+/* ===== Language picker dialog ===== */
+
+.zivo-tongue-toggler-sheet .MuiDialog-paper {
+  min-width: 280px !important;
+  max-width: 360px !important;
+}
+
+.zivo-tongue-toggler-sheet .MuiList-root {
+  padding: var(--zivo-gutter-xs) 0 var(--zivo-gutter-sm) !important;
+  background: transparent !important;
+}
+
+.zivo-tongue-toggler-sheet .MuiListItemButton-root {
+  padding: var(--zivo-gutter-sm) var(--zivo-gutter-lg) !important;
+  margin: var(--zivo-gap-2) var(--zivo-gutter-sm) !important;
+  border-radius: var(--zivo-corner-sml) !important;
+  justify-content: flex-start;
+  background: transparent !important;
+  transition:
+    background var(--zivo-ease-quick),
+    color var(--zivo-ease-quick) !important;
+
+  &:hover {
+    background-color: var(--zivo-skin-opaque-tile) !important;
+  }
+
+  &.Mui-selected {
+    background: color-mix(in srgb, var(--zivo-tone-main) 8%, var(--zivo-skin-opaque-core)) !important;
+    border-left: 3px solid var(--zivo-tone-main) !important;
+
+    .MuiListItemText-primary {
+      color: var(--zivo-ink) !important;
+      font-weight: var(--zivo-glyph-mass-midmass) !important;
+    }
+  }
+}
+
+.zivo-tongue-toggler-sheet .MuiListItemText-primary {
+  font-size: var(--zivo-glyph-scale-ground) !important;
+  color: var(--zivo-ink) !important;
+  text-align: left;
+}
+
+.zivo-tongue-toggler-sheet .MuiListItemButton-root.Mui-selected:hover {
+  background: color-mix(in srgb, var(--zivo-tone-main) 12%, var(--zivo-skin-opaque-core)) !important;
+}
+
+@media (max-width: 767px) {
+  .zivo-tongue-toggler-sheet .MuiDialog-paper {
+    min-width: 260px !important;
+    max-width: calc(100vw - 32px) !important;
+    margin: var(--zivo-gap-16) !important;
+  }
+}

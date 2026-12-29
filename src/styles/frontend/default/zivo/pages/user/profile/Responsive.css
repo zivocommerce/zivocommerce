@@ -1,0 +1,66 @@
+.zivo-shell[data-theme="zivo"] {
+  /* ===== Responsive ===== */
+
+  @media (max-width: 767px) {
+    .zivo-persona-insidepart {
+      padding: var(--zivo-gutter-md) var(--zivo-holder-inset) 0;
+    }
+
+    .zivo-persona-holder {
+      grid-template-columns: 1fr;
+      gap: var(--zivo-gutter-lg);
+    }
+
+    .zivo-persona-siderail {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--zivo-gutter-xs);
+    }
+
+    .zivo-persona-panetab {
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+      font-size: var(--zivo-glyph-scale-xs);
+    }
+
+    .zivo-persona-primaryzone {
+      padding: var(--zivo-gutter-lg);
+    }
+
+    .zivo-tongue-chooser {
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .zivo-hotkey-tiles {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .zivo-inviteflow-askin,
+    .zivo-inviteflow-disburse-sheetform,
+    .zivo-inviteflow-metric-mesh {
+      grid-template-columns: 1fr;
+    }
+
+    .zivo-inviteflow-bandsec {
+      padding: var(--zivo-gutter-md);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .zivo-locus-screen .zivo-persona-bandsec-crest {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .zivo-locus-screen .zivo-persona-bandsec-crest .zivo-locus-insert-ctl {
+      width: 100%;
+    }
+
+    .zivo-locus-roster {
+      grid-template-columns: 1fr;
+    }
+  }
+}

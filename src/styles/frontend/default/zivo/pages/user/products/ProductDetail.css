@@ -1,0 +1,778 @@
+@import "../../../components/user/ProductDetailSkeleton.css";
+
+.zivo-shell[data-theme="zivo"] {
+  .zivo-shelf-specsheet-screen {
+    background: transparent;
+    min-height: 100vh;
+    padding: 0 0 var(--zivo-gutter-3xl);
+  }
+
+  .zivo-shelf-specsheet-holder {
+    max-width: var(--zivo-holder-peak);
+    margin: 0 auto;
+    padding: 0 var(--zivo-holder-inset);
+  }
+
+  .zivo-shelf-specsheet-holder .zivo-trail,
+  .zivo-shelf-specsheet-holder .zivo-bones-trail {
+    margin-top: var(--zivo-gutter-sm);
+  }
+
+  /* ===== Main layout ===== */
+
+  .zivo-shelf-specsheet-matter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--zivo-gutter-3xl);
+    margin-bottom: var(--zivo-gutter-3xl);
+    align-items: start;
+
+    > * {
+      min-width: 0;
+    }
+  }
+
+  /* ===== Image area ===== */
+
+  .zivo-shelf-photos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zivo-gutter-md);
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    align-items: start;
+    align-self: start;
+  }
+
+  .zivo-shelf-primaryzone-photo {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--zivo-fill-matter);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: none;
+    position: relative;
+    cursor: default;
+
+    > span {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+    }
+
+    img {
+      object-fit: contain;
+      box-sizing: border-box;
+    }
+  }
+
+  /* Safari < 15 has no aspect-ratio. Fill images otherwise collapse to 0. */
+  @supports not (aspect-ratio: 1 / 1) {
+    .zivo-shelf-primaryzone-photo {
+      box-sizing: content-box;
+      height: 0;
+      padding-top: 100%;
+    }
+  }
+
+  .zivo-markdown-chipmark {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: var(--zivo-tone-highlight);
+    color: #ffffff;
+    padding: var(--zivo-gap-6) var(--zivo-gap-12);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    font-size: 0.72rem;
+    z-index: 10;
+    letter-spacing: var(--zivo-ctl-kern);
+    text-transform: uppercase;
+    border-radius: var(--zivo-corner-sml);
+    display: flex;
+    align-items: center;
+  }
+
+  /* ===== Thumbnails ===== */
+
+  .zivo-shelf-minipics {
+    display: flex;
+    flex-direction: row;
+    gap: var(--zivo-gutter-xs);
+    overflow-x: auto;
+    overflow-y: hidden;
+    align-self: start;
+  }
+
+  .zivo-shelf-minipic {
+    width: 5rem;
+    height: 5rem;
+    background: var(--zivo-fill-matter);
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: var(--zivo-corner-sml);
+    transition: border-color var(--zivo-ease-quick);
+    flex-shrink: 0;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: var(--zivo-gutter-xs);
+    }
+
+    &:hover {
+      border-color: var(--zivo-tone-alt);
+    }
+
+    &.zivo-lit {
+      border-color: var(--zivo-tone-highlight);
+    }
+  }
+
+  /* ===== Product info ===== */
+
+  .zivo-shelf-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-lg);
+    min-width: 0;
+  }
+
+  .zivo-shelf-specsheet-passon {
+    margin-top: var(--zivo-gutter-xs);
+    padding-top: var(--zivo-gutter-sm);
+  }
+
+  .zivo-shelf-markdown-timeremain-chunk {
+    margin: 0;
+  }
+
+  .zivo-markdown-timeremain {
+    margin: 0;
+    padding: var(--zivo-gutter-md);
+    border-radius: var(--zivo-corner-sml);
+    border: var(--zivo-rim);
+    background: var(--zivo-fill-lane);
+  }
+
+  .zivo-markdown-timeremain-headingtext {
+    margin: 0 0 var(--zivo-gutter-sm);
+    font-size: 0.9rem;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--zivo-tone-highlight);
+  }
+
+  .zivo-markdown-timeremain-clock {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .zivo-markdown-timeremain-pieceunit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--zivo-gap-4);
+    min-width: 3.25rem;
+  }
+
+  .zivo-markdown-timeremain-datum {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-look-skin, #fff);
+    border: 1px solid color-mix(in srgb, var(--zivo-tone-highlight) 30%, transparent);
+    font-size: 1.65rem;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--zivo-ink-mainish, inherit);
+  }
+
+  .zivo-markdown-timeremain-clock
+    .zivo-markdown-timeremain-pieceunit:last-of-type
+    .zivo-markdown-timeremain-datum {
+    animation: none;
+  }
+
+  .zivo-markdown-timeremain-caption {
+    font-size: 0.72rem;
+    color: var(--zivo-look-ink-alt, #666);
+    letter-spacing: 0.04em;
+  }
+
+  .zivo-markdown-timeremain-gapmark {
+    align-self: center;
+    margin-bottom: 1.35rem;
+    font-size: 1.25rem;
+    font-weight: var(--zivo-glyph-mass-heavy);
+    color: var(--zivo-tone-highlight);
+    opacity: 0.85;
+  }
+
+  .zivo-markdown-timeremain-on {
+    margin: var(--zivo-gutter-sm) 0 0;
+    font-size: 0.82rem;
+    color: var(--zivo-look-ink-alt, #666);
+  }
+
+  .zivo-markdown-timeremain-tight {
+    padding: var(--zivo-gutter-sm);
+    border-radius: var(--zivo-corner-sml);
+  }
+
+  .zivo-markdown-timeremain-tight .zivo-markdown-timeremain-headingtext {
+    font-size: 0.78rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .zivo-markdown-timeremain-tight .zivo-markdown-timeremain-datum {
+    min-width: 2rem;
+    padding: var(--zivo-gap-4) 0.35rem;
+    font-size: 1rem;
+    animation: none;
+  }
+
+  .zivo-markdown-timeremain-tight .zivo-markdown-timeremain-pieceunit {
+    min-width: 2.25rem;
+  }
+
+  .zivo-markdown-timeremain-tight .zivo-markdown-timeremain-gapmark {
+    margin-bottom: 0.85rem;
+    font-size: 0.95rem;
+  }
+
+  .zivo-markdown-timeremain-tight .zivo-markdown-timeremain-caption {
+    font-size: 0.65rem;
+  }
+
+  .zivo-shelf-specsheet-veils {
+    grid-column: 1 / -1;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .zivo-shelf-specsheet-veils > * {
+    pointer-events: auto;
+  }
+
+  .zivo-shelf-headingtext {
+    margin: 0;
+    font-family: var(--zivo-glyph-shelf-heading-stack);
+    font-size: var(--zivo-glyph-shelf-heading-scale);
+    font-weight: var(--zivo-glyph-shelf-heading-mass);
+    letter-spacing: var(--zivo-glyph-shelf-heading-kern);
+    line-height: var(--zivo-glyph-shelf-heading-rhythm);
+    color: var(--zivo-glyph-shelf-heading-hue);
+  }
+
+  .zivo-shelf-asideinfo {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-md);
+    flex-wrap: wrap;
+  }
+
+  .zivo-shelf-maker {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-xs);
+  }
+
+  .zivo-shelf-maker .zivo-maker-markimg {
+    width: 3rem;
+    height: 1.5rem;
+    max-width: 4rem;
+    object-fit: cover;
+    border-radius: 2px;
+    background: #2f3c45;
+  }
+
+  .zivo-shelf-maker .zivo-maker-titletext {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-tone-alt);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.05em;
+  }
+
+  .zivo-group-entryitem {
+    font-size: var(--zivo-glyph-scale-xs);
+    color: var(--zivo-tone-alt);
+    background: var(--zivo-fill-lane);
+    padding: var(--zivo-gutter-xs) var(--zivo-gutter-sm);
+    border-radius: var(--zivo-corner-sml);
+    border: var(--zivo-rim);
+  }
+
+  .zivo-shelf-labeltags {
+    display: flex;
+    gap: var(--zivo-gutter-xs);
+    flex-wrap: wrap;
+  }
+
+  .zivo-shelf-labeltag {
+    font-size: var(--zivo-glyph-scale-xs);
+    padding: var(--zivo-gutter-xs) var(--zivo-gutter-sm);
+    border-radius: var(--zivo-corner-sml);
+    color: #fff;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  a.zivo-shelf-labeltag:hover,
+  a.zivo-shelf-labeltag:focus-visible {
+    color: #fff;
+    filter: brightness(0.92);
+  }
+
+  /* ===== Price ===== */
+
+  .zivo-shelf-cost {
+    display: flex;
+    gap: var(--zivo-gutter-md);
+    align-items: baseline;
+  }
+
+  .zivo-now-cost {
+    font-family: var(--zivo-glyph-cost-lrg-stack);
+    font-size: var(--zivo-glyph-cost-lrg-scale);
+    font-weight: var(--zivo-glyph-cost-lrg-mass);
+    letter-spacing: var(--zivo-glyph-cost-lrg-kern);
+    line-height: var(--zivo-glyph-cost-lrg-rhythm);
+    color: var(--zivo-glyph-cost-lrg-hue);
+  }
+
+  .zivo-sourceorig-cost {
+    font-size: var(--zivo-glyph-scale-lg);
+    color: var(--zivo-ink-quiet);
+    text-decoration: line-through;
+  }
+
+  .zivo-shelf-blurb {
+    color: var(--zivo-ink-quiet);
+    line-height: var(--zivo-stroke-tall-airy);
+    margin: 0;
+  }
+
+  /* ===== Variant selection ===== */
+
+  .zivo-shelf-optionvars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-md);
+  }
+
+  .zivo-optionvar-cluster {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-xs);
+  }
+
+  .zivo-optionvar-caption {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-tone-alt);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.05em;
+  }
+
+  .zivo-optionvar-choiceitems {
+    display: flex;
+    gap: var(--zivo-gutter-xs);
+    flex-wrap: wrap;
+  }
+
+  .zivo-optionvar-choiceitem {
+    padding: var(--zivo-gutter-xs) var(--zivo-gutter-md);
+    border: var(--zivo-rim);
+    background: var(--zivo-fill-matter);
+    color: var(--zivo-ink);
+    font-size: var(--zivo-glyph-scale-sm);
+    cursor: pointer;
+    border-radius: var(--zivo-corner-sml);
+    transition:
+      border-color var(--zivo-ease-quick),
+      background var(--zivo-ease-quick),
+      color var(--zivo-ease-quick);
+
+    &:hover {
+      border-color: var(--zivo-tone-main);
+      background: var(--zivo-fill-lane);
+    }
+
+    &.zivo-chosen {
+      border-color: var(--zivo-tone-main);
+      background: var(--zivo-tone-main);
+      color: #ffffff;
+      font-weight: var(--zivo-glyph-mass-midmass);
+    }
+
+    &.zivo-locked {
+      border-color: var(--zivo-edge);
+      background: var(--zivo-fill-lane);
+      color: var(--zivo-ink-quiet);
+      cursor: not-allowed;
+      opacity: 0.5;
+
+      &:hover {
+        border-color: var(--zivo-edge);
+        background: var(--zivo-fill-lane);
+      }
+    }
+  }
+
+  .zivo-shelf-acquire-cap {
+    margin: 0;
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-shelf-inventory {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+    padding: var(--zivo-gutter-xs) 0;
+  }
+
+  /* ===== Action buttons ===== */
+
+  .zivo-shelf-acts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-sm);
+    margin-top: var(--zivo-gutter-xs);
+
+    .MuiButton-contained {
+      background-color: var(--zivo-look-ctl-mainish-fillbg) !important;
+      color: var(--zivo-look-ctl-mainish-wording) !important;
+
+      &:hover {
+        opacity: 0.88 !important;
+      }
+    }
+
+    .MuiButton-outlined {
+      border-color: var(--zivo-tone-main) !important;
+      color: var(--zivo-tone-main) !important;
+
+      &:hover {
+        background-color: var(--zivo-look-main-mild) !important;
+      }
+    }
+  }
+
+  .zivo-units-savelist-rank {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .zivo-units-chooser {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-xs);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-sml);
+    padding: var(--zivo-gutter-xs);
+  }
+
+  .zivo-units-show {
+    min-width: 2rem;
+    text-align: center;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    color: var(--zivo-ink);
+  }
+
+  .zivo-insert-toward-bag-ctl {
+    width: 100%;
+    transition: opacity var(--zivo-ease-quick) !important;
+
+    &:not(:disabled):hover {
+      opacity: 0.88 !important;
+    }
+
+    &:active {
+      opacity: 0.8 !important;
+    }
+  }
+
+  .zivo-shelf-offline-specsheet {
+    margin: 0;
+    font-size: var(--zivo-glyph-scale-sm, 0.875rem);
+    line-height: 1.5;
+    color: var(--zivo-look-ink-alt, #666);
+  }
+
+  .zivo-take-present-ctl {
+    width: 100%;
+    transition: opacity var(--zivo-ease-quick) !important;
+
+    &:hover {
+      opacity: 0.88 !important;
+    }
+
+    &:active {
+      opacity: 0.8 !important;
+    }
+  }
+
+  .zivo-savelist-ctl {
+    border: var(--zivo-rim) !important;
+  }
+
+  /* ===== Spec table ===== */
+
+  .zivo-shelf-attrs {
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    padding: var(--zivo-gutter-lg);
+    background-color: var(--zivo-fill-lane);
+
+    h3 {
+      font-size: var(--zivo-glyph-scale-md);
+      color: var(--zivo-tone-highlight);
+      margin: 0 0 var(--zivo-gutter-md);
+      font-weight: var(--zivo-glyph-mass-midmass);
+    }
+  }
+
+  .zivo-attr-gridtable {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .zivo-attr-rank {
+    border-bottom: var(--zivo-rim-tile);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .zivo-attr-tokenkey {
+    color: var(--zivo-tone-alt);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    padding: var(--zivo-gutter-sm) var(--zivo-gutter-md) var(--zivo-gutter-sm) 0;
+    width: 150px;
+    vertical-align: top;
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+
+  .zivo-attr-datum {
+    color: var(--zivo-ink);
+    padding: var(--zivo-gutter-sm) 0;
+    vertical-align: top;
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+
+  /* ===== Detail sections ===== */
+
+  .zivo-shelf-specsheet-bandsec {
+    background: var(--zivo-fill-matter);
+    padding: var(--zivo-gutter-xl);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: var(--zivo-shade-tile);
+
+    h2 {
+      font-size: var(--zivo-glyph-scale-xl);
+      font-family: var(--zivo-glyph-masthead);
+      color: var(--zivo-tone-highlight);
+      margin: 0 0 var(--zivo-gutter-lg);
+      font-weight: var(--zivo-glyph-mass-midmass);
+      letter-spacing: -0.01em;
+    }
+  }
+
+  .zivo-shelf-specsheet-markup {
+    color: var(--zivo-ink);
+    line-height: var(--zivo-stroke-tall-airy);
+
+    figure {
+      display: block;
+      width: 100%;
+      margin: var(--zivo-gutter-md) 0;
+      padding: 0;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      vertical-align: top;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    iframe {
+      max-width: 100%;
+      border: 0;
+      vertical-align: top;
+    }
+
+    iframe:not([width]):not([style*="width"]) {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: var(--zivo-gutter-xl) 0;
+      font-size: var(--zivo-glyph-scale-sm);
+    }
+
+    thead th {
+      text-align: left;
+      font-weight: var(--zivo-glyph-mass-midmass);
+      color: var(--zivo-tone-alt);
+      background: #faf8f4;
+      border-bottom: var(--zivo-rim-tile);
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+    }
+
+    td {
+      border-bottom: var(--zivo-rim-tile);
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  .zivo-shelf-akin-bandsec {
+    margin-top: var(--zivo-gutter-3xl);
+
+    h2 {
+      margin: 0 0 var(--zivo-gutter-lg);
+      font-family: var(--zivo-glyph-chunk-heading-stack);
+      font-size: var(--zivo-glyph-chunk-heading-scale);
+      font-weight: var(--zivo-glyph-chunk-heading-mass);
+      letter-spacing: var(--zivo-glyph-chunk-heading-kern);
+      line-height: var(--zivo-glyph-chunk-heading-rhythm);
+      color: var(--zivo-glyph-chunk-heading-hue);
+    }
+  }
+
+  .zivo-shelf-specsheet-fault {
+    text-align: center;
+    padding: var(--zivo-gutter-3xl);
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-quiet);
+  }
+
+  /* ===== Responsive ===== */
+
+  @media (min-width: 1025px) {
+    .zivo-shelf-photos:has(.zivo-shelf-minipics) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .zivo-shelf-minipics {
+      flex-direction: column;
+      height: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      align-self: stretch;
+    }
+
+    .zivo-shelf-minipic {
+      width: 6rem;
+      height: 6rem;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .zivo-shelf-specsheet-holder {
+      padding-left: var(--zivo-gap-10);
+      padding-right: var(--zivo-gap-10);
+    }
+
+    .zivo-shelf-specsheet-matter {
+      gap: var(--zivo-gutter-xl);
+    }
+
+    .zivo-shelf-specsheet-bandsec {
+      padding: var(--zivo-gutter-lg) var(--zivo-gap-12);
+    }
+
+    .zivo-shelf-attrs {
+      padding: var(--zivo-gutter-lg) var(--zivo-gap-12);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .zivo-shelf-specsheet-holder .zivo-trail,
+    .zivo-shelf-specsheet-holder .zivo-bones-trail {
+      margin-top: var(--zivo-gutter-xs);
+    }
+
+    .zivo-shelf-specsheet-matter {
+      grid-template-columns: 1fr;
+      gap: var(--zivo-gutter-xl);
+    }
+
+    .zivo-shelf-minipic {
+      width: 4rem;
+      height: 4rem;
+    }
+
+    .zivo-sourceorig-cost {
+      font-size: var(--zivo-glyph-scale-ground);
+    }
+
+    .zivo-markdown-chipmark {
+      padding: var(--zivo-gap-10) var(--zivo-gap-16);
+      font-size: var(--zivo-glyph-scale-sm);
+      top: 12px;
+      left: 12px;
+    }
+
+    .zivo-attr-tokenkey {
+      width: 100px;
+    }
+
+    .zivo-shelf-specsheet-holder {
+      padding-left: var(--zivo-gap-8);
+      padding-right: var(--zivo-gap-8);
+    }
+
+    .zivo-shelf-specsheet-bandsec {
+      padding: var(--zivo-gutter-md) var(--zivo-gap-10);
+    }
+
+    .zivo-shelf-attrs {
+      padding: var(--zivo-gutter-md) var(--zivo-gap-10);
+    }
+
+    .zivo-shelf-specsheet-markup table {
+      font-size: var(--zivo-glyph-scale-xs);
+    }
+  }
+}

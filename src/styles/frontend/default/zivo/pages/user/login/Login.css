@@ -1,0 +1,254 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-signin-screen {
+    min-height: 82vh;
+    background: transparent;
+    padding: 0 0 var(--zivo-gutter-3xl);
+  }
+
+  .zivo-signin-holder {
+    /* The side gutter lives in the width, so the card itself stays centered.
+       Padding inside max-width used to leave a narrower content box, and
+       Amplify's 30rem panel then stuck out to the right. */
+    width: min(30rem, calc(100% - (var(--zivo-holder-inset) * 2)));
+    margin-inline: auto;
+    padding: 0 0 var(--zivo-gutter-3xl);
+  }
+
+  /* ===== Form ===== */
+
+  .zivo-bootstrap-leadin {
+    margin: 0 0 var(--zivo-gutter-lg);
+    color: var(--zivo-ink-quiet);
+    line-height: 1.6;
+  }
+
+  .zivo-bootstrap-sheetform {
+    padding: var(--zivo-gutter-xl);
+
+    form,
+    .zivo-bootstrap-acts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--zivo-gutter-md);
+    }
+
+    .zivo-bootstrap-slot {
+      display: flex;
+      flex-direction: column;
+      gap: var(--zivo-gutter-xs);
+      color: var(--zivo-ink-quiet);
+    }
+
+    .zivo-bootstrap-slot input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+      border: var(--zivo-rim);
+      border-radius: var(--zivo-corner-sml);
+      background: #fff;
+      color: var(--zivo-ink);
+      font: inherit;
+    }
+
+    .zivo-bootstrap-slot input:focus {
+      outline: none;
+      border-color: var(--zivo-tone-main);
+      box-shadow: 0 0 0 1px var(--zivo-tone-main);
+    }
+
+    .zivo-bootstrap-cue {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--zivo-ink-quiet);
+    }
+
+    .zivo-bootstrap-phase {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--zivo-ink);
+    }
+
+    .zivo-bootstrap-fault {
+      margin: 0;
+      color: var(--zivo-signin-fault-hue, #b42318);
+      font-size: 0.875rem;
+    }
+
+    a.zivo-bootstrap-signin-anchor {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    a.zivo-bootstrap-signin-wording {
+      align-self: center;
+      color: var(--zivo-tone-main);
+      font-size: 0.875rem;
+      text-decoration: none;
+    }
+  }
+
+  .zivo-signin-sheetform {
+    background: var(--zivo-skin-opaque-core);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: var(--zivo-shade-mid);
+    overflow: hidden;
+
+    .zivo-signin-panetabs {
+      display: flex;
+      border-bottom: var(--zivo-rim);
+    }
+
+    .zivo-signin-panetabs button {
+      flex: 1;
+      margin: 0;
+      padding: var(--zivo-gutter-md) var(--zivo-gutter-sm);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--zivo-ink-quiet);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .zivo-signin-panetabs button.zivo-flag-lit {
+      color: var(--zivo-tone-main);
+      border-bottom-color: var(--zivo-tone-main);
+    }
+
+    .zivo-signin-pane {
+      display: flex;
+      flex-direction: column;
+      gap: var(--zivo-gutter-md);
+      padding: var(--zivo-gutter-lg) var(--zivo-gutter-xl) var(--zivo-gutter-xl);
+    }
+
+    .zivo-signin-slot {
+      display: flex;
+      flex-direction: column;
+      gap: var(--zivo-gutter-xs);
+      color: var(--zivo-ink-quiet);
+      font-size: 0.875rem;
+    }
+
+    .zivo-signin-slot input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+      border: var(--zivo-rim);
+      border-radius: var(--zivo-corner-sml);
+      background: #fff;
+      color: var(--zivo-ink);
+      font: inherit;
+    }
+
+    .zivo-signin-slot input:focus {
+      outline: none;
+      border-color: var(--zivo-tone-main);
+      box-shadow: 0 0 0 1px var(--zivo-tone-main);
+    }
+
+    .zivo-signin-secret {
+      display: flex;
+    }
+
+    .zivo-signin-secret input {
+      border-right: 0;
+      border-radius: var(--zivo-corner-sml) 0 0 var(--zivo-corner-sml);
+    }
+
+    .zivo-signin-secret button {
+      flex: 0 0 2.75rem;
+      display: grid;
+      place-items: center;
+      border: var(--zivo-rim);
+      border-radius: 0 var(--zivo-corner-sml) var(--zivo-corner-sml) 0;
+      background: var(--zivo-skin-opaque-core);
+      color: var(--zivo-ink-quiet);
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .zivo-signin-secret svg {
+      width: 1.15rem;
+      height: 1.15rem;
+    }
+
+    .zivo-signin-sendoff {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: var(--zivo-gutter-sm);
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-lg);
+      border: 1px solid var(--zivo-look-ctl-mainish-fillbg);
+      border-radius: var(--zivo-corner-sml);
+      background: var(--zivo-look-ctl-mainish-fillbg);
+      color: var(--zivo-look-ctl-mainish-wording);
+      font: inherit;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .zivo-signin-sendoff:hover {
+      opacity: 0.88;
+    }
+
+    .zivo-signin-sendoff:disabled {
+      opacity: 0.72;
+      cursor: progress;
+    }
+
+    .zivo-signin-anchors {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--zivo-gutter-xs);
+    }
+
+    .zivo-signin-anchors button {
+      border: 0;
+      background: none;
+      color: var(--zivo-tone-main);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .zivo-signin-anchors button:hover {
+      color: var(--zivo-tone-highlight);
+    }
+
+    .zivo-signin-notice,
+    .zivo-signin-phase {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .zivo-signin-slot input[aria-invalid="true"] {
+      border-color: var(--zivo-signin-fault-hue, #b42318);
+    }
+
+    .zivo-signin-notice {
+      color: var(--zivo-signin-fault-hue, #b42318);
+    }
+
+    .zivo-signin-phase {
+      color: var(--zivo-ink);
+    }
+  }
+
+  /* ===== Responsive ===== */
+
+  @media (max-width: 767px) {
+    .zivo-signin-screen {
+      padding: 0 0 var(--zivo-gutter-lg);
+    }
+
+    .zivo-signin-holder {
+      padding-bottom: var(--zivo-gutter-lg);
+    }
+  }
+}

@@ -1,0 +1,11 @@
+/* Admin shell — same navy as primary buttons, above the light topbar */
+body:has(.admin-layout) #nprogress .bar {
+  background: var(--admin-primary);
+  height: 3px;
+}
+
+body:has(.admin-layout) #nprogress .peg {
+  box-shadow:
+    0 0 12px rgba(29, 78, 137, 0.45),
+    0 0 6px rgba(22, 62, 110, 0.35);
+}

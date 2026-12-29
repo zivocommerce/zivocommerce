@@ -1,0 +1,330 @@
+.zivo-shell[data-theme="zivo"] {
+  /* ===== Referral commission ===== */
+
+  .zivo-inviteflow-screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zivo-gutter-lg);
+  }
+
+  .zivo-inviteflow-screen-cue {
+    margin: calc(-1 * var(--zivo-gutter-sm)) 0 0 !important;
+    max-width: 36rem;
+    line-height: 1.55;
+    color: var(--zivo-ink-quiet) !important;
+  }
+
+  .zivo-inviteflow-bandsec {
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-sml);
+    padding: var(--zivo-gutter-lg);
+    background: rgba(240, 234, 218, 0.55);
+    transition:
+      box-shadow var(--zivo-ease-quick),
+      border-color var(--zivo-ease-quick);
+  }
+
+  .zivo-inviteflow-bandsec-headingtext {
+    margin: 0 0 var(--zivo-gutter-xs);
+    color: var(--zivo-tone-highlight);
+    font-size: var(--zivo-glyph-scale-md);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.03em;
+  }
+
+  .zivo-inviteflow-bandsec-cue {
+    margin: 0;
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: 1.55;
+    max-width: 34rem;
+  }
+
+  .zivo-inviteflow-screen > .zivo-persona-bandsec-headingtext {
+    margin-bottom: 0 !important;
+  }
+
+  .zivo-inviteflow-askin {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: var(--zivo-gutter-lg);
+  }
+
+  .zivo-inviteflow-disburse-sheetform {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+    gap: var(--zivo-gutter-md);
+    align-items: end;
+    margin-top: var(--zivo-gutter-md);
+
+    label {
+      display: grid;
+      gap: var(--zivo-gutter-xs);
+      min-width: 0;
+      font-size: var(--zivo-glyph-scale-sm);
+      color: var(--zivo-tone-highlight);
+    }
+
+    input, button {
+      min-width: 0;
+      min-height: 44px;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+      background: var(--zivo-skin-opaque-core);
+      color: var(--zivo-ink);
+      border: var(--zivo-rim);
+      font: inherit;
+      font-size: 1rem;
+
+      &:focus-visible {
+        outline: 2px solid var(--zivo-tone-main);
+        outline-offset: 2px;
+      }
+
+      &:disabled {
+        opacity: 0.65;
+      }
+    }
+  }
+
+  .zivo-inviteflow-screen [role="alert"] {
+    color: #a42c28;
+  }
+
+  .zivo-inviteflow-token-rank {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-sm);
+    flex-wrap: wrap;
+  }
+
+  .zivo-inviteflow-token-capsule {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--zivo-corner-sml);
+    background: color-mix(in srgb, var(--zivo-tone-main) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--zivo-tone-main) 14%, transparent);
+    color: var(--zivo-tone-highlight);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--zivo-glyph-scale-md);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.08em;
+  }
+
+  .zivo-inviteflow-text-ctl {
+    color: var(--zivo-tone-highlight) !important;
+    border: var(--zivo-rim) !important;
+    background: rgba(255, 255, 255, 0.55) !important;
+    border-radius: var(--zivo-corner-sml) !important;
+
+    &:hover {
+      border-color: var(--zivo-tone-alt) !important;
+      background: var(--zivo-skin-hearth-firm) !important;
+    }
+  }
+
+  .zivo-inviteflow-anchor-caption {
+    font-weight: var(--zivo-glyph-mass-midmass);
+    margin: 0 0 var(--zivo-gutter-xs);
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+
+  .zivo-inviteflow-anchor-crate {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-sm);
+    padding: 3px 3px 3px var(--zivo-gutter-md);
+    border-radius: var(--zivo-corner-sml);
+    background: rgba(253, 246, 236, 0.9);
+    border: 1px solid color-mix(in srgb, var(--zivo-tone-main) 12%, transparent);
+  }
+
+  .zivo-inviteflow-anchor-wording {
+    flex: 1;
+    min-width: 0;
+    word-break: break-all;
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: 1.5;
+  }
+
+  .zivo-inviteflow-passon {
+    margin-top: var(--zivo-gutter-md);
+    padding-top: var(--zivo-gutter-md);
+    border-top: 1px dashed color-mix(in srgb, var(--zivo-tone-main) 15%, transparent);
+  }
+
+  .zivo-inviteflow-passon-caption {
+    margin: 0 0 var(--zivo-gutter-sm);
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+
+  .zivo-inviteflow-passon-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zivo-gutter-sm);
+  }
+
+  .zivo-inviteflow-passon-ctl {
+    text-transform: none !important;
+    border-radius: var(--zivo-corner-sml) !important;
+    font-weight: var(--zivo-glyph-mass-midmass) !important;
+  }
+
+  .zivo-inviteflow-passon-ctl--mainish {
+    background-color: var(--zivo-look-ctl-mainish-fillbg) !important;
+    color: var(--zivo-look-ctl-mainish-wording) !important;
+    box-shadow: none !important;
+
+    &:hover {
+      opacity: 0.9;
+      box-shadow: none !important;
+    }
+  }
+
+  .zivo-inviteflow-passon-ctl--rimline {
+    border-color: var(--zivo-edge) !important;
+    color: var(--zivo-tone-highlight) !important;
+    background: rgba(255, 255, 255, 0.45) !important;
+
+    &:hover {
+      border-color: var(--zivo-tone-alt) !important;
+      background: var(--zivo-skin-hearth-firm) !important;
+    }
+  }
+
+  .zivo-inviteflow-metric-mesh {
+    display: grid;
+    margin-top: var(--zivo-gutter-md);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--zivo-gutter-md);
+    margin-bottom: var(--zivo-gutter-lg);
+  }
+
+  .zivo-inviteflow-metric-tile {
+    min-width: 0;
+    padding: var(--zivo-gutter-md) var(--zivo-gutter-lg);
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-skin-hearth-firm);
+    border: var(--zivo-rim);
+    border-left: 4px solid color-mix(in srgb, var(--zivo-tone-main) 28%, transparent);
+  }
+
+  .zivo-inviteflow-metric-tile--highlight {
+    border-left-color: var(--zivo-tone-main);
+    box-shadow: 0 1px 6px color-mix(in srgb, var(--zivo-tone-main) 6%, transparent);
+  }
+
+  .zivo-inviteflow-metric-caption {
+    margin: 0 0 var(--zivo-gutter-xs);
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-xs);
+    letter-spacing: 0.02em;
+  }
+
+  .zivo-inviteflow-metric-datum {
+    overflow-wrap: anywhere;
+    margin: 0;
+    color: var(--zivo-tone-highlight);
+    font-size: var(--zivo-glyph-scale-lg);
+    font-weight: var(--zivo-glyph-mass-heavy);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+
+  .zivo-inviteflow-subband-headingtext {
+    margin: 0 0 var(--zivo-gutter-sm);
+    color: var(--zivo-tone-highlight);
+    font-size: var(--zivo-glyph-scale-sm);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: 0.03em;
+  }
+
+  .zivo-inviteflow-gridtable-enclose {
+    overflow-x: auto;
+    border-radius: var(--zivo-corner-sml);
+    border: var(--zivo-rim);
+    background: var(--zivo-skin-hearth);
+  }
+
+  .zivo-inviteflow-gridtable {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 0.7rem 0.9rem;
+      text-align: left;
+      font-size: var(--zivo-glyph-scale-sm);
+      border-bottom: 1px solid color-mix(in srgb, var(--zivo-tone-main) 10%, transparent);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--zivo-ink-quiet);
+      font-weight: var(--zivo-glyph-mass-midmass);
+      background: rgba(240, 234, 218, 0.65);
+    }
+
+    td {
+      color: var(--zivo-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: rgba(253, 246, 236, 0.65);
+    }
+  }
+
+  .zivo-inviteflow-phase-v2 {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--zivo-corner-entire);
+    font-size: var(--zivo-glyph-scale-xs);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .zivo-inviteflow-phase--zivo-shutout,
+  .zivo-inviteflow-phase--zivo-closedoutpay {
+    background: rgba(40, 120, 60, 0.12);
+    color: #28643c;
+  }
+
+  .zivo-inviteflow-phase--waiting {
+    background: rgba(180, 120, 20, 0.15);
+    color: #8a5a10;
+  }
+
+  .zivo-inviteflow-phase--declined,
+  .zivo-inviteflow-phase--reclaimed-prior {
+    background: color-mix(in srgb, var(--zivo-tone-main) 12%, transparent);
+    color: var(--zivo-tone-main);
+  }
+
+  .zivo-inviteflow-phase--aborted {
+    background: rgba(120, 120, 120, 0.12);
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-inviteflow-vacant {
+    margin: 0;
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+}

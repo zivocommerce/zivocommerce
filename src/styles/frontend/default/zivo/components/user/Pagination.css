@@ -1,0 +1,49 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--zivo-gutter-lg) 0;
+    margin-top: var(--zivo-gutter-xl);
+    border-top: var(--zivo-rim);
+  }
+
+  .zivo-pager-facts {
+    color: var(--zivo-ink-quiet);
+    font-size: var(--zivo-glyph-scale-sm);
+  }
+
+  .zivo-pager-handles {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-lg);
+  }
+
+  .zivo-pager-ctl {
+    padding: var(--zivo-gutter-xs) var(--zivo-gutter-md);
+    border: var(--zivo-rim);
+    background: var(--zivo-fill-matter);
+    border-radius: var(--zivo-corner-sml);
+    cursor: pointer;
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink);
+    transition: background var(--zivo-ease-quick), border-color var(--zivo-ease-quick);
+
+    &:hover:not(:disabled) {
+      background: var(--zivo-fill-lane);
+      border-color: var(--zivo-tone-main);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .zivo-pager-now {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink);
+    font-weight: var(--zivo-glyph-mass-midmass);
+  }
+}

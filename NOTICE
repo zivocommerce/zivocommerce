@@ -1,0 +1,43 @@
+ZivoCommerce
+Copyright 2026 ZivoCommerce
+
+This product is licensed under the Apache License, Version 2.0.
+See LICENSE and COPYRIGHT.
+
+Third-Party Notices
+===================
+
+zivocommerce includes or depends on open-source software
+and cloud services. This file is a non-exhaustive summary for convenience.
+Component licenses apply to their respective portions of the stack.
+
+Framework and UI (examples)
+  - Next.js — MIT License
+  - React — MIT License
+  - Material UI (MUI) — MIT License
+  - next-intl — MIT License
+
+AWS and payments (examples)
+  - AWS SDK — Apache License 2.0 (and AWS Service Terms)
+  - AWS Amplify Gen 3 client libraries — Apache License 2.0
+  - Stripe SDK / APIs — subject to Stripe's terms
+  - PayPal SDK / APIs — subject to PayPal's terms
+
+Bundled fonts (SIL Open Font License 1.1)
+  - Figtree — Copyright 2022 The Figtree Project Authors
+    License text: public/fonts/OFL-Figtree.txt
+  - Cormorant Garamond — Copyright 2015 The Cormorant Project Authors
+    License text: public/fonts/OFL-CormorantGaramond.txt
+  - Cinzel — Copyright 2020 The Cinzel Project Authors
+    License text: public/fonts/OFL-Cinzel.txt
+  - Syne — Copyright 2019 The Syne Project Authors
+    License text: public/fonts/OFL-Syne.txt
+
+Testing and tooling (examples)
+  - Vitest, Vite (via Vitest) — MIT License
+  - TypeScript — Apache License 2.0
+  - ESLint, Prettier — MIT License
+
+For exact versions and full license texts, see `package.json`, `package-lock.json`,
+and the upstream projects. Your deployment also requires separate accounts and
+agreements with AWS, payment providers, and other services.

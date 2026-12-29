@@ -1,0 +1,393 @@
+/* ─── Support tickets ──────────────────────────────────────── */
+
+/* The shell already accounts for the top bar and content padding. */
+.admin-main-inner:has(.admin-ticket-detail) {
+  height: 100%;
+}
+
+.admin-ticket-detail {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-ticket-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-ticket-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(96px, 1fr) auto;
+  flex: 1 1 0;
+  min-height: min-content;
+}
+
+.admin-ticket-header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-layout .admin-ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.admin-layout .admin-ticket-title {
+  margin: 0 0 6px;
+  color: var(--admin-text);
+  font-family: var(--admin-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+}
+
+.admin-layout .admin-ticket-meta {
+  margin: 0;
+  color: var(--admin-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.admin-layout .admin-ticket-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-layout .ticket-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.admin-layout .ticket-status-badge--open {
+  background: rgba(237, 108, 2, 0.12);
+  color: var(--admin-warning);
+}
+
+.admin-layout .ticket-status-badge--waiting-admin {
+  background: var(--admin-primary-soft);
+  color: var(--admin-primary);
+}
+
+.admin-layout .ticket-status-badge--waiting-user {
+  background: rgba(21, 101, 192, 0.12);
+  color: var(--admin-info);
+}
+
+.admin-layout .ticket-status-badge--resolved {
+  background: rgba(46, 125, 50, 0.12);
+  color: var(--admin-success);
+}
+
+.admin-layout .ticket-status-badge--closed {
+  background: rgba(120, 113, 108, 0.12);
+  color: var(--admin-text-secondary);
+}
+
+.admin-layout .admin-return-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.35;
+  border: 1px solid transparent;
+}
+
+.admin-layout .admin-return-status-badge--pending {
+  background: rgba(237, 108, 2, 0.12);
+  color: #e65100;
+  border-color: rgba(237, 108, 2, 0.2);
+}
+
+.admin-layout .admin-return-status-badge--approved {
+  background: rgba(46, 125, 50, 0.1);
+  color: #2e7d32;
+  border-color: rgba(46, 125, 50, 0.18);
+}
+
+.admin-layout .admin-return-status-badge--awaiting {
+  background: rgba(2, 136, 209, 0.1);
+  color: #0277bd;
+  border-color: rgba(2, 136, 209, 0.18);
+}
+
+.admin-layout .admin-return-status-badge--received {
+  background: rgba(106, 27, 154, 0.1);
+  color: #6a1b9a;
+  border-color: rgba(106, 27, 154, 0.18);
+}
+
+.admin-layout .admin-return-status-badge--exchange,
+.admin-layout .admin-return-status-badge--exchange-shipped {
+  background: rgba(57, 73, 171, 0.1);
+  color: #3949ab;
+  border-color: rgba(57, 73, 171, 0.18);
+}
+
+.admin-layout .admin-return-status-badge--completed {
+  background: rgba(0, 121, 107, 0.12);
+  color: #00695c;
+  border-color: rgba(0, 121, 107, 0.2);
+}
+
+.admin-layout .admin-return-status-badge--rejected {
+  background: rgba(211, 47, 47, 0.1);
+  color: #c62828;
+  border-color: rgba(211, 47, 47, 0.18);
+}
+
+.admin-layout .admin-return-status-badge--cancelled,
+.admin-layout .admin-return-status-badge--default {
+  background: rgba(120, 113, 108, 0.12);
+  color: var(--admin-text-secondary);
+  border-color: rgba(120, 113, 108, 0.16);
+}
+
+.admin-layout .admin-return-info {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-layout .admin-return-info-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.admin-layout .admin-return-info-label {
+  color: var(--admin-text-secondary);
+  font-weight: 600;
+  padding-top: 0.12rem;
+}
+
+.admin-layout .admin-return-info-value {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  color: var(--admin-text);
+}
+
+.admin-layout .admin-return-info-value--muted {
+  color: var(--admin-text-secondary);
+}
+
+.admin-layout .admin-return-info-note {
+  margin: 0;
+  color: var(--admin-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.admin-layout .admin-return-info .admin-return-status-badge {
+  font-size: inherit;
+  min-width: 0;
+  padding: 0.12rem 0.6rem;
+}
+
+.admin-layout .admin-return-list-table .admin-return-action-cell {
+  width: 104px;
+  text-align: right;
+  vertical-align: middle !important;
+  white-space: nowrap;
+}
+
+.admin-layout
+  .admin-return-list-table
+  .admin-return-action-cell
+  .MuiButton-root {
+  min-width: 72px;
+  padding: 4px 12px;
+}
+
+.admin-layout .ticket-chat-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.admin-layout .ticket-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  background: var(--admin-surface-muted);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+  overscroll-behavior-y: auto;
+  scroll-behavior: smooth;
+}
+
+.admin-layout .ticket-chat-bubble {
+  flex-shrink: 0;
+  max-width: 82%;
+  padding: 12px 14px;
+  border-radius: var(--admin-radius-sm);
+  border: 1px solid var(--admin-border);
+}
+
+.admin-layout .ticket-chat-bubble--mine {
+  align-self: flex-end;
+  background: rgba(21, 101, 192, 0.08);
+  border-color: rgba(21, 101, 192, 0.2);
+}
+
+.admin-layout .ticket-chat-bubble--theirs {
+  align-self: flex-start;
+  background: var(--admin-card-bg);
+}
+
+.admin-layout .ticket-chat-bubble-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+}
+
+.admin-layout .ticket-chat-bubble-author {
+  font-weight: 600;
+  color: var(--admin-text-secondary);
+}
+
+.admin-layout .ticket-chat-bubble-body {
+  margin: 0 !important;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--admin-text) !important;
+  line-height: 1.6;
+  font-size: 0.9375rem !important;
+}
+
+.admin-ticket-detail .ticket-reply-box {
+  position: sticky;
+  bottom: 0;
+  background: var(--admin-card-bg);
+  padding-top: 12px;
+  z-index: 1;
+}
+
+.admin-ticket-detail .ticket-composer {
+  gap: 8px;
+}
+
+.admin-ticket-detail .ticket-composer-toolbar {
+  flex-direction: row;
+  align-items: center;
+}
+
+.admin-ticket-detail .ticket-composer-emoji-panel {
+  left: 0;
+  right: auto;
+}
+
+.admin-ticket-detail .ticket-composer-preview {
+  width: 52px;
+  height: 52px;
+}
+
+@media (max-width: 600px), (max-height: 600px) {
+  .admin-ticket-detail .admin-ticket-panel {
+    padding: 10px;
+  }
+
+  .admin-layout .admin-ticket-header {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .admin-layout .admin-ticket-meta {
+    font-size: 0.75rem;
+  }
+
+  .admin-ticket-detail .ticket-chat-messages {
+    padding: 8px;
+  }
+}
+
+.admin-layout .ticket-reply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-layout .ticket-chat-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-layout .ticket-chat-attachment {
+  display: block;
+  width: 140px;
+  height: 140px;
+  padding: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  background: #fff;
+  transition: box-shadow 0.15s ease;
+}
+
+.admin-layout .ticket-chat-attachment:hover {
+  box-shadow: 0 4px 12px rgba(42, 31, 20, 0.12);
+}
+
+.admin-layout .ticket-chat-attachment img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-layout .ticket-chat-attachment--loading {
+  background: linear-gradient(
+    90deg,
+    var(--admin-surface-muted) 0%,
+    var(--admin-border) 50%,
+    var(--admin-surface-muted) 100%
+  );
+  cursor: default;
+}
+
+.admin-layout .ticket-chat-attachment--error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--admin-text-muted);
+  cursor: default;
+}

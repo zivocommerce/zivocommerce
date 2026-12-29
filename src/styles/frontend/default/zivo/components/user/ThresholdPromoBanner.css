@@ -1,0 +1,108 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-cutoff-deal-pennant {
+    width: 100%;
+    background: var(--zivo-look-deal-fillbg);
+    border-bottom: 1px solid var(--zivo-look-deal-rim);
+  }
+
+  .zivo-cutoff-deal-pennant-insidepart {
+    width: 100%;
+    max-width: var(--zivo-holder-peak);
+    margin: 0 auto;
+    padding: 0.55rem var(--zivo-gutter-xl);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zivo-gutter-md);
+    min-height: 0;
+  }
+
+  .zivo-cutoff-deal-pennant-text {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .zivo-cutoff-deal-pennant-labeltag {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-tone-highlight);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: var(--zivo-ctl-kern);
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+
+  .zivo-cutoff-deal-pennant-stroke {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--zivo-ink);
+  }
+
+  .zivo-cutoff-deal-pennant-titletext {
+    font-family: var(--zivo-glyph-stack);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    color: var(--zivo-look-deal-xgf);
+  }
+
+  .zivo-cutoff-deal-pennant-gapmark {
+    margin: 0 0.35rem;
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-cutoff-deal-pennant-edict {
+    color: var(--zivo-ink);
+  }
+
+  .zivo-cutoff-deal-pennant-finishes {
+    color: var(--zivo-ink-quiet);
+  }
+
+  .zivo-cutoff-deal-pennant-nudge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-look-ctl-mainish-fillbg);
+    color: var(--zivo-look-ctl-mainish-wording);
+    text-decoration: none;
+    font-family: var(--zivo-glyph-stack);
+    font-size: 0.72rem;
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: var(--zivo-ctl-kern);
+    text-transform: uppercase;
+    transition: opacity var(--zivo-ease-quick);
+  }
+
+  .zivo-cutoff-deal-pennant-nudge:hover {
+    opacity: 0.88;
+  }
+
+  @media (max-width: 720px) {
+    .zivo-cutoff-deal-pennant-insidepart {
+      padding: 0.55rem var(--zivo-gutter-md);
+      gap: var(--zivo-gap-8);
+    }
+
+    .zivo-cutoff-deal-pennant-labeltag {
+      display: none;
+    }
+
+    .zivo-cutoff-deal-pennant-nudge {
+      padding: 0.35rem 0.7rem;
+    }
+  }
+}

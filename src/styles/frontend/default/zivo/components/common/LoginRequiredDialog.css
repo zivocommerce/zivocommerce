@@ -1,0 +1,127 @@
+/* Login required — extends zivo-sheet, accent border */
+.zivo-signin-needed-sheet {
+  z-index: 1500 !important;
+}
+
+.zivo-signin-needed-sheet .MuiDialog-paper {
+  min-width: 300px !important;
+  max-width: 420px !important;
+  border: 2px solid var(--zivo-tone-main) !important;
+  padding: 0 !important;
+}
+
+.zivo-signin-needed-sheet .MuiDialogContent-root {
+  padding: var(--zivo-gap-24) var(--zivo-gap-24) var(--zivo-gap-8) !important;
+}
+
+.zivo-signin-needed-sheet .zivo-signin-needed-note {
+  color: var(--zivo-tone-highlight) !important;
+  font-weight: var(--zivo-glyph-mass-midmass) !important;
+  text-align: center;
+  font-size: var(--zivo-glyph-scale-ground) !important;
+  line-height: var(--zivo-stroke-tall-ground) !important;
+  margin: 0 !important;
+}
+
+.zivo-signin-needed-sheet .zivo-signin-needed-cue {
+  color: var(--zivo-ink-quiet) !important;
+  text-align: center;
+  font-size: var(--zivo-glyph-scale-sm) !important;
+  line-height: 1.5 !important;
+  margin: var(--zivo-gap-12) 0 0 !important;
+}
+
+.zivo-signin-needed-sheet .MuiDialogActions-root {
+  justify-content: center !important;
+  gap: var(--zivo-gap-12);
+}
+
+.zivo-signin-needed-sheet .MuiDialogActions-root .MuiButton-root {
+  min-width: 100px;
+  text-transform: none;
+  font-size: var(--zivo-glyph-scale-sm);
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-signin-needed-sheet .zivo-signin-needed-abort {
+  color: var(--zivo-ink-quiet) !important;
+}
+
+.zivo-signin-needed-sheet .zivo-signin-needed-authsign-inside {
+  background-color: var(--zivo-tone-main) !important;
+  color: var(--zivo-look-ctl-mainish-wording) !important;
+}
+
+.zivo-signin-needed-sheet .zivo-signin-needed-authsign-inside:hover {
+  background-color: var(--zivo-tone-highlight) !important;
+}
+
+.zivo-gate-bulletin-sheet .MuiDialog-paper {
+  max-width: 440px !important;
+}
+
+.zivo-gate-bulletin-sheet .zivo-gate-bulletin-mail {
+  color: var(--zivo-ink) !important;
+  text-align: center;
+  font-weight: var(--zivo-glyph-mass-midmass) !important;
+  font-size: var(--zivo-glyph-scale-sm) !important;
+  line-height: 1.5 !important;
+  margin: var(--zivo-gap-12) 0 0 !important;
+  overflow-wrap: anywhere;
+}
+
+.zivo-gate-bulletin-sheet .zivo-signin-needed-cue {
+  overflow-wrap: anywhere;
+}
+
+.zivo-signout-affirm-sheet .MuiDialog-paper {
+  min-width: 300px !important;
+  max-width: 420px !important;
+  padding: 0 !important;
+}
+
+.zivo-signout-affirm-sheet .MuiDialogContent-root {
+  padding: var(--zivo-gap-24) var(--zivo-gap-24) var(--zivo-gap-8) !important;
+}
+
+.zivo-signout-affirm-sheet .zivo-signout-affirm-headingtext {
+  color: var(--zivo-tone-highlight) !important;
+  font-weight: var(--zivo-glyph-mass-midmass) !important;
+  text-align: center;
+  font-size: var(--zivo-glyph-scale-ground) !important;
+  line-height: var(--zivo-stroke-tall-ground) !important;
+  margin: 0 !important;
+}
+
+.zivo-signout-affirm-sheet .zivo-signout-affirm-note {
+  color: var(--zivo-ink-quiet) !important;
+  text-align: center;
+  font-size: var(--zivo-glyph-scale-sm) !important;
+  line-height: 1.5 !important;
+  margin: var(--zivo-gap-12) 0 0 !important;
+}
+
+.zivo-signout-affirm-sheet .MuiDialogActions-root {
+  justify-content: center !important;
+  gap: var(--zivo-gap-12);
+}
+
+.zivo-signout-affirm-sheet .MuiDialogActions-root .MuiButton-root {
+  min-width: 100px;
+  text-transform: none;
+  font-size: var(--zivo-glyph-scale-sm);
+  border-radius: var(--zivo-corner-sml);
+}
+
+.zivo-signout-affirm-sheet .zivo-signout-affirm-abort {
+  color: var(--zivo-ink-quiet) !important;
+}
+
+.zivo-signout-affirm-sheet .zivo-signout-affirm-sendoff {
+  background-color: #fef5f5 !important;
+  color: #8b3a3a !important;
+}
+
+.zivo-signout-affirm-sheet .zivo-signout-affirm-sendoff:hover {
+  background-color: #f5d5d5 !important;
+}

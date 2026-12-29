@@ -1,0 +1,75 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-trail {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    margin-bottom: var(--zivo-gutter-md);
+    padding: var(--zivo-gap-6) var(--zivo-gap-12);
+    font-size: var(--zivo-glyph-scale-sm);
+    background: var(--zivo-shelf-core);
+    border: none;
+    border-radius: var(--zivo-corner-sml);
+  }
+
+  .zivo-trail-entryitem {
+    color: var(--zivo-ink-quiet);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color var(--zivo-ease-quick);
+
+    &:hover {
+      color: var(--zivo-tone-main);
+      text-decoration: underline;
+    }
+
+    &.zivo-now {
+      display: block;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--zivo-ink);
+      font-weight: 400;
+    }
+  }
+
+  .zivo-trail-gapmark {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  .zivo-trail-gapmark:last-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .zivo-trail-pointer {
+    margin: 0 var(--zivo-gutter-xs);
+    color: var(--zivo-edge);
+    font-size: var(--zivo-glyph-scale-xs);
+    flex-shrink: 0;
+  }
+
+  /* ===== Responsive ===== */
+
+  @media (max-width: 767px) {
+    .zivo-trail {
+      font-size: var(--zivo-glyph-scale-xs);
+      margin-bottom: var(--zivo-gutter-md);
+      padding: var(--zivo-gap-6) var(--zivo-gap-10);
+    }
+
+    .zivo-trail-pointer {
+      margin: 0 var(--zivo-gap-2);
+    }
+  }
+}

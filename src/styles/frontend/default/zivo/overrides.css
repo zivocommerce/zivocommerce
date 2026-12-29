@@ -1,0 +1,10 @@
+/* Optional storefront overrides. Keep this file last in index.css.
+   Use both selectors for tokens shared with portaled dialogs.
+   Published Theme Studio choices may override these defaults.
+
+:root,
+.zivo-shell[data-theme="zivo"] {
+  --zivo-tone-main: #305d53;
+  --zivo-corner-sml: 4px;
+}
+*/

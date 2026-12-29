@@ -1,0 +1,291 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-guidance-head-rail {
+    background-color: var(--zivo-fill-headrail);
+    overflow: visible;
+    min-height: var(--zivo-headrail-tall);
+    padding-block: var(--zivo-gap-8);
+    box-sizing: border-box;
+    line-height: 1;
+  }
+
+  @media (max-width: 899px) {
+    .zivo-guidance-head-rail {
+      display: none;
+    }
+  }
+
+  /* Native chips — MUI Button + Firefox ::-moz-focus-inner clips the label. */
+  .zivo-headrail-pillmark {
+    appearance: none;
+    -moz-appearance: none;
+    color: #fff;
+    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: var(--zivo-gap-4);
+    margin: 0;
+    border: 1px solid #fff;
+    border-radius: var(--zivo-corner-entire);
+    padding: var(--zivo-gap-4) var(--zivo-gap-10);
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1;
+    min-width: 0;
+    min-height: 24px;
+    height: auto;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    background-color: transparent;
+    overflow: visible;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .zivo-headrail-pillmark::-moz-focus-inner {
+    border: 0;
+    padding: 0;
+  }
+
+  .zivo-headrail-pillmark:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  /* Storefront navbar */
+  .zivo-storefrontsite-guiderail.MuiAppBar-root {
+    background-color: var(--zivo-skin-leaf-ground) !important;
+    background-image: none !important;
+    color: var(--zivo-ink) !important;
+    box-shadow: none !important;
+    border-bottom: var(--zivo-rim) !important;
+    top: 0 !important;
+    z-index: 1100 !important;
+  }
+
+  .MuiToolbar-root {
+    min-height: 68px !important;
+    padding: 0 var(--zivo-holder-inset) !important;
+  }
+
+  .zivo-storefrontsite-guide-markimg {
+    width: auto;
+    height: 32px;
+    object-fit: contain;
+  }
+
+  .zivo-storefrontsite-guide-markimg--phoneui {
+    height: 24px;
+  }
+
+  .zivo-storefrontsite-guide-utensils {
+    align-items: center;
+    gap: var(--zivo-gap-8);
+    min-width: 0;
+  }
+
+  .zivo-storefrontsite-guide-utensils .zivo-headrail-pillmark {
+    color: var(--zivo-ink);
+    border-color: var(--zivo-edge);
+  }
+
+  .zivo-storefrontsite-guide-utensils .zivo-headrail-pillmark:hover {
+    background-color: var(--zivo-fill-lane) !important;
+  }
+
+  .zivo-storefrontsite-guide-navlist-rank {
+    align-items: center;
+    justify-content: center;
+    min-height: var(--zivo-guide-rail-tall);
+    border-top: var(--zivo-rim);
+    padding: 0 var(--zivo-holder-inset);
+  }
+
+  /* ===== Nav links ===== */
+  .zivo-storefrontsite-guide-anchor {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: var(--zivo-gap-6) var(--zivo-gap-12);
+    font-size: var(--zivo-glyph-rail-scale);
+    font-family: var(--zivo-glyph-stack);
+    font-weight: var(--zivo-glyph-mass-midmass);
+    letter-spacing: var(--zivo-glyph-rail-kern);
+    text-transform: uppercase;
+    color: var(--zivo-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--zivo-ease-quick);
+  }
+
+  .zivo-storefrontsite-guide-anchor::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 12px;
+    right: 12px;
+    height: 1px;
+    background: var(--zivo-tone-main);
+    transform: scaleX(0);
+    transition: transform var(--zivo-ease-quick);
+  }
+
+  .zivo-storefrontsite-guide-anchor:hover {
+    color: var(--zivo-tone-main);
+  }
+
+  .zivo-storefrontsite-guide-anchor:hover::after,
+  .zivo-storefrontsite-guide-anchor.zivo-lit::after {
+    transform: scaleX(1);
+  }
+
+  .zivo-storefrontsite-guide-anchor.zivo-lit {
+    color: var(--zivo-tone-main);
+    font-weight: var(--zivo-glyph-mass-midmass);
+  }
+
+  .zivo-storefrontsite-guide-maker-navlist {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    z-index: 1300;
+  }
+
+  .zivo-storefrontsite-guide-maker-navlist::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+  }
+
+  .zivo-storefrontsite-guide-maker-pane {
+    display: grid;
+    grid-template-columns: minmax(320px, 400px);
+    gap: var(--zivo-gap-2);
+    max-height: min(70vh, 520px);
+    overflow: auto;
+    padding: var(--zivo-gap-8);
+    background: #fff;
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-mid);
+    box-shadow: 0 4px 16px rgba(42, 31, 20, 0.15);
+  }
+
+  .zivo-storefrontsite-guide-maker-anchor {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gap-10);
+    min-width: 0;
+    min-height: 44px;
+    padding: var(--zivo-gap-8) var(--zivo-gap-10);
+    color: var(--zivo-ink);
+    text-decoration: none;
+    font-family: var(--zivo-glyph-stack);
+    font-size: var(--zivo-glyph-rail-scale);
+    border-radius: var(--zivo-corner-sml);
+  }
+
+  .zivo-storefrontsite-guide-maker-anchor:hover {
+    background: var(--zivo-fill-lane);
+    color: var(--zivo-tone-main);
+  }
+
+  .zivo-storefrontsite-guide-maker-stamp {
+    width: 56px;
+    height: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #2f3c45;
+  }
+
+  .zivo-storefrontsite-guide-maker-markimg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .zivo-storefrontsite-guide-maker-spare {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--zivo-fill-lane);
+    color: var(--zivo-tone-main);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .zivo-storefrontsite-guide-maker-titletext {
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .zivo-storefrontsite-guide-maker-vacant {
+    padding: var(--zivo-gap-12) var(--zivo-gap-16);
+    font-size: 0.85rem;
+    color: var(--zivo-ink);
+    opacity: 0.7;
+  }
+
+  .zivo-header-actions .MuiIconButton-root {
+    width: 44px;
+    height: 44px;
+    color: var(--zivo-ink);
+    transition: color 180ms, transform 180ms;
+  }
+
+  .zivo-header-actions .MuiIconButton-root:hover {
+    color: var(--zivo-tone-main);
+    background: color-mix(in srgb, currentColor 6%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .zivo-header-actions .MuiBadge-badge {
+    background: var(--zivo-look-ctl-bag-fillbg);
+    color: var(--zivo-look-ctl-mainish-wording);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 11px;
+    font-family: var(--zivo-glyph-stack);
+    top: 2px;
+  }
+
+  /* ===== Profile / Cart menus (Menu renders via Portal; styles at end of file) ===== */
+
+  .zivo-persona-navlist-entryitem {
+    padding: var(--zivo-gutter-sm) var(--zivo-gutter-lg) !important;
+    font-size: var(--zivo-glyph-scale-ground) !important;
+    margin: var(--zivo-gutter-xs) var(--zivo-gutter-sm) !important;
+    border-radius: var(--zivo-corner-sml) !important;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 767px) {
+    .MuiToolbar-root {
+      padding: 0 var(--zivo-gutter-sm) !important;
+      min-height: 64px !important;
+    }
+  }
+
+  /* Same cutoff as the compact header: MUI md starts at 900px. */
+  @media (max-width: 899px) {
+    .zivo-guide-savelist-glyphicon,
+    .zivo-guide-member-glyphicon {
+      display: none !important;
+    }
+  }
+}
+
+/* MUI Menu attaches to body; cannot nest inside .zivo-shell */
+.zivo-persona-navlist-leaf {
+  min-width: 280px;
+  overflow: hidden;
+}

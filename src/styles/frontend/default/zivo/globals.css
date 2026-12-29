@@ -1,0 +1,337 @@
+/* ===== Self-hosted fonts ===== */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src:
+    url("/fonts/CormorantGaramond-Light.woff2") format("woff2"),
+    url("/fonts/CormorantGaramond-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src:
+    url("/fonts/CormorantGaramond-Regular.woff2") format("woff2"),
+    url("/fonts/CormorantGaramond-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/Figtree-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html,
+body {
+  margin: 0;
+  /* `clip` makes Firefox compute overflow-y as clip too, and it crops
+     position:fixed header chips at the top of the viewport. */
+  overflow-x: hidden;
+  background-color: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.zivo-shell[data-theme="zivo"] {
+
+  background-color: var(--zivo-fill-canvas);
+  background-image: none;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  /* Do not clip here: Firefox treats overflow-x:clip as a containing block
+     and crops position:fixed header chips at the top of the bar. */
+  font-family: var(--zivo-glyph-stack);
+  color: var(--zivo-ink);
+  font-size: var(--zivo-glyph-scale-ground);
+  line-height: var(--zivo-stroke-tall-ground);
+}
+
+.zivo-shell[data-theme="zivo"] main {
+  background-color: transparent;
+  width: 100%;
+  max-width: var(--zivo-holder-peak);
+  margin: 0 auto;
+  padding-top: calc(
+    68px + var(--zivo-headrail-tall) + var(--zivo-guide-rail-tall) +
+      var(--zivo-region-hint-tall)
+  );
+  overflow-x: clip;
+}
+
+/* ===== Shared page layout (matches products page) ===== */
+
+.zivo-shell[data-theme="zivo"]
+  :is(
+    .zivo-shelves-screen,
+    .zivo-purchases-screen,
+    .zivo-purchase-specsheet-screen,
+    .zivo-casefile-specsheet-screen,
+    .zivo-settle-screen,
+    .zivo-bag-screen,
+    .zivo-savelist-screen,
+    .zivo-maker-roster-screen,
+    .zivo-maker-specsheet-screen,
+    .zivo-group-specsheet-screen,
+    .zivo-notes-roster-screen,
+    .zivo-notes-group-screen,
+    .zivo-notes-specsheet-screen,
+    .zivo-persona-screen,
+    .zivo-find-screen,
+    .zivo-shelf-specsheet-screen,
+    .zivo-labeltag-roster-screen,
+    .zivo-labeltag-specsheet-screen
+  ) {
+  background: transparent;
+  min-height: 100vh;
+  padding: 0 0 var(--zivo-gutter-3xl);
+}
+
+.zivo-shell[data-theme="zivo"]
+  :is(
+    .zivo-shelves-holder,
+    .zivo-purchases-holder,
+    .zivo-purchase-specsheet-holder,
+    .zivo-casefile-specsheet-holder,
+    .zivo-settle-holder,
+    .zivo-bag-holder,
+    .zivo-savelist-holder,
+    .zivo-maker-roster-holder,
+    .zivo-maker-specsheet-holder,
+    .zivo-group-specsheet-holder,
+    .zivo-notes-roster-holder,
+    .zivo-notes-group-holder,
+    .zivo-find-holder,
+    .zivo-labeltag-roster-holder,
+    .zivo-labeltag-specsheet-holder,
+    .zivo-shelf-specsheet-holder
+  ) {
+  max-width: var(--zivo-holder-peak);
+  margin: 0 auto;
+  padding: 0 var(--zivo-holder-inset);
+}
+
+/* ===== Shared page hero ===== */
+
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 var(--zivo-gutter-2xl);
+  padding: 0;
+  height: 0;
+  padding-top: var(--zivo-trim-lane-proportion);
+  overflow: hidden;
+  text-align: center;
+  background-color: var(--zivo-fill-strip);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead--with-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--zivo-fill-night) 58%, transparent);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead-matter {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--zivo-gutter-md) var(--zivo-holder-inset);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead.zivo-screen-masthead--vacant {
+  width: auto;
+  margin-inline: var(--zivo-holder-inset);
+  border: 1px dashed var(--zivo-edge);
+  background-color: var(--zivo-skin-opaque-tile);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead-headingtext {
+  font-family: var(--zivo-glyph-screen-masthead-stack);
+  font-size: var(--zivo-glyph-screen-masthead-scale);
+  font-weight: var(--zivo-glyph-screen-masthead-mass);
+  letter-spacing: var(--zivo-glyph-screen-masthead-kern);
+  line-height: var(--zivo-glyph-screen-masthead-rhythm);
+  color: var(--zivo-glyph-screen-masthead-hue);
+  background-image: none;
+  padding: 0;
+  margin: 0 0 0.7rem;
+  width: auto;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead-motto {
+  margin: 0 auto;
+  max-width: 28rem;
+  font-family: var(--zivo-glyph-deck-stack);
+  font-size: var(--zivo-glyph-deck-scale);
+  font-weight: var(--zivo-glyph-deck-mass);
+  letter-spacing: var(--zivo-glyph-deck-kern);
+  line-height: var(--zivo-glyph-deck-rhythm);
+  color: var(--zivo-glyph-deck-hue);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead--mood-pale .zivo-screen-masthead-headingtext,
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead--mood-pale .zivo-screen-masthead-motto {
+  color: var(--zivo-look-ctl-mainish-wording);
+}
+
+.zivo-shell[data-theme="zivo"] .zivo-screen-masthead--mood-pale .zivo-screen-masthead-motto {
+  color: var(--zivo-ink-pale);
+}
+
+@media (min-width: 768px) {
+  .zivo-shell[data-theme="zivo"] .zivo-screen-masthead {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  @supports (width: 100svw) {
+    .zivo-shell[data-theme="zivo"] .zivo-screen-masthead {
+      width: 100svw;
+      margin-inline: calc(50% - 50svw);
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .zivo-shell[data-theme="zivo"] {
+    --zivo-trim-lane-proportion: 22%;
+  }
+}
+
+@media (max-width: 767px) {
+  .zivo-shell[data-theme="zivo"] {
+    --zivo-trim-lane-proportion: 36%;
+  }
+
+  .zivo-shell[data-theme="zivo"] .zivo-screen-masthead {
+    width: 100%;
+    margin-inline: 0;
+    margin-bottom: var(--zivo-gutter-lg);
+  }
+
+  .zivo-shell[data-theme="zivo"] .zivo-screen-masthead .zivo-screen-masthead-headingtext {
+    padding: 0;
+    margin: 0 0 var(--zivo-gap-8);
+  }
+
+  .zivo-shell[data-theme="zivo"]
+    :is(
+      .zivo-shelves-screen,
+      .zivo-purchases-screen,
+      .zivo-purchase-specsheet-screen,
+      .zivo-casefile-specsheet-screen,
+      .zivo-settle-screen,
+      .zivo-bag-screen,
+      .zivo-savelist-screen,
+      .zivo-maker-roster-screen,
+      .zivo-group-specsheet-screen,
+      .zivo-notes-roster-screen,
+      .zivo-notes-group-screen,
+      .zivo-notes-specsheet-screen,
+      .zivo-persona-screen,
+      .zivo-find-screen,
+      .zivo-shelf-specsheet-screen,
+      .zivo-labeltag-roster-screen,
+      .zivo-labeltag-specsheet-screen
+    ) {
+    padding: 0 0 var(--zivo-gutter-lg);
+  }
+}
+
+/* ===== Responsive breakpoints ===== */
+
+/* Mobile */
+@media (max-width: 767px) {
+  .zivo-shell[data-theme="zivo"] main {
+    padding-top: calc(
+      64px + var(--zivo-headrail-tall) + var(--zivo-region-hint-tall)
+    );
+  }
+}
+
+/* Keep storefront controls on the same Figtree stack as body copy. */
+.zivo-shell[data-theme="zivo"]
+  :is(
+    button,
+    input,
+    select,
+    textarea,
+    .MuiButtonBase-root,
+    .MuiButton-root,
+    .MuiTypography-root,
+    .MuiInputBase-root,
+    .MuiBadge-badge,
+    .MuiMenuItem-root,
+    .MuiTab-root,
+    .MuiChip-root
+  ) {
+  font-family: var(--zivo-glyph-stack);
+}
+
+body:has(.zivo-shell[data-theme="zivo"])
+  :is(.MuiModal-root, .MuiPopover-root, .MuiMenu-root, .MuiDrawer-root, .MuiDialog-root) {
+  font-family: var(--zivo-glyph-stack);
+}
+
+body:has(.zivo-shell[data-theme="zivo"])
+  :is(.MuiModal-root, .MuiPopover-root, .MuiMenu-root, .MuiDrawer-root, .MuiDialog-root)
+  :is(
+    button,
+    input,
+    select,
+    textarea,
+    .MuiButtonBase-root,
+    .MuiTypography-root,
+    .MuiInputBase-root,
+    .MuiMenuItem-root
+  ) {
+  font-family: var(--zivo-glyph-stack);
+}
+
+/* Storefront contained buttons: uppercase tracking, no elevation shadow */
+.zivo-shell[data-theme="zivo"] .MuiButton-contained {
+  letter-spacing: var(--zivo-ctl-kern) !important;
+  text-transform: uppercase !important;
+  font-weight: var(--zivo-glyph-mass-midmass) !important;
+  box-shadow: none !important;
+  border-radius: var(--zivo-corner-sml) !important;
+}
+
+.zivo-shell[data-theme="zivo"] .MuiButton-contained:hover {
+  box-shadow: none !important;
+}
+
+.zivo-shop-titletext-markimg {
+  display: inline-block;
+  max-width: min(42vw, 16rem);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: clamp(1rem, 3.8vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  vertical-align: middle;
+}

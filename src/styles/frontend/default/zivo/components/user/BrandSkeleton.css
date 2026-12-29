@@ -1,0 +1,26 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-maker-tile.zivo-bones {
+    background: var(--zivo-fill-matter);
+    border-radius: var(--zivo-corner-mid);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden;
+
+    .zivo-bones-markimg {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      border-radius: 0;
+      background: #2f3c45;
+    }
+
+    .zivo-bones-titletext {
+      width: 42%;
+      height: 12px;
+      margin: 0.95rem auto 1.1rem;
+      border-radius: var(--zivo-corner-sml);
+    }
+  }
+}

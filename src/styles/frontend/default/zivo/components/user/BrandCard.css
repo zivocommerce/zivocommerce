@@ -1,0 +1,91 @@
+.zivo-shell[data-theme="zivo"] {
+  --zivo-mark-emblem-slab: #2f3c45;
+
+  .zivo-maker-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    cursor: pointer;
+    background: var(--zivo-fill-matter);
+    position: relative;
+
+    &:hover {
+      .zivo-maker-markimg {
+        transform: scale(1.03);
+      }
+
+      .zivo-maker-titletext {
+        color: var(--zivo-tone-main);
+      }
+    }
+  }
+
+  .zivo-maker-tile-markimg {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    background-color: var(--zivo-mark-emblem-slab);
+  }
+
+  .zivo-maker-tile .zivo-maker-markimg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center;
+    transition: transform var(--zivo-ease-ground);
+  }
+
+  .zivo-maker-tile .zivo-maker-markimg-ghosttext {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: #d7dbe3;
+    font-weight: var(--zivo-glyph-mass-regular);
+    background: transparent;
+  }
+
+  .zivo-maker-tile .zivo-maker-tile-titletext,
+  .zivo-maker-tile .zivo-maker-titletext {
+    margin: 0;
+    padding: 0.85rem var(--zivo-gap-8) 1.05rem;
+    font-size: 0.72rem;
+    color: var(--zivo-tone-highlight);
+    text-align: center;
+    font-weight: var(--zivo-glyph-mass-heavy);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color var(--zivo-ease-quick);
+  }
+
+  @media (max-width: 767px) {
+    .zivo-maker-tile .zivo-maker-markimg-ghosttext {
+      font-size: 2rem;
+    }
+
+    .zivo-maker-tile .zivo-maker-tile-titletext,
+    .zivo-maker-tile .zivo-maker-titletext {
+      font-size: 0.68rem;
+      padding: 0.7rem var(--zivo-gap-8) 0.9rem;
+    }
+  }
+}

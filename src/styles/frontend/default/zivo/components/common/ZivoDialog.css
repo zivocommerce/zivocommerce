@@ -1,0 +1,274 @@
+/* ===== Zivo Dialog System ===== */
+/* MUI Dialog portals to body — relies on :root surface tokens */
+
+@keyframes zivo-sheet-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Shared backdrop + paper */
+.zivo-sheet .MuiBackdrop-root {
+  background-color: var(--zivo-skin-veil) !important;
+}
+
+.zivo-sheet .MuiDialog-paper {
+  border-radius: var(--zivo-corner-mid) !important;
+  overflow: hidden;
+  color: var(--zivo-ink);
+  font-family: var(--zivo-glyph-stack);
+  background-color: var(--zivo-skin-opaque-core) !important;
+  border: var(--zivo-rim-tile) !important;
+  box-shadow: 0 8px 24px rgba(26, 26, 26, 0.1) !important;
+}
+
+.zivo-sheet .MuiDialogTitle-root {
+  color: var(--zivo-ink) !important;
+  font-family: var(--zivo-glyph-stack) !important;
+  font-weight: var(--zivo-glyph-mass-midmass) !important;
+  font-size: 1.125rem !important;
+  letter-spacing: 0.02em;
+  text-transform: none !important;
+  border-bottom: var(--zivo-rim-tile);
+  padding: var(--zivo-gap-16) var(--zivo-gap-20) var(--zivo-gap-14) !important;
+  background: var(--zivo-skin-opaque-tile) !important;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.zivo-sheet .MuiDialogContent-root {
+  background: var(--zivo-skin-opaque-core) !important;
+}
+
+/* ===== Language picker (textured alias → same clean shell) ===== */
+
+.zivo-sheet--grained .MuiDialog-paper,
+.zivo-sheet--hearth .MuiDialog-paper {
+  background-color: var(--zivo-skin-opaque-core) !important;
+  background-image: none !important;
+}
+
+.zivo-sheet--grained .MuiDialogTitle-root,
+.zivo-sheet--hearth .MuiDialogTitle-root {
+  background: var(--zivo-skin-opaque-tile) !important;
+  color: var(--zivo-ink) !important;
+}
+
+.zivo-sheet--grained .MuiDialogContent-root {
+  padding: 0 !important;
+  background: var(--zivo-skin-opaque-core) !important;
+}
+
+/* ===== Form dialog (address, password, etc.) ===== */
+
+.zivo-sheet--hearth.zivo-sheet--tight .MuiDialogTitle-root {
+  padding: var(--zivo-gap-14) var(--zivo-gap-20) var(--zivo-gap-12) !important;
+  font-size: 1.0625rem !important;
+}
+
+.zivo-sheet--hearth .MuiDialogContent-root {
+  padding: var(--zivo-gutter-lg) !important;
+}
+
+.zivo-sheet--hearth .MuiDialogActions-root {
+  background: var(--zivo-skin-opaque-tile) !important;
+  border-top: var(--zivo-rim-tile) !important;
+  padding: var(--zivo-gap-12) var(--zivo-gap-20) var(--zivo-gap-16) !important;
+  gap: var(--zivo-gap-12);
+}
+
+.zivo-sheet--hearth .MuiOutlinedInput-root {
+  background: var(--zivo-skin-opaque-core) !important;
+  border-radius: var(--zivo-corner-sml) !important;
+}
+
+.zivo-sheet--hearth .MuiOutlinedInput-notchedOutline {
+  border-color: var(--zivo-edge-tile) !important;
+}
+
+.zivo-sheet--hearth
+  .MuiOutlinedInput-root:hover
+  .MuiOutlinedInput-notchedOutline {
+  border-color: color-mix(in srgb, var(--zivo-tone-main) 35%, var(--zivo-edge-tile)) !important;
+}
+
+.zivo-sheet--hearth
+  .MuiOutlinedInput-root.Mui-focused
+  .MuiOutlinedInput-notchedOutline {
+  border-color: var(--zivo-tone-main) !important;
+  border-width: 1px !important;
+}
+
+.zivo-sheet--hearth .MuiInputBase-input,
+.zivo-sheet--hearth .MuiSelect-select {
+  color: var(--zivo-ink) !important;
+  font-size: var(--zivo-glyph-scale-sm) !important;
+}
+
+.zivo-sheet--hearth .MuiInputLabel-root {
+  color: var(--zivo-ink-quiet) !important;
+}
+
+.zivo-sheet--hearth .MuiInputLabel-root.Mui-focused {
+  color: var(--zivo-tone-main) !important;
+}
+
+.zivo-sheet--hearth .MuiCheckbox-root {
+  color: var(--zivo-tone-alt) !important;
+}
+
+.zivo-sheet--hearth .MuiCheckbox-root.Mui-checked {
+  color: var(--zivo-tone-main) !important;
+}
+
+.zivo-sheet--hearth .MuiFormControlLabel-label {
+  color: var(--zivo-ink) !important;
+  font-size: var(--zivo-glyph-scale-sm) !important;
+}
+
+/* Shared buttons */
+.zivo-sheet .zivo-persona-sheetform-abort,
+.zivo-sheet .zivo-sheet-abort {
+  color: var(--zivo-ink-quiet) !important;
+  text-transform: none !important;
+  min-width: 88px;
+}
+
+.zivo-sheet .zivo-persona-sheetform-sendoff,
+.zivo-sheet .zivo-sheet-sendoff {
+  background-color: var(--zivo-tone-main) !important;
+  color: var(--zivo-look-ctl-mainish-wording) !important;
+  text-transform: none !important;
+  min-width: 88px;
+  box-shadow: none !important;
+}
+
+.zivo-sheet .zivo-persona-sheetform-sendoff:hover,
+.zivo-sheet .zivo-sheet-sendoff:hover {
+  background-color: var(--zivo-tone-highlight) !important;
+}
+
+.zivo-sheet .zivo-persona-sheetform-sendoff.Mui-disabled,
+.zivo-sheet .zivo-sheet-sendoff.Mui-disabled {
+  background-color: var(--zivo-edge) !important;
+  color: var(--zivo-ink-quiet) !important;
+}
+
+/* ===== Custom confirm overlay ===== */
+
+.zivo-affirm-veil,
+.zivo-sendback-sendoff-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--zivo-gutter-md);
+  background: var(--zivo-skin-veil);
+}
+
+.zivo-affirm-sheet,
+.zivo-sendback-affirm-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--zivo-gutter-lg);
+  width: min(100%, 360px);
+  padding: var(--zivo-gutter-xl);
+  border-radius: var(--zivo-corner-mid);
+  background-color: var(--zivo-skin-opaque-core);
+  border: var(--zivo-rim-tile);
+  box-shadow: 0 8px 24px rgba(26, 26, 26, 0.1);
+  overflow: hidden;
+  animation: zivo-sheet-pop 0.28s ease;
+}
+
+.zivo-affirm-sheet__core {
+  width: 100%;
+  padding: 0;
+}
+
+.zivo-affirm-note,
+.zivo-sendback-affirm-note {
+  margin: 0;
+  color: var(--zivo-ink);
+  font-size: var(--zivo-glyph-scale-ground);
+  line-height: var(--zivo-stroke-tall-ground);
+  text-align: center;
+}
+
+.zivo-affirm-fault,
+.zivo-sendback-affirm-fault {
+  margin: var(--zivo-gutter-sm) 0 0;
+  color: var(--zivo-tone-main);
+  font-size: var(--zivo-glyph-scale-sm);
+  line-height: var(--zivo-stroke-tall-ground);
+  text-align: center;
+}
+
+.zivo-affirm-acts,
+.zivo-sendback-affirm-acts {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--zivo-gutter-sm);
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border-top: none;
+}
+
+.zivo-affirm-ctl,
+.zivo-sendback-affirm-ctl {
+  min-width: 96px;
+  padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+  border-radius: var(--zivo-corner-sml);
+  font-family: inherit;
+  font-size: var(--zivo-glyph-scale-sm);
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color var(--zivo-ease-quick),
+    border-color var(--zivo-ease-quick),
+    color var(--zivo-ease-quick);
+}
+
+.zivo-affirm-ctl:disabled,
+.zivo-sendback-affirm-ctl:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.zivo-affirm-ctl--faint,
+.zivo-sendback-affirm-ctl--faint {
+  background: transparent;
+  border: var(--zivo-rim-tile);
+  color: var(--zivo-ink-quiet);
+}
+
+.zivo-affirm-ctl--faint:hover:not(:disabled),
+.zivo-sendback-affirm-ctl--faint:hover:not(:disabled) {
+  border-color: var(--zivo-tone-main);
+  color: var(--zivo-ink);
+}
+
+.zivo-affirm-ctl--risk,
+.zivo-sendback-affirm-ctl--risk {
+  background: var(--zivo-tone-main);
+  border: 1px solid var(--zivo-tone-main);
+  color: #ffffff;
+}
+
+.zivo-affirm-ctl--risk:hover:not(:disabled),
+.zivo-sendback-affirm-ctl--risk:hover:not(:disabled) {
+  background: var(--zivo-tone-highlight);
+  border-color: var(--zivo-tone-highlight);
+}

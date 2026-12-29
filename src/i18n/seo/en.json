@@ -1,0 +1,58 @@
+{
+  "home": {
+    "title": "{siteName} | {tagline} - {siteHost}",
+    "description": "Browse the {siteName} store. {tagline}"
+  },
+  "products": {
+    "title": "Products | {siteName}",
+    "description": "See the full catalog at {siteName}. {tagline}"
+  },
+  "categories": {
+    "title": "Categories | {siteName}",
+    "description": "Shop by category at {siteName}."
+  },
+  "brands": {
+    "title": "Brands | {siteName}",
+    "description": "See brands carried by {siteName}."
+  },
+  "tags": {
+    "title": "Tags | {siteName}",
+    "description": "Shop by tag at {siteName}."
+  },
+  "blog": {
+    "title": "Journal | {siteName}",
+    "description": "Read recent posts from {siteName}."
+  },
+  "search": {
+    "title": "Search | {siteName}",
+    "description": "Find items at {siteName}."
+  },
+  "cart": {
+    "title": "Shopping Cart | {siteName}",
+    "description": "Check the cart, then continue to checkout at {siteName}."
+  },
+  "checkout": {
+    "title": "Checkout | {siteName}",
+    "description": "Finish the order at {siteName}."
+  },
+  "orders": {
+    "title": "My Orders | {siteName}",
+    "description": "See order and delivery status at {siteName}."
+  },
+  "profile": {
+    "title": "My Account | {siteName}",
+    "description": "Manage the {siteName} account and past orders."
+  },
+  "wishlist": {
+    "title": "Wishlist | {siteName}",
+    "description": "Keep favorite items on the {siteName} list."
+  },
+  "login": {
+    "title": "Login | {siteName}",
+    "description": "Sign in to the {siteName} account."
+  },
+  "notfound": {
+    "title": "Page Not Found | {siteName}",
+    "description": "That page is missing. Go back to {siteName} to keep shopping."
+  }
+}

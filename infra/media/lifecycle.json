@@ -1,0 +1,17 @@
+{
+  "Rules": [
+    {
+      "ID": "ExpireUncommittedMedia",
+      "Filter": {
+        "Prefix": "zivo-gallery/vault-hold/"
+      },
+      "Status": "Enabled",
+      "Expiration": {
+        "Days": 1
+      },
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 1
+      }
+    }
+  ]
+}

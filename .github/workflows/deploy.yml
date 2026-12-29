@@ -1,0 +1,59 @@
+name: Deploy ZivoCommerce
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, all, web, jobs]
+        default: check
+        required: true
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
+
+permissions:
+  contents: read
+concurrency:
+  group: zivocommerce-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ZIVOCOMMERCE_AUTO_DEPLOY == 'true')
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: aws-actions/setup-sam@v2
+      - run: |
+          aws amplifygen3 app list help > /dev/null
+          npm ci
+          npm run test:deploy
+          npm run verify
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.ZIVOCOMMERCE_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          allowed-account-ids: ${{ vars.ZIVOCOMMERCE_ACCOUNT_ID }}
+      - name: Run shared deployment
+        env:
+          MODE: ${{ inputs.mode || 'all' }}
+          ZIVOCOMMERCE_ACCOUNT_ID: ${{ vars.ZIVOCOMMERCE_ACCOUNT_ID }}
+          ZIVOCOMMERCE_SETUP_SECRET: ${{ secrets.ZIVOCOMMERCE_SETUP_SECRET }}
+        run: |
+          case "$MODE" in
+            check) npm run deploy:production -- --check ;;
+            all) npm run deploy:production -- --yes ;;
+            web|jobs) npm run deploy:production -- --only "$MODE" --yes ;;
+            *) exit 1 ;;
+          esac

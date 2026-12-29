@@ -1,0 +1,70 @@
+.zivo-shell[data-theme="zivo"] {
+  .zivo-region-offerhint-pennant {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zivo-gap-8) var(--zivo-gap-16);
+    padding: var(--zivo-gap-10) var(--zivo-holder-inset);
+    background: var(--zivo-fill-lane);
+    color: var(--zivo-ink);
+    border-bottom: var(--zivo-rim);
+    font-family: var(--zivo-glyph-stack);
+    font-size: var(--zivo-glyph-scale-sm);
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .zivo-region-offerhint-pennant__note {
+    margin: 0;
+  }
+
+  .zivo-region-offerhint-pennant__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zivo-gap-8);
+  }
+
+  .zivo-region-offerhint-pennant__toggleui,
+  .zivo-region-offerhint-pennant__remain {
+    appearance: none;
+    -moz-appearance: none;
+    margin: 0;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1;
+    border-radius: var(--zivo-corner-entire);
+    padding: var(--zivo-gap-6) var(--zivo-gap-12);
+    min-height: 28px;
+  }
+
+  .zivo-region-offerhint-pennant__toggleui::-moz-focus-inner,
+  .zivo-region-offerhint-pennant__remain::-moz-focus-inner {
+    border: 0;
+    padding: 0;
+  }
+
+  .zivo-region-offerhint-pennant__toggleui {
+    border: 1px solid var(--zivo-look-ctl-mainish-fillbg);
+    background: var(--zivo-look-ctl-mainish-fillbg);
+    color: var(--zivo-look-ctl-mainish-wording);
+  }
+
+  .zivo-region-offerhint-pennant__toggleui:hover {
+    background: var(--zivo-tone-highlight);
+    border-color: var(--zivo-tone-highlight);
+  }
+
+  .zivo-region-offerhint-pennant__remain {
+    border: var(--zivo-rim);
+    background: transparent;
+    color: var(--zivo-ink);
+  }
+
+  .zivo-region-offerhint-pennant__remain:hover {
+    background: rgba(255, 255, 255, 0.55);
+  }
+}

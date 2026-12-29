@@ -1,0 +1,27 @@
+const aspectRatioFallback = require("./scripts/postcss-aspect-ratio-fallback.js");
+
+/** Flatten CSS nesting for Safari before 16.5, then give older Safari a spacer wherever `aspect-ratio` would size a frame. A custom PostCSS file replaces Next's defaults, so those plugins stay listed here. */
+module.exports = {
+  plugins: [
+    "postcss-nested",
+    aspectRatioFallback(),
+    "next/dist/compiled/postcss-flexbugs-fixes",
+    [
+      "next/dist/compiled/postcss-preset-env",
+      {
+        browsers: [
+          "chrome 64",
+          "edge 79",
+          "firefox 67",
+          "opera 51",
+          "safari 12",
+        ],
+        autoprefixer: { flexbox: "no-2009" },
+        stage: 3,
+        features: {
+          "custom-properties": false,
+        },
+      },
+    ],
+  ],
+};

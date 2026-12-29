@@ -1,0 +1,118 @@
+.zivo-shell[data-theme="zivo"] {
+
+  .zivo-bag-entryitem.zivo-bones {
+    display: flex;
+    align-items: center;
+    gap: var(--zivo-gutter-md);
+    padding: var(--zivo-gutter-lg);
+    border-radius: var(--zivo-corner-mid);
+    margin-bottom: var(--zivo-gutter-md);
+    pointer-events: none;
+
+    .zivo-bones-tick {
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-photo {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-facts {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--zivo-gutter-xs);
+    }
+
+    .zivo-bones-titletext {
+      height: 20px;
+      width: 70%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-optionvar {
+      height: 16px;
+      width: 50%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-units {
+      width: 100px;
+      height: 36px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+
+    .zivo-bones-partialsum {
+      width: 80px;
+      height: 24px;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+  }
+
+  .zivo-bag-recap.zivo-bones {
+
+    padding: var(--zivo-gutter-lg);
+    border-radius: var(--zivo-corner-mid);
+
+    .zivo-bones-recap-headingtext {
+      height: 24px;
+      width: 60%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+      margin-bottom: var(--zivo-gutter-md);
+    }
+
+    .zivo-bones-recap-rank {
+      height: 20px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+      margin-bottom: var(--zivo-gutter-sm);
+    }
+
+    .zivo-bones-recap-grand {
+      height: 28px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+      margin: var(--zivo-gutter-md) 0;
+    }
+
+    .zivo-bones-ctl {
+      height: 48px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background-size: 200% 100%;
+      animation: zivo-bones-wait 1.5s infinite;
+      border-radius: var(--zivo-corner-sml);
+    }
+  }
+}
