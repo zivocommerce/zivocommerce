@@ -126,13 +126,21 @@ export async function buildJobs() {
   ])
     await run(bin, args, { live: true });
 }
-export async function deployJobs(ctx, plan, branch) {
+export function jobOverrides(branch, settings, smtpPassword) {
   const params = {
     BackendUrl: branch.Backend.Url,
     BranchArn: branch.BranchArn,
-    ...plan.settings,
-    SmtpPassword: process.env.SMTP_PASSWORD ?? "",
+    ...settings,
+    // SAM rejects bare Key= overrides. The template defaults to an empty password.
+    ...(smtpPassword ? { SmtpPassword: smtpPassword } : {}),
   };
+  return Object.entries(params).map(([k, v]) => {
+    const value = String(v);
+    return /[\s,"']/.test(value) ? `${k}="${value.replace(/"/g, '\\"')}"` : k + "=" + value;
+  });
+}
+
+export async function deployJobs(ctx, plan, branch) {
   await run(
     "sam",
     [
@@ -149,10 +157,7 @@ export async function deployJobs(ctx, plan, branch) {
       "--no-confirm-changeset",
       "--no-fail-on-empty-changeset",
       "--parameter-overrides",
-      ...Object.entries(params).map(([k, v]) => {
-        const value = String(v);
-        return /[\s,"']/.test(value) ? `${k}="${value.replace(/"/g, '\\"')}"` : k + "=" + value;
-      }),
+      ...jobOverrides(branch, plan.settings, process.env.SMTP_PASSWORD),
     ],
     { live: true },
   );

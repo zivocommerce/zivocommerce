@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { jobSettings } from "./jobs.mjs";
+import { jobOverrides, jobSettings } from "./jobs.mjs";
 import { findDistribution } from "./media.mjs";
 import { deploymentHint, optional } from "./aws.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -87,7 +87,7 @@ test("CLI fresh install and rerun against simulated AWS, with no live credential
       stdio: "pipe",
     });
   const state = () => JSON.parse(readFileSync(env.STATE));
-  run("--check");
+  assert.match(run("--check"), /Website status: undeployed/);
   assert.deepEqual(state().writes, []);
   env.INTERRUPT = "true";
   assert.throws(() => run("--yes"));
@@ -111,13 +111,23 @@ test("CLI fresh install and rerun against simulated AWS, with no live credential
       first.includes("create") &&
       first.includes("secret"),
   );
-  run("--check");
+  const status = run("--check");
+  assert.ok(status.includes("Website status: SUCCEEDED"));
+  assert.ok(status.includes("Admin: https://store/admin"));
   assert.deepEqual(state().writes, first);
   run("--yes");
   assert.deepEqual(state().writes.slice(first.length), [
     "deploy",
     "sam-deploy",
   ]);
+  const beforeJobs = state().writes.length;
+  const jobs = run("--yes", "--only", "jobs");
+  const summary = jobs.slice(jobs.lastIndexOf("Deployment successful"));
+  assert.ok(summary.includes("Website: https://store"));
+  assert.ok(summary.includes("Admin: https://store/admin"));
+  assert.ok(summary.includes("Setup: https://store/setup"));
+  assert.ok(!summary.includes(env.ZIVOCOMMERCE_SETUP_SECRET));
+  assert.deepEqual(state().writes.slice(beforeJobs), ["sam-deploy"]);
   const config = join(dir, "zivocommerce.deploy.json");
   writeFileSync(
     config,
@@ -436,4 +446,19 @@ test("Amplify 243 shows a scoped read-only check without forwarding other option
   assert.equal(deploymentHint("aws", args, 1), "");
   assert.equal(deploymentHint("aws", ["amplifygen3", "delete"], 243), "");
   assert.equal(deploymentHint("npm", args, 243), "");
+});
+
+test("SAM omits empty SMTP overrides and keeps configured passwords", () => {
+  const branch = { Backend: { Url: "https://example.org" }, BranchArn: "arn" };
+  const settings = jobSettings(null, null, "preview", {});
+  for (const password of [undefined, ""]) {
+    const args = jobOverrides(branch, settings, password);
+    assert.ok(!args.some((arg) => arg.startsWith("SmtpPassword=")));
+    assert.ok(args.includes("ScheduleState=DISABLED"));
+  }
+  assert.ok(
+    jobOverrides(branch, settings, "test value").includes(
+      'SmtpPassword="test value"',
+    ),
+  );
 });
