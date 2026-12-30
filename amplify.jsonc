@@ -2,7 +2,7 @@
   "name": "zivocommerce",
   "deploy": {
     "install": "npm ci",
-    "build": "npx --yes @aws-amplifygen3/adapter-nextjs",
+    "build": "node scripts/bundle-purify.mjs && npx --yes @aws-amplifygen3/adapter-nextjs",
     "output_directory": ".amplify"
   },
   "backend": {

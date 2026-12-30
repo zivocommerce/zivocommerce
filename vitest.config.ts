@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@zivo/purify": path.resolve(__dirname, "./src/lib/security/purify.server.ts"),
     },
   },
 });

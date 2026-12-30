@@ -1,7 +1,7 @@
 import DOMPurify, {
   type UponSanitizeAttributeHook,
   type UponSanitizeElementHook,
-} from "isomorphic-dompurify";
+} from "@zivo/purify";
 import {
   createYoutubePlaceholder,
   mountYoutubePlayer,

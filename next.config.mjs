@@ -1,6 +1,9 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+const root = path.dirname(fileURLToPath(import.meta.url));
 const mediaBaseUrl = process.env.NEXT_PUBLIC_MEDIA_BASE_URL;
 const mediaUrl = mediaBaseUrl ? new URL(mediaBaseUrl) : null;
 if (mediaUrl && mediaUrl.protocol !== "https:") {
@@ -10,6 +13,29 @@ if (mediaUrl && mediaUrl.protocol !== "https:") {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Lambda cannot require() jsdom's ESM dependencies. Load a prebundled
+  // sanitizer on the server, and keep the browser build on DOMPurify.
+  serverExternalPackages: ["zivo-purify-bundle"],
+  outputFileTracingIncludes: {
+    "/*": ["node_modules/zivo-purify-bundle/**/*"],
+  },
+  turbopack: {
+    resolveAlias: {
+      "@zivo/purify": {
+        browser: "./src/lib/security/purify.browser.ts",
+        default: "./src/lib/security/purify.server.ts",
+      },
+    },
+  },
+  webpack: (config, { isServer }) => {
+    config.resolve.alias["@zivo/purify"] = path.join(
+      root,
+      isServer
+        ? "src/lib/security/purify.server.ts"
+        : "src/lib/security/purify.browser.ts",
+    );
+    return config;
+  },
   env: {
     AMPLIFY_BACKEND_URL: process.env.AMPLIFY_BACKEND_URL ?? "",
     AMPLIFY_BACKEND_PUBLISHABLE_KEY: process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? "",

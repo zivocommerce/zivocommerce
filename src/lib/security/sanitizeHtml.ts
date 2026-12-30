@@ -1,4 +1,4 @@
-import DOMPurify from "isomorphic-dompurify";
+import DOMPurify from "@zivo/purify";
 
 export const YOUTUBE_EMBED =
   /^https:\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com)\/embed\/[\w-]{11}(?:\?[^\s"#]*)?$/;
