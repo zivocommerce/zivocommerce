@@ -1,3 +1,4 @@
+import { requireRichText } from "../richText/policy";
 import { getGen3BrowserClient } from "@/lib/auth/gen3BrowserClient";
 
 type Localized = Record<string, string>;
@@ -257,6 +258,7 @@ export async function updateAdminProductLocalizedFields(
     seoDescription: Record<string, unknown> | null;
   },
 ) {
+  requireRichText(fields.detailContent);
   const { error } = await getGen3BrowserClient()
     .from("catalog_products")
     .update({

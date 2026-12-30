@@ -1,3 +1,4 @@
+import { requireRichText } from "../richText/policy";
 import { getGen3BrowserClient } from "@/lib/auth/gen3BrowserClient";
 import { sanitizeExternalLink } from "@/config/fulfillment";
 
@@ -62,6 +63,8 @@ export async function saveProductAdmin(
   shippingTemplateId?: string,
 ): Promise<SaveProductAdminResult> {
   const product = input.product;
+  const detailContent = jsonOrNull(product.detailContent);
+  requireRichText(detailContent);
   const currency = product.currency ?? "USD";
   const payload = {
     product: {
@@ -77,7 +80,7 @@ export async function saveProductAdmin(
       sale_start_at: product.saleStartAt,
       sort_order: product.sortOrder,
       specifications: jsonOrNull(product.specifications),
-      detail_content: jsonOrNull(product.detailContent),
+      detail_content: detailContent,
       currency,
       seo_title: jsonOrNull(product.seoTitle),
       seo_description: jsonOrNull(product.seoDescription),

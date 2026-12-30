@@ -1,5 +1,6 @@
 "use client";
 
+import { isSvgFile, richTextProblems } from "@/lib/richText/policy";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useEnabledLocales } from "@/components/EnabledLocalesProvider";
@@ -254,6 +255,17 @@ export default function BlogPostImportSection({
             continue;
           }
 
+          const issues = richTextProblems(post.content);
+          const cover = post.coverImage?.trim();
+          if (issues || (cover && isSvgFile(cover))) {
+            const problem = issues
+              ? t("richText.restricted", { issues })
+              : t("richText.svgFile", { name: cover ?? "" });
+            failed.push(slug + " (" + language + ") " + problem);
+            onProgress(Math.round(((i + 1) / posts.length) * 100));
+            continue;
+          }
+
           const category = categoryBySlug.get(post.categorySlug?.trim() || "");
           if (!category?.id) {
             failed.push(
@@ -393,7 +405,7 @@ export default function BlogPostImportSection({
             updated: 0,
             skipped,
             failed: failed.length,
-            names: `${failed.slice(0, 5).join(", ")}${failed.length > 5 ? "…" : ""}`,
+            names: failed.join(", "),
           }) +
             coverHint +
             languageNote,

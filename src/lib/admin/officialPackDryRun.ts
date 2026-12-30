@@ -1,3 +1,4 @@
+import { isSvgFile, richTextProblems } from "../richText/policy";
 import { validPromotionSlug } from "./promotionSlug";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -357,6 +358,16 @@ function checkProductData(
       ...variantImages,
       ...listImageNames(join(dir, "detail")),
     ]);
+    for (const file of detailImages) {
+      if (isSvgFile(file))
+        issue(
+          issues,
+          "error",
+          pack,
+          jsonPath,
+          "Unsupported product SVG: " + file,
+        );
+    }
     if (gallery.size === 0) {
       issue(issues, "warn", pack, join(dir, "img"), "no gallery images");
     }
@@ -376,6 +387,15 @@ function checkProductData(
         variantImages,
       );
     }
+    const problems = richTextProblems(product.detailContent);
+    if (problems)
+      issue(
+        issues,
+        "error",
+        pack,
+        jsonPath,
+        "Gen 3 HTML / XSS prevention: remove unsupported markup: " + problems,
+      );
     const detailContent = product.detailContent;
     const htmlChunks: string[] = [];
     if (typeof detailContent === "string") htmlChunks.push(detailContent);
@@ -560,11 +580,29 @@ function checkBlogPosts(
         }
         const cover =
           typeof post.coverImage === "string" ? post.coverImage.trim() : "";
+        const problems = richTextProblems(post.content);
+        if (problems)
+          issue(
+            issues,
+            "error",
+            pack,
+            jsonPath,
+            "Gen 3 HTML / XSS prevention: remove unsupported markup: " +
+              problems,
+          );
         const html = typeof post.content === "string" ? post.content : "";
         const wanted = [
           ...(cover ? [cover] : []),
           ...collectHtmlImageFilenames(html),
         ];
+        if (cover && isSvgFile(cover))
+          issue(
+            issues,
+            "error",
+            pack,
+            jsonPath,
+            "Unsupported cover SVG: " + cover,
+          );
         requireImages(issues, pack, jsonPath, wanted, images);
       }
     }

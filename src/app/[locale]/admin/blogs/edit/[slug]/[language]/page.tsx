@@ -1,5 +1,6 @@
 "use client";
 
+import { richTextProblems } from "@/lib/richText/policy";
 import {
   uploadAdminImage,
   deleteAdminImages,
@@ -169,6 +170,13 @@ export default function EditBlog() {
     if (!categoryId) missing.push(t("blogs.form.category"));
     if (missing.length > 0) {
       setMissingFields(missing);
+      return;
+    }
+
+    const issues = richTextProblems(content);
+    if (issues) {
+      setMessageStatus("saveError");
+      setMessage(t("richText.restricted", { issues }));
       return;
     }
 

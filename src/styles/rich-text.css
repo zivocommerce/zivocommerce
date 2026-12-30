@@ -1,0 +1,144 @@
+/* Keep authored classes local to the two storefront bodies and their editor. */
+:is(
+  .zivo-shell[data-theme="zivo"] .zivo-shelf-specsheet-markup,
+  .zivo-shell[data-theme="zivo"] .zivo-notes-specsheet-matter,
+  .zivo-shelf-specsheet-markup,
+  .zivo-notes-specsheet-matter,
+  .admin-blog-storefront-preview-body
+) {
+  .zivo-note,
+  .zivo-warning {
+    padding: 0.85em 1em;
+    margin-block: 1em;
+    border-radius: 0.6rem;
+    border-inline-start: 3px solid #3676a9;
+    background: #edf6ff;
+    color: #173958;
+  }
+
+  .zivo-warning {
+    border-color: #b66a11;
+    background: #fff5df;
+    color: #653908;
+  }
+
+  .zivo-highlight {
+    color: #392d09;
+    background: #ffeb9a;
+  }
+
+  .zivo-columns,
+  .zivo-gallery {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .zivo-gallery {
+    margin-block: 1.5em;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+
+  @media (max-width: 40rem) {
+    .zivo-gallery:has(> figure:nth-child(3):last-child) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .zivo-columns > section {
+    padding: 1.2rem;
+    background: #f5f7f8;
+    color: #213745;
+    border-radius: 0.8rem;
+  }
+
+  .zivo-columns > section > :first-child {
+    margin-top: 0;
+  }
+
+  .zivo-columns > section > :last-child {
+    margin-bottom: 0;
+  }
+
+  .zivo-gallery figure {
+    margin: 0;
+  }
+
+  .zivo-gallery figcaption {
+    margin-top: 0.5rem;
+    text-align: center;
+    font-size: 0.875em;
+  }
+
+  table.zivo-table {
+    width: 100%;
+    margin-block: 1.5em;
+    border: 1px solid #dbe3e7;
+    border-spacing: 0;
+    border-collapse: separate;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: #223946;
+    background: white;
+    line-height: 1.55;
+  }
+
+  table.zivo-table :is(th, td) {
+    padding: 0.85em clamp(0.5rem, 2vw, 1.25rem);
+    border: 0;
+    text-align: start;
+    vertical-align: top;
+    background: white;
+    color: inherit;
+  }
+
+  table.zivo-table tbody tr:nth-child(even) > :is(th, td) {
+    background: #f3f7f8;
+  }
+
+  table.zivo-table thead th {
+    background: #233e4d;
+    color: white;
+    font-weight: 600;
+  }
+
+  .zivo-gallery img {
+    display: block;
+    margin: 0;
+    width: 100%;
+    border-radius: 0.8rem;
+    max-width: 100%;
+    height: auto;
+  }
+
+  a.zivo-button {
+    display: inline-block;
+    padding: 0.65em 1.1em;
+    border-radius: 2em;
+    background: #1e3547;
+    color: white;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    border: 0;
+
+    &:hover,
+    &:focus-visible {
+      background: #31546b;
+      color: white;
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #31546b;
+      outline-offset: 3px;
+    }
+  }
+
+  .zivo-text-center {
+    text-align: center;
+  }
+}

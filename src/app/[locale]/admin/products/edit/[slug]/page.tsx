@@ -1,5 +1,6 @@
 "use client";
 
+import { richTextProblems } from "@/lib/richText/policy";
 import { DEFAULT_URL_LOCALE } from "@/i18n/localizedPath";
 
 import {
@@ -369,6 +370,13 @@ export default function EditProduct() {
     if (slug !== productSlug) {
       setMessage(t("products.slugImmutable"));
       setMessageStatus("saveError");
+      return;
+    }
+
+    const issues = richTextProblems(detailContents);
+    if (issues) {
+      setMessageStatus("saveError");
+      setMessage(t("richText.restricted", { issues }));
       return;
     }
 

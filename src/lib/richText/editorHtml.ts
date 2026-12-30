@@ -1,5 +1,5 @@
 import { DOMSerializer, type Node as PmNode } from "@tiptap/pm/model";
-import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
+import { sanitizeRichText } from "./policy";
 import { BARE_TEXT_ATTR } from "@/lib/richText/extensions";
 
 function parseFragment(html: string): DocumentFragment {
@@ -8,7 +8,7 @@ function parseFragment(html: string): DocumentFragment {
   return template.content;
 }
 
-function fragmentHtml(fragment: DocumentFragment): string {
+function fragmentHtml(fragment: DocumentFragment | HTMLElement): string {
   const container = document.createElement("div");
   container.appendChild(fragment);
   return container.innerHTML;
@@ -16,32 +16,13 @@ function fragmentHtml(fragment: DocumentFragment): string {
 
 /** Sanitized HTML ready for the editor. */
 export function prepareEditorHtml(html: string): string {
-  return sanitizeHtml(html);
+  return sanitizeRichText(html);
 }
 
-/**
- * ProseMirror writes `style` through `el.style.cssText`, which rewrites
- * colors/units and drops any property the browser does not know. Hiding
- * `style` makes it fall back to setAttribute so the CSS is kept as written.
- */
 function documentHtml(doc: PmNode): string {
-  const target = document.implementation.createHTMLDocument();
-  const createElement = target.createElement.bind(target);
-  target.createElement = ((
-    tagName: string,
-    options?: ElementCreationOptions,
-  ) => {
-    const element = createElement(tagName, options);
-    Object.defineProperty(element, "style", { value: null });
-    return element;
-  }) as Document["createElement"];
-  const fragment = DOMSerializer.fromSchema(doc.type.schema).serializeFragment(
-    doc.content,
-    { document: target },
+  return fragmentHtml(
+    DOMSerializer.fromSchema(doc.type.schema).serializeFragment(doc.content),
   );
-  const container = createElement("div");
-  container.appendChild(fragment);
-  return container.innerHTML;
 }
 
 /** Editor output in the shape it was imported (no injected <p> in <li>). */
@@ -65,7 +46,7 @@ export function serializeEditorHtml(doc: PmNode): string {
       only.replaceWith(...Array.from(only.childNodes));
     }
   }
-  return fragmentHtml(fragment);
+  return sanitizeRichText(fragmentHtml(fragment));
 }
 
 const SAME_TAG: Record<string, string> = {
@@ -74,26 +55,6 @@ const SAME_TAG: Record<string, string> = {
   strike: "s",
   del: "s",
 };
-
-function canonicalStyle(style: string): string {
-  return style
-    .split(";")
-    .map((part) => {
-      const index = part.indexOf(":");
-      if (index < 0) return "";
-      const property = part.slice(0, index).trim().toLowerCase();
-      const value = part
-        .slice(index + 1)
-        .trim()
-        .replace(/\s+/g, " ")
-        .replace(/\s*,\s*/g, ",")
-        .replace(/["']/g, "");
-      return property && value ? `${property}:${value}` : "";
-    })
-    .filter(Boolean)
-    .sort()
-    .join(";");
-}
 
 function canonicalNode(node: ChildNode): string {
   if (node.nodeType === 3) {
@@ -106,8 +67,7 @@ function canonicalNode(node: ChildNode): string {
   if (tag === "span" && element.attributes.length === 0) return inner;
   const attrs = Array.from(element.attributes)
     .map((attr) => {
-      const value =
-        attr.name === "style" ? canonicalStyle(attr.value) : attr.value.trim();
+      const value = attr.value.trim();
       return value ? `${attr.name}="${value}"` : "";
     })
     .filter(Boolean)

@@ -9,7 +9,8 @@ import { entityMetadata } from "@/lib/seo";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import BlogPostViewCount from "@/components/user/BlogPostViewCount";
 import ReferralPageShare from "@/components/common/ReferralPageShare";
-import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
+import { sanitizeRichText } from "@/lib/richText/policy";
+import "@/styles/rich-text.css";
 import PageHero from "@/components/common/PageHero";
 import "@/styles/frontend/default/zivo/pages/user/blog/BlogDetail.css";
 
@@ -117,7 +118,7 @@ export default async function BlogDetailPage(props: Props) {
         <div
           className="zivo-notes-specsheet-matter"
           dangerouslySetInnerHTML={{
-            __html: sanitizeHtml(processedContent),
+            __html: sanitizeRichText(processedContent),
           }}
         />
       </article>

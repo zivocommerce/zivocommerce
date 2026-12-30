@@ -14,13 +14,8 @@ import type { Editor } from "@tiptap/core";
 import {
   AddPhotoAlternateOutlined,
   FormatAlignCenter,
-  FormatAlignJustify,
-  FormatAlignLeft,
-  FormatAlignRight,
   FormatBold,
   FormatClear,
-  FormatColorFill,
-  FormatColorText,
   FormatItalic,
   FormatListBulleted,
   FormatListNumbered,
@@ -31,6 +26,11 @@ import {
   StrikethroughS,
   Undo,
 } from "@mui/icons-material";
+import {
+  allowedRichTextUrl,
+  inspectRichText,
+  isSvgFile,
+} from "@/lib/richText/policy";
 import { richTextExtensions } from "@/lib/richText/extensions";
 import {
   canonicalHtml,
@@ -45,8 +45,6 @@ type Props = {
   onEditor?: (editor: Editor | null) => void;
   contentClassName?: string;
 };
-
-type Align = "left" | "center" | "right" | "justify";
 
 const HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 
@@ -86,28 +84,6 @@ function ToolButton({
   );
 }
 
-function ColorTool({
-  label,
-  icon,
-  onPick,
-}: {
-  label: string;
-  icon: ReactNode;
-  onPick: (color: string) => void;
-}) {
-  return (
-    <label className="rt-tool" title={label}>
-      {icon}
-      <input
-        type="color"
-        className="rt-color-input"
-        aria-label={label}
-        onChange={(event) => onPick(event.target.value)}
-      />
-    </label>
-  );
-}
-
 export default function RichTextEditor({
   content,
   onChange,
@@ -121,6 +97,7 @@ export default function RichTextEditor({
   onChangeRef.current = onChange;
   const lastEmitted = useRef(content);
   const [initialHtml] = useState(() => prepareEditorHtml(content));
+  const [pasteCleaned, setPasteCleaned] = useState(false);
   const [lossy, setLossy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -131,6 +108,11 @@ export default function RichTextEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     editorProps: {
+      transformPastedHTML(html) {
+        const checked = inspectRichText(html);
+        setPasteCleaned(checked.issues.length > 0);
+        return checked.html;
+      },
       attributes: {
         class: `rt-content ${contentClassName}`,
       },
@@ -175,9 +157,6 @@ export default function RichTextEditor({
     orderedList: editor.isActive("orderedList"),
     blockquote: editor.isActive("blockquote"),
     link: editor.isActive("link"),
-    align: (["left", "center", "right", "justify"] as Align[]).find((value) =>
-      editor.isActive({ textAlign: value }),
-    ),
     canUndo: editor.can().undo(),
     canRedo: editor.can().redo(),
   };
@@ -200,6 +179,10 @@ export default function RichTextEditor({
       chain().extendMarkRange("link").unsetLink().run();
       return;
     }
+    if (!allowedRichTextUrl(url, true)) {
+      window.alert(t("restricted", { issues: "a[href]" }));
+      return;
+    }
     chain().extendMarkRange("link").setLink({ href: url.trim() }).run();
   };
 
@@ -207,6 +190,10 @@ export default function RichTextEditor({
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || !onUploadImage) return;
+    if (isSvgFile(file.name) || file.type === "image/svg+xml") {
+      window.alert(t("svgFile", { name: file.name }));
+      return;
+    }
     setUploading(true);
     try {
       const src = await onUploadImage(file);
@@ -220,21 +207,6 @@ export default function RichTextEditor({
       setUploading(false);
     }
   };
-
-  const alignTools: Array<[Align, string, ReactNode]> = [
-    ["left", t("alignLeft"), <FormatAlignLeft key="l" fontSize="small" />],
-    [
-      "center",
-      t("alignCenter"),
-      <FormatAlignCenter key="c" fontSize="small" />,
-    ],
-    ["right", t("alignRight"), <FormatAlignRight key="r" fontSize="small" />],
-    [
-      "justify",
-      t("alignJustify"),
-      <FormatAlignJustify key="j" fontSize="small" />,
-    ],
-  ];
 
   return (
     <div className="rt-editor">
@@ -281,16 +253,6 @@ export default function RichTextEditor({
         >
           <StrikethroughS fontSize="small" />
         </ToolButton>
-        <ColorTool
-          label={t("textColor")}
-          icon={<FormatColorText fontSize="small" />}
-          onPick={(color) => chain().setColor(color).run()}
-        />
-        <ColorTool
-          label={t("backgroundColor")}
-          icon={<FormatColorFill fontSize="small" />}
-          onPick={(color) => chain().setBackgroundColor(color).run()}
-        />
         <span className="rt-divider" />
         <ToolButton
           label={t("bulletList")}
@@ -314,16 +276,24 @@ export default function RichTextEditor({
           <FormatQuote fontSize="small" />
         </ToolButton>
         <span className="rt-divider" />
-        {alignTools.map(([value, label, icon]) => (
-          <ToolButton
-            key={value}
-            label={label}
-            active={state.align === value}
-            onClick={() => chain().setTextAlign(value).run()}
-          >
-            {icon}
-          </ToolButton>
-        ))}
+        <ToolButton
+          label={t("alignCenter")}
+          active={editor.isActive({ html_class: "zivo-text-center" })}
+          onClick={() => {
+            const type = level ? "heading" : "paragraph";
+            const current = String(editor.getAttributes(type).html_class ?? "")
+              .split(/\s+/)
+              .filter(Boolean);
+            const next = current.includes("zivo-text-center")
+              ? current.filter((token) => token !== "zivo-text-center")
+              : [...current, "zivo-text-center"];
+            chain()
+              .updateAttributes(type, { html_class: next.join(" ") || null })
+              .run();
+          }}
+        >
+          <FormatAlignCenter fontSize="small" />
+        </ToolButton>
         <span className="rt-divider" />
         <ToolButton label={t("link")} active={state.link} onClick={editLink}>
           <InsertLink fontSize="small" />
@@ -339,7 +309,12 @@ export default function RichTextEditor({
         ) : null}
         <ToolButton
           label={t("clear")}
-          onClick={() => chain().unsetAllMarks().unsetTextAlign().run()}
+          onClick={() =>
+            chain()
+              .unsetAllMarks()
+              .resetAttributes(level ? "heading" : "paragraph", "html_class")
+              .run()
+          }
         >
           <FormatClear fontSize="small" />
         </ToolButton>
@@ -361,7 +336,7 @@ export default function RichTextEditor({
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp,image/gif"
           hidden
           onChange={pickImage}
         />
@@ -371,6 +346,11 @@ export default function RichTextEditor({
           {t("lossyWarning")}
         </p>
       ) : null}
+      {pasteCleaned && (
+        <p className="rt-warning" role="status">
+          {t("pasteCleaned")}
+        </p>
+      )}
       <EditorContent editor={editor} className="rt-scroll" />
     </div>
   );

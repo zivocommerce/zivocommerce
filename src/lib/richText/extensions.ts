@@ -6,13 +6,8 @@ import Underline from "@tiptap/extension-underline";
 import Strike from "@tiptap/extension-strike";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
-import TextAlign from "@tiptap/extension-text-align";
-import {
-  BackgroundColor,
-  Color,
-  TextStyle,
-} from "@tiptap/extension-text-style";
-import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
+import { TextStyle } from "@tiptap/extension-text-style";
+import { sanitizeRichText } from "./policy";
 import {
   CONTAINER_TAGS,
   INLINE_WRAPPER_TAGS,
@@ -21,7 +16,6 @@ import {
   hasOnlyInlineChildren,
   isRawInlineTag,
   sitsInInlineContext,
-  styleWithout,
 } from "@/lib/richText/htmlShape";
 
 /** Marks a list item / blockquote whose text was not wrapped in <p>. */
@@ -100,7 +94,7 @@ function wrapperNodes(options: {
   return [blocks, text];
 }
 
-/** Opaque HTML (video, iframe, svg…) kept byte-for-byte; edit in HTML mode. */
+/** Opaque HTML (video, iframe…) kept byte-for-byte; edit in HTML mode. */
 function rawNode(inline: boolean) {
   const tags = inline ? RAW_TAGS.filter(isRawInlineTag) : RAW_TAGS;
   return Node.create({
@@ -128,13 +122,7 @@ function rawNode(inline: boolean) {
         const dom = document.createElement(inline ? "span" : "div");
         dom.className = "rt-raw";
         dom.contentEditable = "false";
-        const html = node.attrs.html as string;
-        if (/^<style\b/i.test(html)) {
-          dom.textContent = "<style>";
-          dom.classList.add("rt-raw-label");
-        } else {
-          dom.innerHTML = sanitizeHtml(html);
-        }
+        dom.innerHTML = sanitizeRichText(node.attrs.html as string);
         return { dom };
       },
   });
@@ -250,13 +238,10 @@ const STYLED_NODES = [
 const STYLED_MARKS = ["bold", "italic", "underline", "strike", "code"];
 const IMAGE_NODES = ["image", "inlineImage"];
 
-function keepAttribute(
-  name: string,
-  read?: (element: HTMLElement) => string | null,
-) {
+function keepAttribute(name: string) {
   return {
     default: null,
-    parseHTML: read ?? ((element: HTMLElement) => element.getAttribute(name)),
+    parseHTML: (element: HTMLElement) => element.getAttribute(name),
     renderHTML: (attributes: Record<string, unknown>) => {
       const key = attributeKey(name);
       return attributes[key] ? { [name]: attributes[key] } : {};
@@ -274,55 +259,19 @@ function keepAttributes(names: string[]) {
   );
 }
 
-/** Keeps class/style/id etc. that StarterKit nodes would otherwise drop. */
+/** Preserve approved attributes through visual edits. */
 const PreserveAttributes = Extension.create({
   name: "preserveAttributes",
   addGlobalAttributes: () => [
     {
-      types: TEXT_BLOCKS,
-      attributes: {
-        ...keepAttributes(["class", "id", "title", "lang", "dir"]),
-        [attributeKey("style")]: keepAttribute("style", (element) =>
-          styleWithout(element.getAttribute("style"), ["text-align"]),
-        ),
-      },
+      types: [...STYLED_NODES, ...STYLED_MARKS, "textStyle"],
+      attributes: keepAttributes(["class", "title", "lang", "dir"]),
     },
-    {
-      types: STYLED_NODES.filter((type) => !TEXT_BLOCKS.includes(type)),
-      attributes: keepAttributes([
-        "class",
-        "style",
-        "id",
-        "title",
-        "lang",
-        "dir",
-      ]),
-    },
-    {
-      types: STYLED_MARKS,
-      attributes: keepAttributes(["class", "style", "id", "title", "lang"]),
-    },
-    { types: ["link"], attributes: keepAttributes(["style", "id", "lang"]) },
-    {
-      types: ["textStyle"],
-      attributes: {
-        ...keepAttributes(["class", "id", "title", "lang", "dir"]),
-        [attributeKey("style")]: keepAttribute("style", (element) =>
-          styleWithout(element.getAttribute("style"), [
-            "color",
-            "background-color",
-          ]),
-        ),
-      },
-    },
+    { types: ["link"], attributes: keepAttributes(["lang", "dir"]) },
     {
       types: IMAGE_NODES,
       attributes: keepAttributes([
         "class",
-        "style",
-        "id",
-        "srcset",
-        "sizes",
         "loading",
         "decoding",
         "referrerpolicy",
@@ -357,29 +306,14 @@ function imageNode(inline: boolean) {
         ];
       },
     })
-    .configure({ inline, allowBase64: true });
+    .configure({ inline, allowBase64: false });
 }
 
-/** Only real tags become marks; inline `font-weight` etc. stay as CSS. */
 const TagOnlyBold = Bold.extend({
-  parseHTML: () => [
-    { tag: "strong" },
-    {
-      tag: "b",
-      getAttrs: (element: HTMLElement) =>
-        element.style.fontWeight !== "normal" && null,
-    },
-  ],
+  parseHTML: () => [{ tag: "strong" }, { tag: "b" }],
 });
 const TagOnlyItalic = Italic.extend({
-  parseHTML: () => [
-    { tag: "em" },
-    {
-      tag: "i",
-      getAttrs: (element: HTMLElement) =>
-        element.style.fontStyle !== "normal" && null,
-    },
-  ],
+  parseHTML: () => [{ tag: "em" }, { tag: "i" }],
 });
 const TagOnlyUnderline = Underline.extend({ parseHTML: () => [{ tag: "u" }] });
 const TagOnlyStrike = Strike.extend({
@@ -417,9 +351,6 @@ export function richTextExtensions(): AnyExtension[] {
       HTMLAttributes: { target: null, rel: null, class: null },
     }),
     AnySpanTextStyle,
-    Color,
-    BackgroundColor,
-    TextAlign.configure({ types: TEXT_BLOCKS }),
     imageNode(false),
     imageNode(true),
     InlineWrapper,

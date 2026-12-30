@@ -57,6 +57,46 @@ describe("dryRunOfficialTheme", () => {
     ).toBe(true);
   });
 
+  it("flags the same HTML restrictions in product and blog imports", () => {
+    const root = makeThemeRoot();
+    for (const pack of ["productData", "blogPosts"]) {
+      const dir = join(root, pack, "demo");
+      mkdirSync(dir, { recursive: true });
+      writeJson(join(root, pack, "official-pack.json"), {
+        schemaVersion: 1,
+        pack,
+        theme: "zivo",
+      });
+      const content = '<p style="color:red">Draft</p>';
+      writeJson(
+        join(dir, "data.json"),
+        pack === "productData"
+          ? {
+              slug: "demo",
+              name: { en: "Demo" },
+              detailContent: { en: content },
+            }
+          : { slug: "demo", language: "en", content },
+      );
+    }
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["productData", "blogPosts"],
+    });
+    expect(
+      result.issues
+        .filter(
+          (i) =>
+            i.level === "error" &&
+            i.message.includes("Gen 3 HTML") &&
+            i.message.includes("p[style]"),
+        )
+        .map((i) => i.pack)
+        .sort(),
+    ).toEqual(["blogPosts", "productData"]);
+  });
+
   it("resolves gallery images for variants and details but still reports missing files", () => {
     const root = makeThemeRoot();
     const pack = join(root, "productData");

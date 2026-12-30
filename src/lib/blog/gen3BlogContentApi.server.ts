@@ -1,3 +1,4 @@
+import { richTextProblems } from "@/lib/richText/policy";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readRuntimeSecret } from "@/lib/config/runtimeSecrets.server";
 import { mediaFileName } from "@/lib/media/mediaName";
@@ -184,6 +185,8 @@ async function savePost(
   const categorySlug = optionalString(body.categorySlug);
   if (!title || !content || !categorySlug)
     invalid("title, content, and categorySlug are required");
+  const issues = richTextProblems(content);
+  if (issues) invalid("Gen 3 HTML restrictions: " + issues);
   const { data: category, error: categoryError } = await client
     .from("blog_categories")
     .select("id")

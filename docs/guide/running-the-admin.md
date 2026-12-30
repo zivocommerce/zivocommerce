@@ -14,6 +14,23 @@ In **Products → Add**, enter a name, add a picture and give at least one varia
 
 Use categories and tags to help shoppers narrow the product list. Brands get their own pages, and brand categories organize the brand index. After publishing, check the product page in each enabled language.
 
+### Product details and blog articles
+
+Both editors use the same HTML rules. Visual paste removes unsupported formatting. In HTML mode, review the warning and edit the source or choose **Remove unsupported markup** before saving. Check the preview after cleanup.
+
+Use headings, paragraphs, lists, figures, links, tables and images. Use PNG, JPEG or WebP for product and article images. Embedded frames must point to a YouTube embed URL. The store rejects custom IDs, inline styles, scripts, style tags, inline SVG, event handlers and unapproved classes.
+
+| Theme class | Suggested use |
+| --- | --- |
+| `zivo-note`, `zivo-warning` | A paragraph or section with a note or warning |
+| `zivo-highlight` | A highlighted span |
+| `zivo-columns`, `zivo-gallery` | A container with responsive columns or images |
+| `zivo-button` | A link styled as a button |
+| `zivo-table` | A table with a tinted header and alternating row bands |
+| `zivo-text-center` | A centered heading or paragraph |
+
+The rules apply to product `detailContent` and article `content` in import packs. Fix any flagged records in the source files before retrying. These compatibility checks reflect the store's Gen 3 deployment. Existing database records stay intact, but unsupported formatting is filtered during display.
+
 ### Import a pack
 
 In **System → Import Official Data**, choose the type and select one [pack folder](customization/03-catalog-and-theme.md) at a time. Start with categories, brands and tags. Load products next, then any promotions that refer to them.

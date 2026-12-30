@@ -1,5 +1,6 @@
 "use client";
 
+import { richTextProblems } from "@/lib/richText/policy";
 import {
   getPrimaryContentLanguage,
   getPrimaryLanguageName,
@@ -145,6 +146,13 @@ export default function AddProduct() {
     });
     if (missing.length > 0) {
       setMissingFields(missing);
+      return;
+    }
+
+    const issues = richTextProblems(detailContents);
+    if (issues) {
+      setMessageSuccess(false);
+      setMessage(t("richText.restricted", { issues }));
       return;
     }
 

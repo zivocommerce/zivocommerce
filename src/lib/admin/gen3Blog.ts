@@ -1,3 +1,4 @@
+import { requireRichText } from "../richText/policy";
 import { getGen3BrowserClient } from "@/lib/auth/gen3BrowserClient";
 
 type Localized = Record<string, string>;
@@ -184,6 +185,7 @@ export async function getAdminBlogPost(slug: string, language: string) {
 }
 
 export async function saveAdminBlogPost(input: PostInput, create: boolean) {
+  requireRichText(input.content);
   const values = {
     title: input.title,
     content: input.content,

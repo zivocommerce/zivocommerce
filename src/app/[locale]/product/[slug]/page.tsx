@@ -8,7 +8,8 @@ import Breadcrumb from "@/components/common/Breadcrumb";
 import ProductSpecifications from "@/components/user/product/ProductSpecifications";
 import ProductInfo from "@/components/user/product/ProductInfo";
 import ProductDetailClient from "./ProductDetailClient";
-import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
+import { sanitizeRichText } from "@/lib/richText/policy";
+import "@/styles/rich-text.css";
 import "@/styles/frontend/default/zivo/pages/user/products/ProductDetail.css";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -90,7 +91,7 @@ export default async function ProductDetailPage(props: Props) {
             <div
               className="zivo-shelf-specsheet-markup"
               dangerouslySetInnerHTML={{
-                __html: sanitizeHtml(product.detailContent),
+                __html: sanitizeRichText(product.detailContent),
               }}
             />
           </div>
