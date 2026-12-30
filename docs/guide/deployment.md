@@ -11,7 +11,7 @@ npm run deploy:preview -- --check
 
 This reads preview state without deploying or running workers. If the app doesn't exist yet, the installer finishes its media checks after creating it. For a production inspection, use `npm run deploy:production -- --check`.
 
-**The default is preview in us-east-1.** Confirm the account, region, app, environment and schedules in the plan. Answering `y` authorizes the whole release, including SAM changes. Production needs `npm run deploy:production`.
+**The default is production in us-east-1.** Confirm the account, region, app, environment and schedules in the plan. Answering `y` authorizes the whole release, including SAM changes. Use `npm run deploy:preview` to target preview explicitly. An explicit `--env` takes precedence over the configured `environment`, which overrides the default for full releases, partial releases and checks.
 
 | Goal | Command |
 | --- | --- |

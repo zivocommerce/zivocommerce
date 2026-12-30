@@ -159,7 +159,7 @@ async function main() {
     !process.env.CI &&
     process.stdin.isTTY;
   const base = configured ? JSON.parse(readFileSync(configPath, "utf8")) : {};
-  const env = flags.env ?? base.environment ?? "preview";
+  const env = flags.env ?? base.environment ?? "production";
   const config = { ...base, ...base.environments?.[env] };
   if (env === "preview" && !base.environments?.preview?.bucketName)
     delete config.bucketName;

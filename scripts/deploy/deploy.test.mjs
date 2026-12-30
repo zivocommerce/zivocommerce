@@ -80,7 +80,7 @@ test("CLI fresh install and rerun against simulated AWS, with no live credential
       { mode: 0o755 },
     );
   const run = (...args) =>
-    execFileSync(process.execPath, [script, ...args], {
+    execFileSync(process.execPath, [script, "--env", "preview", ...args], {
       cwd: dir,
       env,
       encoding: "utf8",
@@ -423,7 +423,7 @@ test("interactive setup saves only after confirmation and reuses the name", (t) 
   });
   const next = run(["n"]);
   assert.doesNotMatch(next.stdout, /App name/);
-  assert.match(next.stdout, /myshop\/preview/);
+  assert.match(next.stdout, /myshop\/production/);
 });
 
 test("Amplify 243 shows a scoped read-only check without forwarding other options", () => {
