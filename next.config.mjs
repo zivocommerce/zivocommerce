@@ -52,6 +52,9 @@ const nextConfig = {
       "https://api-m.sandbox.paypal.com",
       "https://www.paypal.com",
       "https://www.sandbox.paypal.com",
+      "https://www.googletagmanager.com",
+      "https://*.google-analytics.com",
+      "https://*.google.com",
     ].filter(Boolean);
     if (process.env.NODE_ENV !== "production") {
       connect.push("ws:", "http://localhost:*", "http://127.0.0.1:*");
@@ -62,7 +65,7 @@ const nextConfig = {
       "form-action 'self'",
       "frame-ancestors 'self'",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com https://www.googletagmanager.com",
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: blob: https:${media ? " " + media : ""}`,
       "font-src 'self' data:",
