@@ -662,6 +662,8 @@
     "stock": "库存",
     "soldIndividually": "每单限购 1 件",
     "soldIndividuallyHelper": "同一笔订单里，这个规格最多买 1 件。库存还在的话，下一单仍可再买。",
+    "variantSoldOutSection": "售罄时的显示设置",
+    "outOfStockReasonHelper": "库存为 0 时向顾客显示所选原因。选择“无”仅显示默认售罄提示。",
     "outOfStockReason": "售罄提示",
     "outOfStockReasonNone": "无（默认售罄）",
     "outOfStockReasonSeasonal": "季节性 / 暂时断货",

@@ -662,6 +662,8 @@
     "stock": "Stock",
     "soldIndividually": "Limit to 1 per order",
     "soldIndividuallyHelper": "A shopper may buy this variant only once per order. A later order can buy it again while stock lasts.",
+    "variantSoldOutSection": "Sold-out display",
+    "outOfStockReasonHelper": "Customers see this reason when stock reaches zero. Select None for the default sold-out notice.",
     "outOfStockReason": "Sold out notice",
     "outOfStockReasonNone": "None (default Sold Out)",
     "outOfStockReasonSeasonal": "Seasonal / temporary",
