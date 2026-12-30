@@ -1,3 +1,5 @@
+import type { Element as HtmlElement } from "hast";
+
 /**
  * The Gen 3 firewall rejects request bodies that contain <iframe>, so a
  * YouTube video is stored as a marked link and becomes a player only when
@@ -87,38 +89,58 @@ export function youtubeFromPlaceholder(element: Element): YoutubeVideo | null {
 }
 
 export function createYoutubePlaceholder(
-  doc: Document,
   video: YoutubeVideo,
-  tag: "div" | "span",
-  title: string | null,
-) {
-  const holder = doc.createElement(tag);
-  holder.setAttribute("class", YOUTUBE_CLASS);
-  const link = doc.createElement("a");
-  link.setAttribute("href", youtubeWatchUrl(video));
-  if (title) link.setAttribute("title", title);
-  link.textContent = "YouTube";
-  holder.appendChild(link);
-  return holder;
+  tagName: "div" | "span",
+  title: string,
+): HtmlElement {
+  return {
+    type: "element",
+    tagName,
+    properties: { className: [YOUTUBE_CLASS] },
+    children: [
+      {
+        type: "element",
+        tagName: "a",
+        properties: {
+          href: youtubeWatchUrl(video),
+          ...(title ? { title } : {}),
+        },
+        children: [{ type: "text", value: "YouTube" }],
+      },
+    ],
+  };
 }
 
-/** Build the player from validated values only. Call after sanitizing. */
-export function mountYoutubePlayer(holder: Element) {
-  const video = youtubeFromPlaceholder(holder);
+/** Only generate a player from one validated link after sanitization. */
+export function mountYoutubePlayer(holder: HtmlElement) {
+  if (
+    !["div", "span"].includes(holder.tagName) ||
+    !Array.isArray(holder.properties.className) ||
+    !holder.properties.className.includes(YOUTUBE_CLASS)
+  )
+    return;
+  const children = holder.children.filter(
+    (node) => node.type !== "text" || node.value.trim(),
+  );
+  const link = children[0];
+  if (children.length !== 1 || link.type !== "element" || link.tagName !== "a")
+    return;
+  const video = parseYoutubeUrl(String(link.properties.href ?? ""));
   if (!video) return;
-  const title = holder.querySelector("a")?.getAttribute("title");
-  const frame = holder.ownerDocument.createElement("iframe");
-  frame.setAttribute(
-    "src",
-    `https://www.youtube-nocookie.com/embed/${video.id}${video.start ? `?start=${video.start}` : ""}`,
-  );
-  frame.setAttribute("title", title || "YouTube video player");
-  frame.setAttribute("loading", "lazy");
-  frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-  frame.setAttribute(
-    "allow",
-    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
-  );
-  frame.setAttribute("allowfullscreen", "");
-  holder.replaceChildren(frame);
+  holder.children = [
+    {
+      type: "element",
+      tagName: "iframe",
+      children: [],
+      properties: {
+        src: `https://www.youtube-nocookie.com/embed/${video.id}${video.start ? `?start=${video.start}` : ""}`,
+        title: link.properties.title || "YouTube video player",
+        loading: "lazy",
+        referrerPolicy: "strict-origin-when-cross-origin",
+        allow:
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+        allowFullScreen: true,
+      },
+    },
+  ];
 }

@@ -25,9 +25,6 @@
     "paths": {
       "@/*": [
         "./src/*"
-      ],
-      "@zivo/purify": [
-        "./src/lib/security/purify.server.ts"
       ]
     }
   },

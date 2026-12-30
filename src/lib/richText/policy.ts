@@ -1,14 +1,13 @@
-import DOMPurify, {
-  type UponSanitizeAttributeHook,
-  type UponSanitizeElementHook,
-} from "@zivo/purify";
+import type { Element, Root } from "hast";
+import { fromHtml } from "hast-util-from-html";
+import { sanitize, type Schema } from "hast-util-sanitize";
+import { toHtml } from "hast-util-to-html";
+import { find, html as htmlProperties } from "property-information";
 import {
   createYoutubePlaceholder,
   mountYoutubePlayer,
   parseYoutubeUrl,
   YOUTUBE_CLASS,
-  YOUTUBE_SELECTOR,
-  type YoutubeVideo,
 } from "./youtube";
 import { CONTAINER_TAGS, INLINE_WRAPPER_TAGS, RAW_TAGS } from "./htmlShape";
 
@@ -89,9 +88,37 @@ const attributes = new Map<string, string[]>([
   ["time", ["datetime"]],
   ["details", ["open"]],
 ]);
-const allowedAttributes = [
-  ...new Set([...common, ...Array.from(attributes.values()).flat()]),
-];
+// HAST uses DOM property names (className, colSpan, etc.).
+const propertyName = (name: string) => find(htmlProperties, name).property;
+const schema: Schema = {
+  tagNames: tags.filter((tag) => tag !== "iframe"),
+  attributes: {
+    "*": [
+      ...common.filter((name) => name !== "class").map(propertyName),
+      ["className", ...RICH_TEXT_CLASSES],
+    ],
+    ...Object.fromEntries(
+      Array.from(attributes, ([tag, names]) => [tag, names.map(propertyName)]),
+    ),
+  },
+  strip: [
+    "script",
+    "style",
+    "svg",
+    "math",
+    "template",
+    "iframe",
+    "object",
+    "noscript",
+  ],
+  protocols: {
+    src: ["http", "https"],
+    poster: ["http", "https"],
+    href: ["http", "https", "mailto", "tel"],
+  },
+  required: {},
+  ancestors: {},
+};
 
 export function isSvgFile(name: string) {
   return /\.svg(?:$|[?#])/i.test(name.trim());
@@ -143,135 +170,86 @@ const INLINE_PARENTS = new Set<string>([
   ...INLINE_WRAPPER_TAGS,
 ]);
 
-function clean(html: string, render: boolean) {
-  const issues = new Set<string>();
-  if (!html) return { html: "", issues: [] as string[] };
-  const embeds = new Map<
-    Element,
-    { video: YoutubeVideo; title: string | null }
-  >();
-  const element: UponSanitizeElementHook = (node, data) => {
-    if (data.tagName !== "iframe") return;
-    const frame = node as Element;
-    const video = parseYoutubeUrl(frame.getAttribute("src") ?? "");
-    if (!video) {
-      issues.add("iframe[src]");
-      frame.remove();
-      return;
-    }
-    // The whole frame is replaced, so its other attributes are not issues.
-    if (embeds.has(frame)) return;
-    embeds.set(frame, { video, title: frame.getAttribute("title") });
-    for (const name of frame.getAttributeNames()) frame.removeAttribute(name);
-    // Keep a canonical src so the shared email sanitizer hook accepts it.
-    frame.setAttribute(
-      "src",
-      `https://www.youtube-nocookie.com/embed/${video.id}`,
-    );
-  };
-  const attribute: UponSanitizeAttributeHook = (node, data) => {
-    const tag = node.nodeName.toLowerCase();
-    if (!allowedTags.has(tag) || tag === "iframe") return;
-    const { attrName: name, attrValue: value } = data;
-    if (name === "class") {
-      const valid = value
-        .split(/\s+/)
-        .filter(Boolean)
-        .filter((token) => {
-          if (classes.has(token)) return true;
-          issues.add("class=" + token.slice(0, 60));
-          return false;
-        });
-      data.attrValue = valid.join(" ");
-      data.keepAttr = valid.length > 0;
+function checkAttributes(node: Element, issues: Set<string>) {
+  const tag = node.tagName;
+  for (const [key, raw] of Object.entries(node.properties)) {
+    const name = find(htmlProperties, key).attribute.toLowerCase();
+    const value = String(raw ?? "");
+    if (key === "className" && Array.isArray(raw)) {
+      for (const token of raw)
+        if (!classes.has(String(token)))
+          issues.add("class=" + String(token).slice(0, 60));
     } else if (name === "src" && tag === "img" && isSvgFile(value)) {
       issues.add("img[src=.svg]");
-      data.keepAttr = false;
+      delete node.properties[key];
     } else if (
       (!common.includes(name) && !attributes.get(tag)?.includes(name)) ||
       (["src", "poster", "href"].includes(name) &&
         !allowedRichTextUrl(value, name === "href")) ||
       (name === "target" && !["_blank", "_self"].includes(value))
     ) {
-      data.keepAttr = false;
       issues.add(tag + "[" + name + "]");
+      delete node.properties[key];
     }
-  };
-  DOMPurify.addHook("uponSanitizeElement", element);
-  DOMPurify.addHook("uponSanitizeAttribute", attribute);
-  try {
-    const config = {
-      FORCE_BODY: true,
-      ALLOWED_TAGS: tags,
-      ALLOWED_ATTR: allowedAttributes,
-      ALLOW_DATA_ATTR: false,
-      ALLOW_ARIA_ATTR: false,
-    };
-    let output: string;
-    if (/<iframe/i.test(html) || (render && html.includes(YOUTUBE_CLASS))) {
-      const body = DOMPurify.sanitize(html, {
-        ...config,
-        RETURN_DOM: true,
-      }) as HTMLElement;
-      for (const frame of Array.from(body.querySelectorAll("iframe"))) {
-        const embed = embeds.get(frame);
-        if (!embed) {
-          frame.remove();
-          continue;
-        }
-        const parent = frame.parentElement;
-        const inline = INLINE_PARENTS.has(parent?.nodeName.toLowerCase() ?? "");
-        const onlyChild =
-          inline &&
-          parent?.nodeName === "P" &&
-          parent.attributes.length === 0 &&
-          Array.from(parent.childNodes).every(
-            (child) =>
-              child === frame ||
-              (child.nodeType === 3 && !child.textContent?.trim()),
-          );
-        const holder = createYoutubePlaceholder(
-          body.ownerDocument,
-          embed.video,
-          inline && !onlyChild ? "span" : "div",
-          embed.title,
-        );
-        (onlyChild && parent ? parent : frame).replaceWith(holder);
-      }
-      if (render) {
-        for (const holder of Array.from(
-          body.querySelectorAll(YOUTUBE_SELECTOR),
-        ))
-          mountYoutubePlayer(holder);
-      }
-      output = body.innerHTML;
-    } else {
-      output = DOMPurify.sanitize(html, config);
-    }
-    for (const [index, removed] of DOMPurify.removed.entries()) {
-      if ("element" in removed) {
-        const name = removed.element.nodeName.toLowerCase();
-        // FORCE_BODY inserts a temporary <remove> before the actual input.
-        if (index === 0 && name === "remove") continue;
-        if (name !== "body") issues.add("<" + name + ">");
-      } else if (
-        removed.attribute &&
-        removed.attribute.name !== "class" &&
-        allowedTags.has(removed.from.nodeName.toLowerCase())
-      ) {
-        issues.add(
-          removed.from.nodeName.toLowerCase() +
-            "[" +
-            removed.attribute.name +
-            "]",
-        );
-      }
-    }
-    return { html: output, issues: [...issues] };
-  } finally {
-    DOMPurify.removeHook("uponSanitizeAttribute", attribute);
-    DOMPurify.removeHook("uponSanitizeElement", element);
   }
+}
+
+function prepare(parent: Root | Element, issues: Set<string>) {
+  for (const node of parent.children) {
+    if (node.type !== "element") continue;
+    if (node.tagName === "iframe") {
+      const video = parseYoutubeUrl(String(node.properties.src ?? ""));
+      if (!video) {
+        issues.add("iframe[src]");
+        continue;
+      }
+      const inline =
+        parent.type === "element" && INLINE_PARENTS.has(parent.tagName);
+      const sole =
+        inline &&
+        parent.tagName === "p" &&
+        !Object.keys(parent.properties).length &&
+        parent.children.every(
+          (child) =>
+            child === node || (child.type === "text" && !child.value.trim()),
+        );
+      const holder = createYoutubePlaceholder(
+        video,
+        inline && !sole ? "span" : "div",
+        String(node.properties.title ?? ""),
+      );
+      if (sole) {
+        Object.assign(parent, holder);
+        return;
+      }
+      Object.assign(node, holder);
+      continue;
+    }
+    if (!allowedTags.has(node.tagName)) issues.add("<" + node.tagName + ">");
+    else checkAttributes(node, issues);
+    prepare(node, issues);
+  }
+}
+
+function renderPlayers(parent: Root | Element) {
+  for (const node of parent.children) {
+    if (node.type !== "element") continue;
+    mountYoutubePlayer(node);
+    renderPlayers(node);
+  }
+}
+
+function clean(html: string, render: boolean) {
+  if (!html) return { html: "", issues: [] as string[] };
+  const issues = new Set<string>();
+  const tree = fromHtml(html, { fragment: true });
+  prepare(tree, issues);
+  const safe = sanitize(tree, schema);
+  if (render && safe.type === "root") renderPlayers(safe);
+  return {
+    html: toHtml(safe, { characterReferences: { useNamedReferences: true } }),
+    issues: [...issues],
+  };
 }
 
 /** Clean HTML in its stored form. */

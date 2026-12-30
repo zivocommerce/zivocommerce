@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import {
   inspectRichText,
@@ -46,7 +47,9 @@ describe("Gen 3 product and article HTML", () => {
     const input =
       '<a href="/products">Shop</a><img src="item.jpg" alt="item"><code>&lt;style&gt;</code><iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" allowfullscreen></iframe>';
     expect(richTextProblems(input)).toBe("");
-    expect(sanitizeRichText(input)).toContain("<code>&lt;style&gt;</code>");
+    expect(sanitizeRichText(input)).toMatch(
+      /<code>&lt;style(?:&gt;|>)<\/code>/,
+    );
     expect(renderRichText(input)).toContain("allowfullscreen");
   });
 
