@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Button,
@@ -27,11 +27,8 @@ import {
 } from "@/config/googleAnalytics";
 import {
   LIVE_CHAT_CONFIG_KEYS,
-  LIVE_CHAT_EMBED_MAX_LENGTH,
   LIVE_CHAT_EXCLUDED_PATH_SEGMENTS,
   parseLiveChatEnabledValue,
-  validateLiveChatEmbedScript,
-  type LiveChatEmbedErrorCode,
 } from "@/config/liveChat";
 import {
   TURNSTILE_CONFIG_KEYS,
@@ -49,27 +46,9 @@ import {
 const THIRD_PARTY_CONFIG_KEYS = [
   GOOGLE_ANALYTICS_CONFIG_KEYS.measurementId,
   LIVE_CHAT_CONFIG_KEYS.enabled,
-  LIVE_CHAT_CONFIG_KEYS.embedScript,
   TURNSTILE_CONFIG_KEYS.enabled,
   TURNSTILE_CONFIG_KEYS.siteKey,
 ];
-
-function liveChatErrorKey(code: LiveChatEmbedErrorCode): string {
-  switch (code) {
-    case "empty":
-      return "system.liveChat.embedEmpty";
-    case "tooLong":
-      return "system.liveChat.embedTooLong";
-    case "disallowed":
-      return "system.liveChat.embedDisallowed";
-    case "noHttpsUrl":
-      return "system.liveChat.embedNoHttpsUrl";
-    case "invalidUrl":
-      return "system.liveChat.embedInvalidUrl";
-    case "httpsOnly":
-      return "system.liveChat.embedHttpsOnly";
-  }
-}
 
 export default function ThirdPartyServicesPage() {
   const t = useTranslations("admin");
@@ -79,13 +58,10 @@ export default function ThirdPartyServicesPage() {
   const [saving, setSaving] = useState(false);
   const [measurementId, setMeasurementId] = useState("");
   const [chatEnabled, setChatEnabled] = useState(false);
-  const [embedScript, setEmbedScript] = useState("");
   const [turnstileEnabled, setTurnstileEnabled] = useState(false);
   const [siteKey, setSiteKey] = useState("");
   const [secretConfigured, setSecretConfigured] = useState(false);
   const [savedMeasurementId, setSavedMeasurementId] = useState("");
-  const [savedChatEnabled, setSavedChatEnabled] = useState(false);
-  const [savedEmbedScript, setSavedEmbedScript] = useState("");
   const [savedTurnstileEnabled, setSavedTurnstileEnabled] = useState(false);
   const [savedSiteKey, setSavedSiteKey] = useState("");
   const [message, setMessage] = useState("");
@@ -103,8 +79,6 @@ export default function ThirdPartyServicesPage() {
       const nextChatEnabled = parseLiveChatEnabledValue(
         config.values[LIVE_CHAT_CONFIG_KEYS.enabled],
       );
-      const nextEmbedScript =
-        config.values[LIVE_CHAT_CONFIG_KEYS.embedScript]?.trim() ?? "";
       const nextTurnstileEnabled = parseTurnstileEnabled(
         config.values[TURNSTILE_CONFIG_KEYS.enabled],
       );
@@ -112,15 +86,12 @@ export default function ThirdPartyServicesPage() {
         config.values[TURNSTILE_CONFIG_KEYS.siteKey]?.trim() ?? "";
       setMeasurementId(nextMeasurementId);
       setChatEnabled(nextChatEnabled);
-      setEmbedScript(nextEmbedScript);
       setTurnstileEnabled(nextTurnstileEnabled);
       setSiteKey(nextSiteKey);
       setSecretConfigured(
         Boolean(config.secrets[TURNSTILE_CONFIG_KEYS.secret]),
       );
       setSavedMeasurementId(nextMeasurementId);
-      setSavedChatEnabled(nextChatEnabled);
-      setSavedEmbedScript(nextEmbedScript);
       setSavedTurnstileEnabled(nextTurnstileEnabled);
       setSavedSiteKey(nextSiteKey);
       setLoaded(true);
@@ -136,14 +107,6 @@ export default function ThirdPartyServicesPage() {
     void load();
   }, [load]);
 
-  const unknownHosts = useMemo(() => {
-    const trimmed = embedScript.trim();
-    if (!trimmed) return [];
-    const validation = validateLiveChatEmbedScript(trimmed);
-    if (!validation.ok) return [];
-    return validation.unknownHosts;
-  }, [embedScript]);
-
   const handleSave = async () => {
     setMessage("");
     setError("");
@@ -152,24 +115,6 @@ export default function ThirdPartyServicesPage() {
     if (!gaValidation.ok) {
       setError(t("system.googleAnalytics.invalidId"));
       return;
-    }
-
-    const trimmedScript = embedScript.trim();
-    if (chatEnabled && !trimmedScript) {
-      setError(t("system.liveChat.embedRequired"));
-      return;
-    }
-    if (trimmedScript) {
-      const chatValidation = validateLiveChatEmbedScript(trimmedScript);
-      if (!chatValidation.ok) {
-        setError(
-          t(liveChatErrorKey(chatValidation.code), {
-            max: LIVE_CHAT_EMBED_MAX_LENGTH,
-            url: chatValidation.detail ?? "",
-          }),
-        );
-        return;
-      }
     }
 
     const nextSiteKey = siteKey.trim();
@@ -195,10 +140,6 @@ export default function ThirdPartyServicesPage() {
           value: String(chatEnabled),
         },
         {
-          key: LIVE_CHAT_CONFIG_KEYS.embedScript,
-          value: trimmedScript,
-        },
-        {
           key: TURNSTILE_CONFIG_KEYS.enabled,
           value: turnstileEnabled ? "true" : "false",
         },
@@ -206,11 +147,8 @@ export default function ThirdPartyServicesPage() {
       ]);
 
       setMeasurementId(gaValidation.measurementId);
-      setEmbedScript(trimmedScript);
       setSiteKey(nextSiteKey);
       setSavedMeasurementId(gaValidation.measurementId);
-      setSavedChatEnabled(chatEnabled);
-      setSavedEmbedScript(trimmedScript);
       setSavedTurnstileEnabled(turnstileEnabled);
       setSavedSiteKey(nextSiteKey);
       invalidateGoogleAnalyticsConfigCache();
@@ -230,7 +168,6 @@ export default function ThirdPartyServicesPage() {
   };
 
   const gaConfigured = Boolean(savedMeasurementId.trim());
-  const chatConfigured = savedChatEnabled && Boolean(savedEmbedScript.trim());
   const turnstileConfigured =
     savedTurnstileEnabled && Boolean(savedSiteKey.trim()) && secretConfigured;
   const pathSeparator = locale === "zh" ? "、" : ", ";
@@ -314,32 +251,6 @@ export default function ThirdPartyServicesPage() {
               }
               label={t("system.liveChat.enable")}
             />
-            <TextField
-              label={t("system.liveChat.embedCode")}
-              fullWidth
-              multiline
-              minRows={10}
-              maxRows={20}
-              value={embedScript}
-              disabled={saving}
-              onChange={(event) => setEmbedScript(event.target.value)}
-              placeholder={t.raw("system.liveChat.embedPlaceholder")}
-              helperText={t("system.liveChat.embedHelper", {
-                max: LIVE_CHAT_EMBED_MAX_LENGTH,
-              })}
-            />
-            {unknownHosts.length > 0 ? (
-              <Alert severity="warning">
-                {t("system.liveChat.unknownHostWarning", {
-                  hosts: unknownHosts.join(", "),
-                })}
-              </Alert>
-            ) : null}
-            <Typography variant="caption" color="text.secondary">
-              {chatConfigured
-                ? t("system.liveChat.usingCustomConfig")
-                : t("system.liveChat.notConfigured")}
-            </Typography>
           </AdminFormSection>
 
           <AdminFormSection

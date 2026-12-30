@@ -1,19 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import {
-  isLiveChatExcludedPath,
-  validateLiveChatEmbedScript,
-  type LiveChatConfig,
-} from "@/config/liveChat";
+import { isLiveChatExcludedPath, type LiveChatConfig } from "@/config/liveChat";
 import { fetchLiveChatConfig } from "@/lib/liveChat/fetchLiveChatConfig";
 import {
-  ensureLiveChatEmbedScript,
   hideLiveChatWidgets,
   showLiveChatWidgets,
   teardownLiveChatWidgets,
-} from "@/lib/liveChat/injectEmbedScript";
+} from "@/lib/liveChat/widgetVisibility";
+import liveChat from "../../../livechat.config.mjs";
 
 export default function LiveChatWidget() {
   const pathname = usePathname();
@@ -32,35 +28,44 @@ export default function LiveChatWidget() {
     };
   }, []);
 
+  const initialized = useRef(false);
+  const cleanup = useRef<unknown>(undefined);
+
   useEffect(() => {
-    if (!config?.enabled || !config.embedScript) {
-      hideLiveChatWidgets();
-      return;
+    if (!config?.enabled) return;
+    try {
+      if (excluded) {
+        if (initialized.current) {
+          hideLiveChatWidgets();
+          liveChat.setVisible(false);
+        }
+        return;
+      }
+      if (!initialized.current) {
+        cleanup.current = liveChat.init();
+        initialized.current = true;
+      }
+      showLiveChatWidgets();
+      liveChat.setVisible(true);
+    } catch (error) {
+      console.error("Failed to update live chat:", error);
     }
-
-    const validation = validateLiveChatEmbedScript(config.embedScript);
-    if (!validation.ok) {
-      console.warn("Live chat embed rejected:", validation.error);
-      hideLiveChatWidgets();
-      return;
-    }
-    if (validation.unknownHosts.length > 0) {
-      console.warn(
-        "Live chat embed uses hosts outside the usual chat platforms:",
-        validation.unknownHosts.join(", "),
-      );
-    }
-
-    if (excluded) {
-      hideLiveChatWidgets();
-      return;
-    }
-
-    ensureLiveChatEmbedScript(config.embedScript);
-    showLiveChatWidgets();
   }, [config, excluded]);
 
-  useEffect(() => () => teardownLiveChatWidgets(), []);
+  useEffect(
+    () => () => {
+      if (!initialized.current) return;
+      initialized.current = false;
+      try {
+        if (typeof cleanup.current === "function") cleanup.current();
+      } catch (error) {
+        console.error("Failed to stop live chat:", error);
+      } finally {
+        teardownLiveChatWidgets();
+      }
+    },
+    [],
+  );
 
   return null;
 }

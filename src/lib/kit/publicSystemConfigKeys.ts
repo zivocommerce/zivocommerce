@@ -39,7 +39,6 @@ export const PUBLIC_SYSTEM_CONFIG_KEYS = [
   "referral_payout_min_amount",
   "site.locales.enabled",
   "support.chat.enabled",
-  "support.chat.embedScript",
   "privacy.cookieConsent.enabled",
   "privacy.cookieConsent.copy",
   "analytics.ga.measurementId",

@@ -1198,22 +1198,9 @@
     },
     "liveChat": {
       "title": "Live chat",
-      "intro": "Paste the complete embed snippet from your chat provider. Script URLs must use https. Hosts outside the usual chat platforms raise a warning and can still be saved.",
+      "intro": "Add the chat JavaScript and required origins to livechat.config.mjs in the project root, redeploy, then enable chat here. Toggling chat alone requires no redeployment.",
       "excludeNote": "The chat widget stays off checkout, cart, login, and admin. Paths left out: {paths}",
-      "enable": "Enable Live Chat",
-      "embedCode": "Embed code",
-      "embedPlaceholder": "<!-- Paste the provider's complete <script>...</script> block -->\n<script type=\"text/javascript\">\n...\n</script>",
-      "embedHelper": "Up to {max} characters. Unusual https hosts can still be saved.",
-      "unknownHostWarning": "These script hosts are missing from the usual chat-platform list: {hosts}. You may still save the snippet if you trust it.",
-      "usingCustomConfig": "Using admin config",
-      "notConfigured": "Not set up yet; the widget stays hidden on the shop",
-      "embedRequired": "Paste the embed snippet before you turn live chat on",
-      "embedEmpty": "Embed code cannot be empty",
-      "embedTooLong": "The embed snippet is too long (limit {max} characters)",
-      "embedDisallowed": "The embed snippet includes blocked content, such as iframe or javascript:",
-      "embedNoHttpsUrl": "No https script URL was found. Paste the complete embed snippet from your provider.",
-      "embedInvalidUrl": "Invalid script URL: {url}",
-      "embedHttpsOnly": "Script URLs must use https"
+      "enable": "Enable Live Chat"
     },
     "googleAnalytics": {
       "title": "Google Analytics",

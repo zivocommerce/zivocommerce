@@ -1198,22 +1198,9 @@
     },
     "liveChat": {
       "title": "在线客服",
-      "intro": "把服务商给的完整嵌入代码贴进来。脚本地址必须是 https。不在常见客服平台名单里的域名会提示，但仍可以保存。",
+      "intro": "在项目根目录的 livechat.config.mjs 中填写客服 JS 和所需域名，重新部署后打开此开关。仅切换开关无需重新部署。",
       "excludeNote": "结算页、购物车、登录页和后台都不会加载聊天气泡，以免干扰付款流程，也降低第三方脚本风险。排除路径：{paths}",
-      "enable": "启用在线客服",
-      "embedCode": "嵌入代码",
-      "embedPlaceholder": "<!-- 请从服务商后台整段复制 <script>...</script> -->\n<script type=\"text/javascript\">\n...\n</script>",
-      "embedHelper": "上限 {max} 个字符。不常见的 https 域名也可以保存。",
-      "unknownHostWarning": "下列脚本域名不在常见客服平台名单里：{hosts}。确认来源可信后仍可保存。",
-      "usingCustomConfig": "已使用后台配置",
-      "notConfigured": "还没配置，店面不会出现聊天气泡",
-      "embedRequired": "要打开在线客服，请贴上服务商提供的嵌入代码",
-      "embedEmpty": "嵌入代码不能为空",
-      "embedTooLong": "嵌入代码太长了，上限 {max} 个字符",
-      "embedDisallowed": "嵌入代码里有不允许的内容，例如 iframe 或 javascript:",
-      "embedNoHttpsUrl": "没有找到 https 脚本地址。请贴上服务商提供的完整嵌入代码。",
-      "embedInvalidUrl": "脚本地址无效：{url}",
-      "embedHttpsOnly": "脚本地址必须使用 https"
+      "enable": "启用在线客服"
     },
     "googleAnalytics": {
       "title": "谷歌分析 Google Analytics",
