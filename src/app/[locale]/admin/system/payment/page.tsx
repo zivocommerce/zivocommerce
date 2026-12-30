@@ -11,18 +11,16 @@ import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 import MockPaymentSettingsPanel, {
   type MockPaymentSettingsHandle,
 } from "@/components/admin/MockPaymentSettingsPanel";
-import StripePaymentSettingsPanel, {
-  type StripePaymentSettingsHandle,
-} from "@/components/admin/StripePaymentSettingsPanel";
-import PayPalPaymentSettingsPanel, {
-  type PayPalPaymentSettingsHandle,
-} from "@/components/admin/PayPalPaymentSettingsPanel";
+import PaymentProviderSettingsPanel, {
+  type PaymentProviderHandle,
+} from "@/components/admin/PaymentProviderSettingsPanel";
+import { SecretHelp } from "@/components/admin/SecretStatus";
 import { revalidateStorefront } from "@/lib/admin/revalidateStorefront";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import {
-  buildStripeWebhookUrl,
+  buildPaymentWebhookUrl,
   resolvePaymentWebhookOrigin,
-} from "@/lib/payment/stripeWebhookUrl";
+} from "@/lib/payment/paymentWebhookUrl";
 import {
   completeNavigationProgress,
   startNavigationProgress,
@@ -47,8 +45,8 @@ function SettingsSection({
 export default function PaymentSettingsPage() {
   const t = useTranslations("admin");
   const mockSettingsRef = useRef<MockPaymentSettingsHandle>(null);
-  const stripeSettingsRef = useRef<StripePaymentSettingsHandle>(null);
-  const paypalSettingsRef = useRef<PayPalPaymentSettingsHandle>(null);
+  const stripeSettingsRef = useRef<PaymentProviderHandle>(null);
+  const paypalSettingsRef = useRef<PaymentProviderHandle>(null);
 
   const siteSettings = useSiteSettings();
   const [browserOrigin, setBrowserOrigin] = useState("");
@@ -59,8 +57,6 @@ export default function PaymentSettingsPage() {
     siteSettings.url,
     browserOrigin,
   );
-
-  const stripeWebhookUrl = buildStripeWebhookUrl(storeOrigin);
 
   const [mockReady, setMockReady] = useState(false);
   const [stripeReady, setStripeReady] = useState(false);
@@ -123,70 +119,74 @@ export default function PaymentSettingsPage() {
         subtitle={t("system.paymentSettings.intro")}
       />
 
+      <SecretHelp />
       <AdminSuccessDialog
         open={Boolean(message)}
         message={message}
         onConfirm={() => setMessage("")}
       />
 
-      <SettingsSection
-        title={t("system.paymentSettings.sections.mock")}
-        hint={t("system.paymentSettings.sectionHints.mock")}
-      >
-        <MockPaymentSettingsPanel
-          ref={mockSettingsRef}
-          embedded
-          onReadyChange={setMockReady}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title={t("system.paymentSettings.sections.stripe")}
-        hint={t("system.paymentSettings.sectionHints.stripe")}
-      >
-        <StripePaymentSettingsPanel
-          ref={stripeSettingsRef}
-          embedded
-          onReadyChange={setStripeReady}
-          webhookUrl={stripeWebhookUrl}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title={t("system.paymentSettings.sections.paypal")}
-        hint={t("system.paymentSettings.sectionHints.paypal")}
-      >
-        <PayPalPaymentSettingsPanel
-          ref={paypalSettingsRef}
-          embedded
-          onReadyChange={setPaypalReady}
-        />
-      </SettingsSection>
-
-      {error ? (
-        <Alert severity="error" sx={{ mt: 2 }}>
-          {error}
-        </Alert>
-      ) : null}
-      <AdminFormActions>
-        <Button
-          variant="contained"
-          onClick={() => void handleSave()}
-          disabled={saving || !allReady}
+      <div className="admin-form">
+        <SettingsSection
+          title={t("system.paymentSettings.sections.mock")}
+          hint={t("system.paymentSettings.sectionHints.mock")}
         >
-          {saving ? t("common.saving") : t("system.paymentSettings.saveAll")}
-        </Button>
-        <Button
-          variant="outlined"
-          onClick={() => void handleReload()}
-          disabled={saving || !allReady}
+          <MockPaymentSettingsPanel
+            ref={mockSettingsRef}
+            embedded
+            onReadyChange={setMockReady}
+          />
+        </SettingsSection>
+
+        <SettingsSection
+          title={t("system.paymentSettings.sections.stripe")}
+          hint={t("system.paymentSettings.sectionHints.stripe")}
         >
-          {t("system.paymentSettings.reload")}
-        </Button>
-        <Typography variant="caption" color="text.secondary">
-          {t("system.paymentSettings.saveHint")}
-        </Typography>
-      </AdminFormActions>
+          <PaymentProviderSettingsPanel
+            provider="stripe"
+            ref={stripeSettingsRef}
+            onReadyChange={setStripeReady}
+            webhookUrl={buildPaymentWebhookUrl("stripe", storeOrigin)}
+          />
+        </SettingsSection>
+
+        <SettingsSection
+          title={t("system.paymentSettings.sections.paypal")}
+          hint={t("system.paymentSettings.sectionHints.paypal")}
+        >
+          <PaymentProviderSettingsPanel
+            provider="paypal"
+            ref={paypalSettingsRef}
+            onReadyChange={setPaypalReady}
+            webhookUrl={buildPaymentWebhookUrl("paypal", storeOrigin)}
+          />
+        </SettingsSection>
+
+        {error ? (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {error}
+          </Alert>
+        ) : null}
+        <AdminFormActions>
+          <Button
+            variant="contained"
+            onClick={() => void handleSave()}
+            disabled={saving || !allReady}
+          >
+            {saving ? t("common.saving") : t("system.paymentSettings.saveAll")}
+          </Button>
+          <Button
+            variant="outlined"
+            onClick={() => void handleReload()}
+            disabled={saving || !allReady}
+          >
+            {t("system.paymentSettings.reload")}
+          </Button>
+          <Typography variant="caption" color="text.secondary">
+            {t("system.paymentSettings.saveHint")}
+          </Typography>
+        </AdminFormActions>
+      </div>
     </AdminPage>
   );
 }

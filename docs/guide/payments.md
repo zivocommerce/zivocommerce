@@ -8,9 +8,13 @@ Set **System → Currency & tax** before testing. Every shopper pays in the stor
 
 Use the [saved order total](../reference/promotions.md#order-total-conceptually) when reconciling charges. The cart may show an extra tax estimate. This integration doesn't use Stripe Tax.
 
+## Checkout return address
+
+Set the website URL in Admin to the public HTTPS address shoppers use. Stripe and PayPal default to `/checkout` on that origin. Set `GEN3_CHECKOUT_RETURN_URL` only to override it with a full return URL. Stripe requires a return address. PayPal uses the same address for approval and cancellation when available. Register each webhook separately in the provider dashboard.
+
 ## Stripe
 
-Enter the publishable key in Admin. Put the matching secret key in `STRIPE_TEST_SECRET_KEY` or `STRIPE_LIVE_SECRET_KEY`. Admin rejects a mix of test and live prefixes. Set `GEN3_CHECKOUT_RETURN_URL` to the full address of the shop's `/checkout` page.
+Run `npm run setup:secrets` and choose Stripe test or Stripe live. Enter the publishable key, secret key and webhook signing secret for the same mode. After deployment, check their status and enable that mode in Admin.
 
 For local Embedded Checkout, start `npm run stripe:listen` with the Stripe CLI installed. Copy the signing secret from that listener into `STRIPE_TEST_WEBHOOK_SECRET`. Pay with `4242 4242 4242 4242` in test mode, then check the order in Admin.
 
@@ -25,7 +29,7 @@ A shopper can close the browser after paying. The server learns about the paymen
 
 ## PayPal
 
-Choose `test` for sandbox or `live` for production. Save the corresponding client ID in Admin, and put the secret in `PAYPAL_TEST_CLIENT_SECRET` or `PAYPAL_LIVE_CLIENT_SECRET`. Approve a purchase using the PayPal button, then check for a capture in PayPal. The shop requests capture through `/api/gen3/payments/paypal/checkout` after approval.
+Choose `test` for sandbox or `live` for production. Run `npm run setup:secrets` and select the matching PayPal group. Enter the Client ID, Client Secret and webhook ID together. Enable the matching mode in Admin after deployment. Approve a purchase using the PayPal button, then check for a capture in PayPal. The shop requests capture through `/api/gen3/payments/paypal/checkout` after approval.
 
 A shopper can close the browser after paying. Register `https://your-shop.example/api/gen3/payments/paypal/webhook` in PayPal, subscribe to `PAYMENT.CAPTURE.COMPLETED`, and save that webhook ID in `PAYPAL_TEST_WEBHOOK_ID` or `PAYPAL_LIVE_WEBHOOK_ID`. The route verifies the PayPal signature, re-reads the capture, and records the payment.
 

@@ -10,6 +10,7 @@ import adminZh from "@/i18n/locales/admin/zh.json";
 import adminEn from "@/i18n/locales/admin/en.json";
 import { StoreCommerceProvider } from "@/components/StoreCommerceProvider";
 import { getStoreCommerce } from "@/lib/commerce/fetchStoreCommerce";
+import { DEFAULT_SITE_TIMEZONE } from "@/lib/kit/siteTimezone";
 
 const ADMIN_MESSAGES = {
   zh: adminZh,
@@ -36,6 +37,7 @@ export default async function AdminLayout({
     <NextIntlClientProvider
       locale={adminUiLang}
       messages={{ admin: adminCatalog }}
+      timeZone={DEFAULT_SITE_TIMEZONE}
     >
       <StoreCommerceProvider settings={storeCommerce}>
         <AdminLayoutClient>{children}</AdminLayoutClient>

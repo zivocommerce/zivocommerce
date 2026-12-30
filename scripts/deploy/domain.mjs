@@ -1,5 +1,19 @@
 import { aws, check, run } from "./aws.mjs";
 
+export function matchesDomainTarget(domain, appArn, env) {
+  // Gen 3 reports the environment inside the routing alias ARN.
+  if (domain.Routing) {
+    const alias = domain.Routing.alias?.AliasArn;
+    const prefix = `${appArn}/environment/${env}/alias/`;
+    return (
+      typeof alias === "string" &&
+      alias.startsWith(prefix) &&
+      /^[^/]+$/.test(alias.slice(prefix.length))
+    );
+  }
+  return domain.EnvironmentName === env;
+}
+
 export async function planDomain(ctx, app) {
   const { domain } = ctx.config;
   if (domain === undefined) return;
@@ -15,8 +29,8 @@ export async function planDomain(ctx, app) {
     : [];
   const existing = domains.find((d) => d.DomainName === domain);
   check(
-    !existing || existing.EnvironmentName === ctx.env,
-    "Custom domain already has a different target",
+    !existing || matchesDomainTarget(existing, app.AppArn, ctx.env),
+    `Cannot verify that ${domain} targets ${ctx.name}/${ctx.env}. Check Amplify domain routing.`,
   );
   console.log(
     "Custom domain",

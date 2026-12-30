@@ -1,5 +1,6 @@
 "use client";
 
+import { richTextProblems } from "@/lib/richText/policy";
 import {
   uploadAdminImage,
   deleteAdminImages,
@@ -26,7 +27,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   MenuItem,
   FormControlLabel,
   Switch,
@@ -54,6 +54,7 @@ import AdminPage from "@/components/admin/AdminPage";
 import AdminLoading from "@/components/admin/AdminLoading";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminFormSection from "@/components/admin/AdminFormSection";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 import { useAdminMissingFields } from "@/components/admin/AdminValidationDialog";
 import AdminBlogContentEditor from "@/components/admin/AdminBlogContentEditor";
@@ -97,7 +98,10 @@ export default function EditBlog() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [messageSuccess, setMessageSuccess] = useState(false);
+  const [messageStatus, setMessageStatus] = useState<
+    "loadError" | "saveError" | "success"
+  >("saveError");
+  const messageSuccess = messageStatus === "success";
   const { setMissingFields, missingFieldsDialog } = useAdminMissingFields();
 
   const loadCategories = useCallback(async () => {
@@ -137,6 +141,7 @@ export default function EditBlog() {
       }
     } catch (error) {
       console.error("Failed to load blog post:", error);
+      setMessageStatus("loadError");
       setMessage(t("blogs.loadFailed"));
     } finally {
       setLoading(false);
@@ -165,6 +170,13 @@ export default function EditBlog() {
     if (!categoryId) missing.push(t("blogs.form.category"));
     if (missing.length > 0) {
       setMissingFields(missing);
+      return;
+    }
+
+    const issues = richTextProblems(content);
+    if (issues) {
+      setMessageStatus("saveError");
+      setMessage(t("richText.restricted", { issues }));
       return;
     }
 
@@ -230,11 +242,11 @@ export default function EditBlog() {
       clearSessionUploadedKeys();
 
       setMessage(t("blogs.updateSuccess"));
-      setMessageSuccess(true);
+      setMessageStatus("success");
     } catch (error) {
       console.error("Failed to update blog post:", error);
       setMessage(t("blogs.updateFailed"));
-      setMessageSuccess(false);
+      setMessageStatus("saveError");
     } finally {
       setSaving(false);
       completeNavigationProgress();
@@ -264,9 +276,15 @@ export default function EditBlog() {
 
       <>
         {message && !messageSuccess && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-            {message}
-          </Alert>
+          <AdminErrorDialog
+            title={
+              messageStatus === "loadError"
+                ? t("common.loadFailed")
+                : t("common.saveFailed")
+            }
+            message={message}
+            onClose={() => setMessage("")}
+          />
         )}
 
         <Box

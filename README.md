@@ -58,7 +58,7 @@ If your terminal shows a different port, use that address instead. See [local se
 Use Node.js 22.12+, npm and AWS CLI 2.43.0+ as above. Install the [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) for scheduled jobs. Select credentials with `AWS_PROFILE` or the default AWS credential chain.
 
 > [!NOTE]
-> `npm run deploy` uses the configured target. The default is **preview** in **us-east-1**. Both preview and production can incur AWS charges.
+> `npm run deploy` uses the configured target. The default is **production** in **us-east-1**. Both preview and production can incur AWS charges.
 
 ### Deploy a preview
 
@@ -76,7 +76,7 @@ If the target looks right, deploy the preview.
 npm run deploy:preview
 ```
 
-On the first interactive deployment, choose an app name. Review the account, region, environment and schedules before entering `y`. The installer saves the app name and region in `zivocommerce.deploy.json`. The plain `npm run deploy` command uses the configured target, defaulting to **preview in us-east-1**.
+On the first interactive deployment, choose an app name. Review the account, region, environment and schedules before entering `y`. The installer saves the app name and region in `zivocommerce.deploy.json`. The plain `npm run deploy` command uses the configured target, defaulting to **production in us-east-1**.
 
 After deployment, open the **Setup** URL printed in the terminal. Use the setup secret from the indicated file under `.secrets/` to create the first administrator. Keep the file private. Open the **Website** URL to verify the storefront.
 
@@ -88,6 +88,10 @@ Review the production plan before confirming the release. New production deploym
 npm run deploy:production -- --check
 npm run deploy:production
 ```
+
+### Configure credentials
+
+After the first deployment, run `npm run setup:secrets`. Choose one or more groups, or enter individual variable names. Review the target and confirm once to save and deploy. Use `npm run setup:secrets -- --check` for read-only status. See [credential setup](docs/guide/deployment.md#configure-credentials) for examples, preview and mail delivery.
 
 ### Check deployment status
 

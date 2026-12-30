@@ -1,5 +1,6 @@
 "use client";
 
+import { isSvgFile, richTextProblems } from "@/lib/richText/policy";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -198,6 +199,22 @@ export default function ProductBatchImportSection({
           const text = await json.text();
           const product = JSON.parse(text);
 
+          const detailSource = omitDisabledLanguageKeys(
+            product.detailContent,
+            allowedLanguages,
+          );
+          const issues = richTextProblems(detailSource);
+          if (issues) throw new Error(t("richText.restricted", { issues }));
+
+          const svg = [
+            ...galleryImages,
+            ...detailImages,
+            ...variantImages,
+          ].find(
+            (file) => isSvgFile(file.name) || file.type === "image/svg+xml",
+          );
+          if (svg) throw new Error(t("richText.svgFile", { name: svg.name }));
+
           productSlug = String(product.slug || "").trim();
           if (!productSlug) {
             failedProducts.push(
@@ -231,10 +248,6 @@ export default function ProductBatchImportSection({
           );
           const productDescription = omitDisabledLanguageKeys(
             product.description,
-            allowedLanguages,
-          );
-          const detailSource = omitDisabledLanguageKeys(
-            product.detailContent,
             allowedLanguages,
           );
           const productSpecifications = omitDisabledLanguageKeys(

@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { Editor } from "@tiptap/core";
 import { afterEach, describe, expect, it } from "vitest";
+import { youtubePlaceholderHtml } from "@/lib/richText/youtube";
 import { richTextExtensions } from "@/lib/richText/extensions";
 import {
   canonicalHtml,
@@ -77,7 +78,13 @@ function sampleHtml(): Array<[string, string]> {
 }
 
 describe("rich text editor round trip", () => {
-  it("keeps inline-styled wrapper divs, spacer divs, and images", () => {
+  it("retains theme classes on headings, links, highlights and containers", () => {
+    const html =
+      '<div class="zivo-columns"><section class="zivo-note"><h2 class="zivo-text-center">Title</h2><p><span class="zivo-highlight">Sale</span> <a class="zivo-button" href="/sale">Open</a></p></section><div class="zivo-gallery"><img src="sample.jpg" alt="Sample"></div></div>';
+    expect(canonicalHtml(roundTrip(html).output)).toBe(canonicalHtml(html));
+  });
+
+  it("keeps wrapper divs and images after cleaning inline styles", () => {
     expectLossless(
       '<div style="display:flex;gap:0"><div style="width:24px;height:2px;background:#c4b49a"></div>' +
         '<div style="flex:1;font-weight:700">Materials</div>' +
@@ -85,7 +92,7 @@ describe("rich text editor round trip", () => {
     );
   });
 
-  it("keeps paragraph styles, links, and text alignment", () => {
+  it("keeps links and text after cleaning paragraph styles", () => {
     expectLossless(
       '<p style="margin:0 0 28px;color:#2a2a28;text-align:center">Built with <strong>zivocommerce</strong>, see ' +
         '<a href="https://zivocommerce.example" target="_blank" rel="noopener noreferrer" style="color:#8a6a4a">zivocommerce.example</a>.</p>',
@@ -109,6 +116,22 @@ describe("rich text editor round trip", () => {
     );
   });
 
+  it("shows YouTube placeholders as players and saves them as links", () => {
+    const frame =
+      '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>';
+    const html = `${frame}<p>Intro ${frame}</p><div class="zivo-note">${frame}</div><ul><li>${frame}</li></ul>`;
+    expectLossless(html);
+    const { editor } = load(html);
+    expect(editor.view.dom.querySelectorAll("iframe")).toHaveLength(4);
+    editor.commands.insertContentAt(0, {
+      type: "rawBlock",
+      attrs: { html: youtubePlaceholderHtml({ id: "M7lc1UVf-VE", start: 5 }) },
+    });
+    const output = serializeEditorHtml(editor.state.doc);
+    expect(output).toContain("M7lc1UVf-VE&amp;t=5");
+    expect(output).not.toContain("<iframe");
+  });
+
   it("detects HTML the editor cannot represent, so it can warn", () => {
     const { prepared, output } = roundTrip(
       '<p><a name="top">Anchor without href</a></p>',
@@ -120,14 +143,14 @@ describe("rich text editor round trip", () => {
     expect(roundTrip("").output).toBe("");
   });
 
-  it("writes user edits without disturbing the surrounding HTML", () => {
+  it("keeps approved classes across edits and removes unsafe formatting", () => {
     const { editor } = load(
-      '<div style="padding:4px"><p style="color:#333">Hello</p></div>',
+      '<div class="zivo-note custom" style="padding:4px"><p id="a" style="color:#333">Hello</p></div>',
     );
     editor.commands.setTextSelection(editor.state.doc.content.size - 2);
     editor.commands.insertContent("!");
     expect(serializeEditorHtml(editor.state.doc)).toBe(
-      '<div style="padding:4px"><p style="color:#333">Hello!</p></div>',
+      '<div class="zivo-note"><p>Hello!</p></div>',
     );
   });
 });

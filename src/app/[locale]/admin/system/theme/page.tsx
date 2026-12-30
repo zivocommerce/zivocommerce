@@ -224,7 +224,7 @@ export default function ThemeSettingsPage() {
       {loading ? (
         <AdminLoading variant="section" />
       ) : (
-        <>
+        <div className="admin-form">
           <AdminFormSection title={t("system.theme.enable")}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
               <FormControlLabel
@@ -493,7 +493,7 @@ export default function ThemeSettingsPage() {
                 : t("system.theme.notConfigured")}
             </Typography>
           </AdminFormActions>
-        </>
+        </div>
       )}
     </AdminPage>
   );

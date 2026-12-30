@@ -10,8 +10,6 @@ import {
   type ReactPayPalScriptOptions,
 } from "@paypal/react-paypal-js";
 import Loading from "@/components/common/Loading";
-import { PAYMENT_CONFIG_KEYS } from "@/config/paymentProviders";
-import { getGen3BrowserClient } from "@/lib/auth/gen3BrowserClient";
 import { orderReturnPath } from "@/lib/checkout/guestOrderAccess";
 import {
   gen3PaymentRequest,
@@ -43,28 +41,13 @@ export default function PayPalPaymentPanel({
     let active = true;
     async function loadPayPalConfig() {
       try {
-        const { data, error: configError } = await getGen3BrowserClient().rpc(
-          "read_storefront_config",
-          {
-            requested_keys: [
-              PAYMENT_CONFIG_KEYS.paypalMode,
-              PAYMENT_CONFIG_KEYS.paypalTestClientId,
-              PAYMENT_CONFIG_KEYS.paypalLiveClientId,
-            ],
-          },
+        const response = await fetch(
+          "/api/gen3/checkout-config?provider=paypal",
+          { cache: "no-store" },
         );
+        if (!response.ok) throw new Error("PayPal configuration unavailable");
+        const { live, clientId } = await response.json();
         if (!active) return;
-        if (configError) {
-          setError(failedLabel);
-          return;
-        }
-        const values = (data ?? {}) as Record<string, string>;
-        const live = values[PAYMENT_CONFIG_KEYS.paypalMode] === "live";
-        const clientId = (
-          live
-            ? values[PAYMENT_CONFIG_KEYS.paypalLiveClientId]
-            : values[PAYMENT_CONFIG_KEYS.paypalTestClientId]
-        )?.trim();
         setTestMode(!live);
         if (!clientId) {
           setError(failedLabel);

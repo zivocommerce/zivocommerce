@@ -1,20 +1,28 @@
 import { getGen3BrowserClient } from "@/lib/auth/gen3BrowserClient";
-import { fetchRuntimeSecretFlags } from "@/lib/config/runtimeSecretFlags";
+import type { RuntimeSecretFlags } from "@/lib/config/runtimeSecretFlags";
+import type { orderMailIssue } from "@/config/emailModule";
+export type EmailSettings = {
+  values: Record<string, string>;
+  flags: Pick<
+    RuntimeSecretFlags,
+    | "smtpHost"
+    | "smtpPort"
+    | "smtpUsername"
+    | "smtpPassword"
+    | "emailFromAddress"
+    | "emailFromName"
+    | "imapHost"
+    | "imapPort"
+  >;
+  issue: ReturnType<typeof orderMailIssue>;
+};
 
-export async function getGen3EmailSettings() {
-  const [{ data, error }, flags] = await Promise.all([
-    getGen3BrowserClient().rpc("get_gen3_email_settings"),
-    fetchRuntimeSecretFlags(),
-  ]);
-  if (error) throw new Error(error.message, { cause: error });
-  const payload = data as {
-    values: Record<string, string>;
-    passwordConfigured: boolean;
-  };
-  return {
-    values: payload.values ?? {},
-    passwordConfigured: flags.smtpPassword,
-  };
+export async function getGen3EmailSettings(): Promise<EmailSettings> {
+  const response = await fetch("/api/admin/email/settings", {
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Email settings unavailable");
+  return response.json();
 }
 
 export async function saveGen3EmailSettings(

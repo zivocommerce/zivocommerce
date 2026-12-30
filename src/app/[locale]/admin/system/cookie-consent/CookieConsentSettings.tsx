@@ -116,7 +116,7 @@ export default function CookieConsentSettings({
         <AdminLoading variant="section" />
       ) : (
         loaded && (
-          <>
+          <div className="admin-form">
             <AdminFormSection
               title={t("behavior")}
               titleHint={t("behaviorNote")}
@@ -209,7 +209,7 @@ export default function CookieConsentSettings({
                 {t("preview")}
               </Button>
             </AdminFormActions>
-          </>
+          </div>
         )
       )}
     </AdminPage>

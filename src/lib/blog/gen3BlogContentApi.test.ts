@@ -58,6 +58,28 @@ describe("Gen 3 blog API authentication", () => {
     from.mockReset();
   });
 
+  it("rejects restricted article markup before looking up or writing records", async () => {
+    vi.stubEnv("BLOG_API_TOKEN", "test");
+    const response = await handleGen3BlogContentApi(
+      new Request("https://shop.example/api/blog-content/posts/draft/en", {
+        method: "PUT",
+        headers: {
+          authorization: "Bearer test",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          title: "Draft",
+          categorySlug: "news",
+          content: '<p id="custom">Hi</p>',
+        }),
+      }),
+      ["posts", "draft", "en"],
+    );
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain("Gen 3 HTML restrictions");
+    expect(from).not.toHaveBeenCalled();
+  });
+
   it("rejects a request without a token before accessing the backend", async () => {
     const request = new Request(
       "https://shop.example/api/blog-content/categories",

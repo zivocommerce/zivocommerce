@@ -1,3 +1,4 @@
+import { requireRichText, richTextProblems } from "@/lib/richText/policy";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readRuntimeSecret } from "@/lib/config/runtimeSecrets.server";
 import { mediaFileName } from "@/lib/media/mediaName";
@@ -178,12 +179,15 @@ async function savePost(
   const title = optionalString(body.title);
   const source = typeof body.content === "string" ? body.content : "";
   const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.replace(/\/+$/, "");
-  const content = mediaBase
+  const submitted = mediaBase
     ? source.replaceAll(`${mediaBase}/zivo-gallery/`, "zivo-gallery/")
     : source.replaceAll("/media/zivo-gallery/", "zivo-gallery/");
   const categorySlug = optionalString(body.categorySlug);
-  if (!title || !content || !categorySlug)
+  if (!title || !submitted || !categorySlug)
     invalid("title, content, and categorySlug are required");
+  const issues = richTextProblems(submitted);
+  if (issues) invalid("Gen 3 HTML restrictions: " + issues);
+  const content = requireRichText(submitted);
   const { data: category, error: categoryError } = await client
     .from("blog_categories")
     .select("id")

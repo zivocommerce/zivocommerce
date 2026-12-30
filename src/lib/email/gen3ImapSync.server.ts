@@ -4,7 +4,7 @@ import type { createClientFromEnv } from "@aws-amplifygen3/backend-client-js";
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import { parseEmailFlag, EMAIL_MODULE_CONFIG_KEYS } from "@/config/emailModule";
-import { withSmtpPassword } from "@/lib/config/runtimeSecrets.server";
+import { withMailSettings } from "@/lib/config/runtimeSecrets.server";
 import { resolvePublicMailHost } from "./resolvePublicMailHost.server";
 
 type Client = ReturnType<typeof createClientFromEnv>;
@@ -14,7 +14,7 @@ const MAX_MESSAGE_BYTES = 1024 * 1024;
 export async function syncGen3Inbox(backend: Client) {
   const settings = await backend.rpc("get_gen3_imap_config");
   if (settings.error) throw settings.error;
-  const config = withSmtpPassword(settings.data as Record<string, string>);
+  const config = withMailSettings(settings.data as Record<string, string>);
   if (!parseEmailFlag(config[EMAIL_MODULE_CONFIG_KEYS.imapEnabled])) {
     return { status: "disabled" as const, imported: 0, hasMore: false };
   }

@@ -1,3 +1,4 @@
+import { isSvgFile, richTextProblems } from "../richText/policy";
 import { validPromotionSlug } from "./promotionSlug";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -347,8 +348,26 @@ function checkProductData(
     }
     checkNameMap(issues, pack, jsonPath, product.name, langs);
     const gallery = listImageNames(join(dir, "img"));
-    const detail = listImageNames(join(dir, "detail"));
-    const variantsDir = listImageNames(join(dir, "variants"));
+    // Match the filename maps built by ProductBatchImportSection.
+    const variantImages = new Set([
+      ...gallery,
+      ...listImageNames(join(dir, "variants")),
+      ...listImageNames(join(dir, "variant")),
+    ]);
+    const detailImages = new Set([
+      ...variantImages,
+      ...listImageNames(join(dir, "detail")),
+    ]);
+    for (const file of detailImages) {
+      if (isSvgFile(file))
+        issue(
+          issues,
+          "error",
+          pack,
+          jsonPath,
+          "Unsupported product SVG: " + file,
+        );
+    }
     if (gallery.size === 0) {
       issue(issues, "warn", pack, join(dir, "img"), "no gallery images");
     }
@@ -365,9 +384,18 @@ function checkProductData(
         pack,
         jsonPath,
         variantImageFilenamesFromJson(variant as { images?: unknown }),
-        variantsDir,
+        variantImages,
       );
     }
+    const problems = richTextProblems(product.detailContent);
+    if (problems)
+      issue(
+        issues,
+        "error",
+        pack,
+        jsonPath,
+        "Gen 3 HTML / XSS prevention: remove unsupported markup: " + problems,
+      );
     const detailContent = product.detailContent;
     const htmlChunks: string[] = [];
     if (typeof detailContent === "string") htmlChunks.push(detailContent);
@@ -383,7 +411,7 @@ function checkProductData(
       pack,
       jsonPath,
       htmlChunks.flatMap((html) => collectHtmlImageFilenames(html)),
-      detail,
+      detailImages,
     );
     const tagSlugs = Array.isArray(product.tagSlugs)
       ? product.tagSlugs.filter(
@@ -552,11 +580,29 @@ function checkBlogPosts(
         }
         const cover =
           typeof post.coverImage === "string" ? post.coverImage.trim() : "";
+        const problems = richTextProblems(post.content);
+        if (problems)
+          issue(
+            issues,
+            "error",
+            pack,
+            jsonPath,
+            "Gen 3 HTML / XSS prevention: remove unsupported markup: " +
+              problems,
+          );
         const html = typeof post.content === "string" ? post.content : "";
         const wanted = [
           ...(cover ? [cover] : []),
           ...collectHtmlImageFilenames(html),
         ];
+        if (cover && isSvgFile(cover))
+          issue(
+            issues,
+            "error",
+            pack,
+            jsonPath,
+            "Unsupported cover SVG: " + cover,
+          );
         requireImages(issues, pack, jsonPath, wanted, images);
       }
     }

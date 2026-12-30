@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Alert } from "@mui/material";
 import { loadStripe, type StripeEmbeddedCheckout } from "@stripe/stripe-js";
 import Loading from "@/components/common/Loading";
 import {
@@ -68,19 +67,19 @@ export default function StripePaymentPanel({ orderId }: { orderId: string }) {
         {t("settle.tenderCardnetHeading")}
       </h2>
       {mode === "test" ? (
-        <Alert severity="info" sx={{ mb: 2 }}>
+        <p className="zivo-tendering-note">
           {t("settle.tenderCardnetTrialPennant")}
-        </Alert>
+        </p>
       ) : null}
       {error ? (
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <p className="zivo-tendering-note zivo-tendering-note--fault">
           {error}
-        </Alert>
-      ) : (
-        <p className="zivo-tendering-owed-sum">
+        </p>
+      ) : loading ? (
+        <p className="zivo-tendering-note">
           {t("settle.tenderCardnetInlaidCue")}
         </p>
-      )}
+      ) : null}
       {loading ? <Loading variant="inline" /> : null}
       <div
         ref={mountRef}

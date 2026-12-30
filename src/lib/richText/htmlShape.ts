@@ -18,53 +18,19 @@ export const CONTAINER_TAGS = [
   "figure",
   "figcaption",
   "hgroup",
-  "center",
 ] as const;
 
 /** Kept verbatim as one non-editable node; edit them in HTML mode. */
-export const RAW_TAGS = [
-  "video",
-  "audio",
-  "iframe",
-  "svg",
-  "picture",
-  "canvas",
-  "embed",
-  "object",
-  "details",
-  "dl",
-  "form",
-  "style",
-  "button",
-  "input",
-  "select",
-  "textarea",
-  "map",
-] as const;
+export const RAW_TAGS = ["video", "audio", "iframe", "details", "dl"] as const;
 
 /** Raw tags that can sit inside a line of text. */
-const RAW_INLINE_TAGS = new Set([
-  "video",
-  "audio",
-  "iframe",
-  "svg",
-  "picture",
-  "canvas",
-  "embed",
-  "object",
-  "button",
-  "input",
-  "select",
-  "textarea",
-  "map",
-]);
+const RAW_INLINE_TAGS = new Set(["video", "audio", "iframe"]);
 
 /** Inline wrappers with no dedicated mark; kept with their attributes. */
 export const INLINE_WRAPPER_TAGS = [
   "sup",
   "sub",
   "small",
-  "big",
   "mark",
   "abbr",
   "cite",
@@ -74,13 +40,9 @@ export const INLINE_WRAPPER_TAGS = [
   "var",
   "samp",
   "dfn",
-  "font",
   "ins",
   "bdi",
   "bdo",
-  "data",
-  "label",
-  "tt",
 ] as const;
 
 const PHRASING_TAGS = new Set<string>([
@@ -156,21 +118,4 @@ export function elementAttributes(element: Element): Record<string, string> {
     attrs[attr.name] = attr.value;
   }
   return attrs;
-}
-
-/** Drop CSS properties another extension owns, so they are not written twice. */
-export function styleWithout(
-  style: string | null,
-  owned: readonly string[],
-): string | null {
-  if (!style) return null;
-  const kept = style
-    .split(";")
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .filter((part) => {
-      const property = part.split(":")[0]?.trim().toLowerCase();
-      return property ? !owned.includes(property) : false;
-    });
-  return kept.length > 0 ? kept.join("; ") : null;
 }

@@ -165,7 +165,7 @@ export default function StoreCommerceSettingsPage() {
       {loading ? (
         <AdminLoading variant="section" />
       ) : (
-        <>
+        <div className="admin-form">
           <AdminFormSection title={t("system.storeCommerce.currency")}>
             <TextField
               select
@@ -238,7 +238,7 @@ export default function StoreCommerceSettingsPage() {
               {t("system.storeCommerce.reload")}
             </Button>
           </AdminFormActions>
-        </>
+        </div>
       )}
     </AdminPage>
   );

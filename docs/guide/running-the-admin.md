@@ -14,6 +14,32 @@ In **Products → Add**, enter a name, add a picture and give at least one varia
 
 Use categories and tags to help shoppers narrow the product list. Brands get their own pages, and brand categories organize the brand index. After publishing, check the product page in each enabled language.
 
+### Product details and blog articles
+
+Both editors use the same HTML rules. Visual paste removes unsupported formatting. In HTML mode, review the warning and edit the source or choose **Remove unsupported markup** before saving. Check the preview after cleanup.
+
+Use headings, paragraphs, lists, figures, links, tables and images. Use PNG, JPEG or WebP for product and article images. The store rejects embedded frames other than YouTube, custom IDs, inline styles, scripts, style tags, inline SVG, event handlers and unapproved classes.
+
+| Theme class | Suggested use |
+| --- | --- |
+| `zivo-note`, `zivo-warning` | A paragraph or section with a note or warning |
+| `zivo-highlight` | A highlighted span |
+| `zivo-columns`, `zivo-gallery` | A container with responsive columns or images |
+| `zivo-button` | A link styled as a button |
+| `zivo-table` | A table with a tinted header and alternating row bands |
+| `zivo-text-center` | A centered heading or paragraph |
+| `zivo-youtube` | A wrapper holding one YouTube link that is shown as a video player |
+
+To add a YouTube video, use **Insert YouTube video** in the visual editor and enter the video URL or embed code. You can also paste the embed code into either editor. The AWS Amplify Gen 3 firewall blocks requests that contain `<iframe>`, so the store saves the video in this form and builds the player when the page is shown:
+
+```html
+<div class="zivo-youtube"><a href="https://www.youtube.com/watch?v=VIDEO_ID">YouTube</a></div>
+```
+
+Replace `VIDEO_ID` with the 11-character video ID. Add `&amp;t=90` to start at 90 seconds. The player uses a responsive 16:9 frame. Import packs can use either form.
+
+The rules apply to product `detailContent` and article `content` in import packs. Fix any flagged records in the source files before retrying. These compatibility checks reflect the store's Gen 3 deployment. Existing database records stay intact, but unsupported formatting is filtered during display.
+
 ### Import a pack
 
 In **System → Import Official Data**, choose the type and select one [pack folder](customization/03-catalog-and-theme.md) at a time. Start with categories, brands and tags. Load products next, then any promotions that refer to them.
@@ -62,7 +88,7 @@ Use **Content → Posts** for translations and categories, or connect an editor 
 
 ## Support and communication
 
-Use **Support → Tickets** to discuss a case privately with a member and attach images. Use **Site Messages** to reach one verified member or broadcast an update. For email, save SMTP settings under **System → Email Settings** and send yourself a message from **Support → Email**.
+Use **Support → Tickets** to discuss a case privately with a member and attach images. Use **Site Messages** to reach one verified member or broadcast an update. For email, run `npm run setup:secrets` to deploy the SMTP group, check readiness in **System → Email Settings** and send yourself a message from **Support → Email**.
 
 ### Order notifications and unpaid orders
 
@@ -72,7 +98,7 @@ Turning off delivery leaves order expiration running. Queued messages for disabl
 
 ### Read incoming mail
 
-Choose **Support → Email → Inbox → Sync new mail**. IMAP uses the SMTP credentials and needs a public IPv4 host with TLS or STARTTLS. The first sync starts with recent mail. Each run imports up to 25 messages and saves its position. Messages over 1 MiB show headers only.
+Choose **Support → Email → Inbox → Sync new mail**. Configure the IMAP group with `npm run setup:secrets` and enable inbox sync in Email Settings. IMAP uses the SMTP credentials and needs a public IPv4 host with TLS or STARTTLS. The first sync starts with recent mail. Each run imports up to 25 messages and saves its position. Messages over 1 MiB show headers only.
 
 ## Analytics and audit history
 

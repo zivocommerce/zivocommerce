@@ -15,7 +15,6 @@ import {
   Checkbox,
   FormControlLabel,
   Switch,
-  TextField,
   Typography,
 } from "@mui/material";
 import AdminPage from "@/components/admin/AdminPage";
@@ -30,17 +29,12 @@ import {
   saveGen3EmailSettings,
 } from "@/lib/admin/gen3EmailSettings";
 import type { UpsertSystemConfigInput } from "@/lib/admin/upsertSystemConfig";
-import {
-  SITE_CONFIG_KEYS,
-  getDefaultSiteSettings,
-  mergeSiteSettingsFromConfig,
-  mergeSmtpSettingsFromConfig,
-} from "@/config/siteSettings";
+import type { EmailSettings } from "@/lib/admin/gen3EmailSettings";
+import { SecretHelp, SecretStatus } from "@/components/admin/SecretStatus";
 import {
   DEFAULT_ORDER_EMAIL_STATUSES,
   EMAIL_MODULE_CONFIG_KEYS,
   ORDER_EMAIL_STATUS_OPTIONS,
-  orderMailIssue,
   parseEmailFlag,
   parseOrderEmailStatuses,
 } from "@/config/emailModule";
@@ -73,14 +67,7 @@ function SettingsSection({
 }
 
 type EmailSettingsSnapshot = {
-  emailFromName: string;
-  emailFromAddress: string;
-  smtpHost: string;
-  smtpPort: string;
-  smtpUsername: string;
   imapEnabled: boolean;
-  imapHost: string;
-  imapPort: string;
   orderStatusEmailEnabled: boolean;
   orderEmailStatuses: string;
 };
@@ -105,23 +92,13 @@ export default function EmailSettingsPage() {
     : DEFAULT_ADMIN_UI_LANG;
   const orderStatusLang = adminUiLangToOrderStatusLang(adminLang);
 
-  const defaults = getDefaultSiteSettings();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const [emailFromName, setEmailFromName] = useState(defaults.emailFromName);
-  const [emailFromAddress, setEmailFromAddress] = useState(
-    defaults.emailFromAddress,
-  );
-  const [smtpHost, setSmtpHost] = useState("");
-  const [smtpPort, setSmtpPort] = useState("465");
-  const [smtpUsername, setSmtpUsername] = useState("");
-  const [smtpPasswordConfigured, setSmtpPasswordConfigured] = useState(false);
+  const [mail, setMail] = useState<EmailSettings>();
   const [imapEnabled, setImapEnabled] = useState(false);
-  const [imapHost, setImapHost] = useState("");
-  const [imapPort, setImapPort] = useState("993");
   const [orderStatusEmailEnabled, setOrderStatusEmailEnabled] = useState(false);
   const [orderEmailStatuses, setOrderEmailStatuses] = useState<string[]>([
     ...DEFAULT_ORDER_EMAIL_STATUSES,
@@ -132,23 +109,13 @@ export default function EmailSettingsPage() {
     setLoading(true);
     setError("");
     try {
-      const { values, passwordConfigured } = await getGen3EmailSettings();
-
-      const settings = mergeSiteSettingsFromConfig(values);
-      const smtp = mergeSmtpSettingsFromConfig(values);
-      const nextFromName = settings.emailFromName;
-      const nextFromAddress = settings.emailFromAddress;
-      const nextHost = smtp.host;
-      const nextPort = smtp.port;
-      const nextUser = smtp.username;
+      const settings = await getGen3EmailSettings();
+      setMail(settings);
+      const { values } = settings;
       const nextImapEnabled = parseEmailFlag(
         values[EMAIL_MODULE_CONFIG_KEYS.imapEnabled],
         false,
       );
-      const nextImapHost =
-        values[EMAIL_MODULE_CONFIG_KEYS.imapHost]?.trim() || "";
-      const nextImapPort =
-        values[EMAIL_MODULE_CONFIG_KEYS.imapPort]?.trim() || "993";
       const nextOrderEnabled = parseEmailFlag(
         values[EMAIL_MODULE_CONFIG_KEYS.orderStatusEnabled],
       );
@@ -156,26 +123,11 @@ export default function EmailSettingsPage() {
         values[EMAIL_MODULE_CONFIG_KEYS.orderStatusStatuses],
       );
 
-      setEmailFromName(nextFromName);
-      setEmailFromAddress(nextFromAddress);
-      setSmtpHost(nextHost);
-      setSmtpPort(nextPort);
-      setSmtpUsername(nextUser);
-      setSmtpPasswordConfigured(passwordConfigured);
       setImapEnabled(nextImapEnabled);
-      setImapHost(nextImapHost);
-      setImapPort(nextImapPort);
       setOrderStatusEmailEnabled(nextOrderEnabled);
       setOrderEmailStatuses(nextOrderStatuses);
       snapshotRef.current = {
-        emailFromName: nextFromName,
-        emailFromAddress: nextFromAddress,
-        smtpHost: nextHost,
-        smtpPort: nextPort,
-        smtpUsername: nextUser,
         imapEnabled: nextImapEnabled,
-        imapHost: nextImapHost,
-        imapPort: nextImapPort,
         orderStatusEmailEnabled: nextOrderEnabled,
         orderEmailStatuses: statusesSnapshot(nextOrderStatuses),
       };
@@ -192,14 +144,7 @@ export default function EmailSettingsPage() {
   }, [load]);
 
   const issue = orderStatusEmailEnabled
-    ? orderMailIssue({
-        smtpHost,
-        smtpPort,
-        smtpUsername,
-        emailFromAddress,
-        passwordConfigured: smtpPasswordConfigured,
-        statuses: orderEmailStatuses,
-      })
+    ? (mail?.issue ?? (orderEmailStatuses.length ? null : "statusRequired"))
     : null;
 
   const handleSave = async () => {
@@ -211,65 +156,16 @@ export default function EmailSettingsPage() {
     try {
       const prev = snapshotRef.current;
       const next: EmailSettingsSnapshot = {
-        emailFromName: emailFromName.trim(),
-        emailFromAddress: emailFromAddress.trim(),
-        smtpHost: smtpHost.trim(),
-        smtpPort: smtpPort.trim() || "465",
-        smtpUsername: smtpUsername.trim(),
         imapEnabled,
-        imapHost: imapHost.trim(),
-        imapPort: imapPort.trim() || "993",
         orderStatusEmailEnabled,
         orderEmailStatuses: statusesSnapshot(orderEmailStatuses),
       };
       const tasks: UpsertSystemConfigInput[] = [];
 
-      pushIfChanged(tasks, next.emailFromName !== prev?.emailFromName, {
-        key: SITE_CONFIG_KEYS.emailFromName,
-        value: next.emailFromName,
-        description: "Transactional email from name",
-        category: "email",
-      });
-      pushIfChanged(tasks, next.emailFromAddress !== prev?.emailFromAddress, {
-        key: SITE_CONFIG_KEYS.emailFromAddress,
-        value: next.emailFromAddress,
-        description: "Transactional email from address",
-        category: "email",
-      });
-      pushIfChanged(tasks, next.smtpHost !== prev?.smtpHost, {
-        key: SITE_CONFIG_KEYS.smtpHost,
-        value: next.smtpHost,
-        description: "SMTP host",
-        category: "email",
-      });
-      pushIfChanged(tasks, next.smtpPort !== prev?.smtpPort, {
-        key: SITE_CONFIG_KEYS.smtpPort,
-        value: next.smtpPort,
-        description: "SMTP port",
-        category: "email",
-      });
-      pushIfChanged(tasks, next.smtpUsername !== prev?.smtpUsername, {
-        key: SITE_CONFIG_KEYS.smtpUsername,
-        value: next.smtpUsername,
-        description: "SMTP username",
-        category: "email",
-      });
       pushIfChanged(tasks, next.imapEnabled !== prev?.imapEnabled, {
         key: EMAIL_MODULE_CONFIG_KEYS.imapEnabled,
         value: next.imapEnabled ? "true" : "false",
         description: "Enable IMAP inbox sync",
-        category: "email",
-      });
-      pushIfChanged(tasks, next.imapHost !== prev?.imapHost, {
-        key: EMAIL_MODULE_CONFIG_KEYS.imapHost,
-        value: next.imapHost,
-        description: "IMAP host",
-        category: "email",
-      });
-      pushIfChanged(tasks, next.imapPort !== prev?.imapPort, {
-        key: EMAIL_MODULE_CONFIG_KEYS.imapPort,
-        value: next.imapPort,
-        description: "IMAP port",
         category: "email",
       });
       pushIfChanged(
@@ -339,63 +235,31 @@ export default function EmailSettingsPage() {
       {loading ? (
         <AdminLoading variant="section" />
       ) : (
-        <>
-          <SettingsSection
-            title={t("system.version.emailDisplay")}
-            hint={t("system.version.emailDisplayHint")}
-          >
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <TextField
-                label={t("system.version.fromName")}
-                value={emailFromName}
-                onChange={(e) => setEmailFromName(e.target.value)}
-                fullWidth
-              />
-              <TextField
-                label={t("system.version.fromEmail")}
-                value={emailFromAddress}
-                onChange={(e) => setEmailFromAddress(e.target.value)}
-                fullWidth
-                placeholder="info@example.com"
-              />
-            </Box>
-          </SettingsSection>
-
+        <div className="admin-form">
           <SettingsSection title={t("system.version.smtpServer")}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <TextField
-                label={t("system.version.smtpHost")}
-                value={smtpHost}
-                onChange={(e) => setSmtpHost(e.target.value)}
-                fullWidth
-                placeholder="mail.example.com"
-              />
-              <TextField
-                label={t("system.version.smtpPort")}
-                value={smtpPort}
-                onChange={(e) => setSmtpPort(e.target.value)}
-                fullWidth
-                placeholder="465"
-                helperText={t("system.version.smtpPortHelper")}
-              />
-              <TextField
-                label={t("system.version.smtpUser")}
-                value={smtpUsername}
-                onChange={(e) => setSmtpUsername(e.target.value)}
-                fullWidth
-              />
-              <Typography variant="body2" color="text.secondary">
-                {t("system.version.smtpPassword")}:{" "}
-                {smtpPasswordConfigured
-                  ? t("system.version.smtpPasswordConfigured")
-                  : t("system.emailSettings.smtpPasswordMissing")}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {t("system.emailSettings.smtpPasswordHint")}
-              </Typography>
-              <Typography variant="body2">
-                {t("system.version.smtpHint")}
-              </Typography>
+              <SecretHelp />
+              {(
+                [
+                  "smtpHost",
+                  "smtpPort",
+                  "smtpUsername",
+                  "smtpPassword",
+                  "emailFromAddress",
+                  "emailFromName",
+                ] as const
+              ).map((name) => (
+                <SecretStatus
+                  key={name}
+                  name={name}
+                  configured={!!mail?.flags[name]}
+                  optional={[
+                    "smtpPort",
+                    "emailFromAddress",
+                    "emailFromName",
+                  ].includes(name)}
+                />
+              ))}
               <Button
                 component={AdminLink}
                 href="/admin/email/compose"
@@ -421,21 +285,14 @@ export default function EmailSettingsPage() {
                 }
                 label={t("system.version.imapEnabled")}
               />
-              <TextField
-                label={t("system.version.imapHost")}
-                value={imapHost}
-                onChange={(e) => setImapHost(e.target.value)}
-                fullWidth
-                placeholder="mail.privateemail.com"
-                disabled={!imapEnabled}
+              <SecretStatus
+                name="imapHost"
+                configured={!!mail?.flags.imapHost}
               />
-              <TextField
-                label={t("system.version.imapPort")}
-                value={imapPort}
-                onChange={(e) => setImapPort(e.target.value)}
-                fullWidth
-                placeholder="993"
-                disabled={!imapEnabled}
+              <SecretStatus
+                name="imapPort"
+                optional
+                configured={!!mail?.flags.imapPort}
               />
             </Box>
           </SettingsSection>
@@ -507,7 +364,7 @@ export default function EmailSettingsPage() {
               {t("system.emailSettings.saveHint")}
             </Typography>
           </AdminFormActions>
-        </>
+        </div>
       )}
     </AdminPage>
   );

@@ -36,8 +36,10 @@ export const PAYMENT_CONFIG_KEYS = {
   paypalMode: "payment.paypal.mode",
   paypalTestClientId: "payment.paypal.test.client_id",
   paypalTestClientSecret: "payment.paypal.test.client_secret",
+  paypalTestWebhookId: "payment.paypal.test.webhook_id",
   paypalLiveClientId: "payment.paypal.live.client_id",
   paypalLiveClientSecret: "payment.paypal.live.client_secret",
+  paypalLiveWebhookId: "payment.paypal.live.webhook_id",
 } as const;
 
 /** Keys safe for getPublicConfig / storefront. */

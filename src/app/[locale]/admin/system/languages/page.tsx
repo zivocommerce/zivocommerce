@@ -163,78 +163,80 @@ export default function LanguageSettingsPage() {
         </Alert>
       ) : null}
 
-      <AdminFormSection title={t("language.panelTitle")}>
-        <Typography variant="body2" color="text.secondary">
-          {t("language.panelHint")}
-        </Typography>
-        <AdminLanguageSwitcher variant="panel" />
-      </AdminFormSection>
-
-      <AdminFormSection title={t("system.storefrontLocales.storefrontTitle")}>
-        {loading ? (
-          <AdminLoading variant="section" />
-        ) : (
-          <>
-            <Typography variant="body2" color="text.secondary">
-              {t("system.storefrontLocales.storefrontIntro")}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t("system.storefrontLocales.defaultNote")}{" "}
-              {t("system.storefrontLocales.installedNote", {
-                locales: siteConfig.locales.join(", "),
-              })}
-            </Typography>
-            {newlyEnabledLabel ? (
-              <Alert severity="warning">
-                {t("system.storefrontLocales.newLocaleHint", {
-                  locales: newlyEnabledLabel,
-                })}
-              </Alert>
-            ) : null}
-
-            <FormGroup>
-              {LANGUAGES.map((lang) => {
-                const isDefault = lang.locale === siteConfig.defaultLocale;
-                return (
-                  <FormControlLabel
-                    key={lang.locale}
-                    control={
-                      <Checkbox
-                        checked={selected.has(lang.locale)}
-                        disabled={isDefault}
-                        onChange={() => toggle(lang.locale)}
-                      />
-                    }
-                    label={`${lang.name}${
-                      isDefault
-                        ? ` — ${t("system.storefrontLocales.defaultLocale")}`
-                        : ""
-                    }`}
-                  />
-                );
-              })}
-            </FormGroup>
-          </>
-        )}
-      </AdminFormSection>
-      {!loading ? (
-        <AdminFormActions>
-          <Button
-            variant="contained"
-            onClick={() => void handleSave()}
-            disabled={saving}
-          >
-            {saving
-              ? t("common.saving")
-              : t("system.storefrontLocales.saveSettings")}
-          </Button>
-          <Typography variant="caption" color="text.secondary">
-            {hasCustomConfig
-              ? t("system.storefrontLocales.usingCustomConfig")
-              : t("system.storefrontLocales.usingDefaults")}
+      <div className="admin-form">
+        <AdminFormSection title={t("language.panelTitle")}>
+          <Typography variant="body2" color="text.secondary">
+            {t("language.panelHint")}
           </Typography>
-        </AdminFormActions>
-      ) : null}
+          <AdminLanguageSwitcher variant="panel" />
+        </AdminFormSection>
+
+        <AdminFormSection title={t("system.storefrontLocales.storefrontTitle")}>
+          {loading ? (
+            <AdminLoading variant="section" />
+          ) : (
+            <>
+              <Typography variant="body2" color="text.secondary">
+                {t("system.storefrontLocales.storefrontIntro")}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {t("system.storefrontLocales.defaultNote")}{" "}
+                {t("system.storefrontLocales.installedNote", {
+                  locales: siteConfig.locales.join(", "),
+                })}
+              </Typography>
+              {newlyEnabledLabel ? (
+                <Alert severity="warning">
+                  {t("system.storefrontLocales.newLocaleHint", {
+                    locales: newlyEnabledLabel,
+                  })}
+                </Alert>
+              ) : null}
+
+              <FormGroup>
+                {LANGUAGES.map((lang) => {
+                  const isDefault = lang.locale === siteConfig.defaultLocale;
+                  return (
+                    <FormControlLabel
+                      key={lang.locale}
+                      control={
+                        <Checkbox
+                          checked={selected.has(lang.locale)}
+                          disabled={isDefault}
+                          onChange={() => toggle(lang.locale)}
+                        />
+                      }
+                      label={`${lang.name}${
+                        isDefault
+                          ? ` — ${t("system.storefrontLocales.defaultLocale")}`
+                          : ""
+                      }`}
+                    />
+                  );
+                })}
+              </FormGroup>
+            </>
+          )}
+        </AdminFormSection>
+        {!loading ? (
+          <AdminFormActions>
+            <Button
+              variant="contained"
+              onClick={() => void handleSave()}
+              disabled={saving}
+            >
+              {saving
+                ? t("common.saving")
+                : t("system.storefrontLocales.saveSettings")}
+            </Button>
+            <Typography variant="caption" color="text.secondary">
+              {hasCustomConfig
+                ? t("system.storefrontLocales.usingCustomConfig")
+                : t("system.storefrontLocales.usingDefaults")}
+            </Typography>
+          </AdminFormActions>
+        ) : null}
+      </div>
     </AdminPage>
   );
 }

@@ -5,6 +5,7 @@ import { getPrimaryContentLanguage } from "@/i18n/locales";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -14,7 +15,13 @@ import { useTranslations } from "next-intl";
 import type { Editor } from "@tiptap/core";
 import MediaLibraryDialog from "@/components/admin/MediaLibraryDialog";
 import { mediaEmbedHtml, type MediaKind } from "@/lib/media/library";
-import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
+import { Alert, Button } from "@mui/material";
+import {
+  inspectRichText,
+  renderRichText,
+  RICH_TEXT_CLASSES,
+} from "@/lib/richText/policy";
+import "@/styles/rich-text.css";
 
 const RichTextEditor = dynamic(
   () => import("@/components/admin/RichTextEditor"),
@@ -58,12 +65,18 @@ export default function AdminRichTextShell({
   variant = "article",
 }: Props) {
   const t = useTranslations("admin");
+  const checked = useMemo(() => inspectRichText(content), [content]);
+  const invalid = checked.issues.length > 0;
   const bodyClassName =
     variant === "product"
       ? "admin-blog-storefront-preview-body is-product"
       : "admin-blog-storefront-preview-body";
   const [mode, setMode] = useState<EditorMode>("preview");
   const [expanded, setExpanded] = useState(false);
+  const preview = useMemo(
+    () => (mode === "preview" ? renderRichText(checked.html) : ""),
+    [mode, checked.html],
+  );
   const [libraryOpen, setLibraryOpen] = useState(false);
   const sourceRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = useRef<Editor | null>(null);
@@ -146,6 +159,7 @@ export default function AdminRichTextShell({
                 ? "admin-richtext-mode is-active"
                 : "admin-richtext-mode"
             }
+            disabled={invalid && item.value === "edit"}
             aria-pressed={mode === item.value}
             onClick={() => setMode(item.value)}
           >
@@ -153,7 +167,25 @@ export default function AdminRichTextShell({
           </button>
         ))}
       </div>
-      {mode === "edit" ? (
+      {invalid && (
+        <Alert
+          severity="error"
+          action={
+            <Button
+              color="inherit"
+              onClick={() => {
+                setMode("html");
+                onChange(checked.html);
+              }}
+            >
+              {t("richText.clean")}
+            </Button>
+          }
+        >
+          {t("richText.restricted", { issues: checked.issues.join(", ") })}
+        </Alert>
+      )}
+      {mode === "edit" && !invalid ? (
         <RichTextEditor
           key={editorKey ?? "default"}
           content={content}
@@ -165,14 +197,32 @@ export default function AdminRichTextShell({
       ) : null}
       {mode === "html" ? (
         <div className="admin-richtext-panel">
-          <p className="admin-richtext-hint">{labels.htmlHint}</p>
+          <p className="admin-richtext-hint">
+            {labels.htmlHint}{" "}
+            {t("richText.classes", { names: RICH_TEXT_CLASSES.join(", ") })}{" "}
+            {t("richText.youtubeHint")}
+          </p>
           <textarea
             ref={sourceRef}
             className="admin-richtext-source"
             value={content}
             aria-label={labels.html}
+            aria-invalid={invalid}
             spellCheck={false}
             onChange={(event) => onChange(event.target.value)}
+            onPaste={(event) => {
+              const pasted = event.clipboardData.getData("text/plain");
+              if (!/<iframe/i.test(pasted)) return;
+              const converted = inspectRichText(pasted);
+              if (converted.issues.length) return;
+              event.preventDefault();
+              const el = event.currentTarget;
+              const start = el.selectionStart;
+              const end = el.selectionEnd;
+              onChange(
+                content.slice(0, start) + converted.html + content.slice(end),
+              );
+            }}
           />
         </div>
       ) : null}
@@ -182,7 +232,7 @@ export default function AdminRichTextShell({
           <div className="admin-blog-storefront-preview">
             <div
               className={bodyClassName}
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }}
+              dangerouslySetInnerHTML={{ __html: preview }}
             />
           </div>
         </div>
