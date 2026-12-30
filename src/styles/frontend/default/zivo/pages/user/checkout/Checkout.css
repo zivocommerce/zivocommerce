@@ -394,6 +394,18 @@
       color: var(--zivo-ink);
     }
 
+    .zivo-tendering-note {
+      margin: 0 0 var(--zivo-gutter-md);
+      color: var(--zivo-ink-quiet);
+      font-size: var(--zivo-glyph-scale-sm);
+      font-weight: var(--zivo-glyph-mass-regular, 400);
+      line-height: var(--zivo-stroke-tall-ground);
+    }
+
+    .zivo-tendering-note--fault {
+      color: #b42318;
+    }
+
     > .MuiButton-root.zivo-tender-sandbox-affirm {
       display: flex !important;
       width: fit-content;

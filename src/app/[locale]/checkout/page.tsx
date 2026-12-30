@@ -25,6 +25,7 @@ import OrderSummary from "@/components/checkout/OrderSummary";
 import CheckoutPaymentStep, {
   paymentStepQuery,
 } from "@/components/checkout/CheckoutPaymentStep";
+import CheckoutProcessingOverlay from "@/components/checkout/CheckoutProcessingOverlay";
 import PaymentMethod from "@/components/checkout/PaymentMethod";
 import ShippingMethod from "@/components/checkout/ShippingMethod";
 import Gen3DeliveryForm, {
@@ -168,6 +169,7 @@ function Checkout() {
   const [items, setItems] = useState<CheckoutItem[] | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
   const [busy, setBusy] = useState(false);
+  const [awaitingPayment, setAwaitingPayment] = useState(false);
   const [error, setError] = useState("");
   const [orderMissing, setOrderMissing] = useState(false);
   const [couponCode, setCouponCode] = useState("");
@@ -411,11 +413,11 @@ function Checkout() {
         items.filter((item) => !item.id.startsWith("buy-now-")),
       );
       notifyCartUpdated({ wipeWaiting: true, reloadRows: true });
+      clearCheckoutItems();
+      setAwaitingPayment(true);
       router.replace(
         `${path}?${paymentStepQuery(created.orderId, paymentMethod)}`,
       );
-      clearCheckoutItems();
-      setItems([]);
     } catch {
       setError("Could not place the guest order.");
     } finally {
@@ -499,9 +501,9 @@ function Checkout() {
       }
       const createdId = result.data;
       clearCheckoutItems();
-      setItems([]);
       sessionStorage.removeItem(CHECKOUT_REQUEST);
       notifyCartUpdated({ wipeWaiting: true, reloadRows: true });
+      setAwaitingPayment(true);
       router.replace(`${path}?${paymentStepQuery(createdId, paymentMethod)}`);
     } catch {
       setError(
@@ -656,6 +658,7 @@ function Checkout() {
 
   const paymentStep = search.get("step") === "payment" && Boolean(orderId);
   const resolvedMethod = methodInUrl ? search.get("method") : storedMethod;
+  const placingOrder = (busy || awaitingPayment) && !paymentStep;
 
   return (
     <div
@@ -882,12 +885,14 @@ function Checkout() {
               </div>
             </>
           ) : (
-            items && (
+            items &&
+            !placingOrder && (
               <section className="zivo-settle-bandsec">
                 <p>{t("bag.vacant")}</p>
               </section>
             )
           ))}
+        {placingOrder ? <CheckoutProcessingOverlay /> : null}
         {error && (
           <p className="zivo-settle-locus-span-fault" role="alert">
             {error}
