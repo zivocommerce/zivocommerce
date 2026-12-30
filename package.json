@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "next dev",
     "email:preview": "node --import tsx scripts/preview-auth-mail.ts",
+    "setup:secrets": "node scripts/deploy/index.mjs --secrets",
     "setup:secret": "node --import tsx scripts/setup-secret.ts",
     "email:templates": "node --import tsx scripts/auth-templates.ts && aws amplifygen3 templates validate",
     "build": "next build",

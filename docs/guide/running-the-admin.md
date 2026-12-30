@@ -88,7 +88,7 @@ Use **Content → Posts** for translations and categories, or connect an editor 
 
 ## Support and communication
 
-Use **Support → Tickets** to discuss a case privately with a member and attach images. Use **Site Messages** to reach one verified member or broadcast an update. For email, save SMTP settings under **System → Email Settings** and send yourself a message from **Support → Email**.
+Use **Support → Tickets** to discuss a case privately with a member and attach images. Use **Site Messages** to reach one verified member or broadcast an update. For email, run `npm run setup:secrets` to deploy the SMTP group, check readiness in **System → Email Settings** and send yourself a message from **Support → Email**.
 
 ### Order notifications and unpaid orders
 
@@ -98,7 +98,7 @@ Turning off delivery leaves order expiration running. Queued messages for disabl
 
 ### Read incoming mail
 
-Choose **Support → Email → Inbox → Sync new mail**. IMAP uses the SMTP credentials and needs a public IPv4 host with TLS or STARTTLS. The first sync starts with recent mail. Each run imports up to 25 messages and saves its position. Messages over 1 MiB show headers only.
+Choose **Support → Email → Inbox → Sync new mail**. Configure the IMAP group with `npm run setup:secrets` and enable inbox sync in Email Settings. IMAP uses the SMTP credentials and needs a public IPv4 host with TLS or STARTTLS. The first sync starts with recent mail. Each run imports up to 25 messages and saves its position. Messages over 1 MiB show headers only.
 
 ## Analytics and audit history
 

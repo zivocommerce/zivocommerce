@@ -20,6 +20,26 @@ Parameters:
   StoreTimezone:
     Type: String
     Default: UTC
+  SmtpHost:
+    Type: String
+    NoEcho: true
+    Default: ""
+  SmtpPort:
+    Type: String
+    NoEcho: true
+    Default: ""
+  SmtpUsername:
+    Type: String
+    NoEcho: true
+    Default: ""
+  EmailFromAddress:
+    Type: String
+    NoEcho: true
+    Default: ""
+  EmailFromName:
+    Type: String
+    NoEcho: true
+    Default: ""
   SmtpPassword:
     Type: String
     NoEcho: true
@@ -54,6 +74,11 @@ Resources:
       Environment:
         Variables:
           AMPLIFY_BACKEND_URL: !Ref BackendUrl
+          SMTP_HOST: !Ref SmtpHost
+          SMTP_PORT: !Ref SmtpPort
+          SMTP_USERNAME: !Ref SmtpUsername
+          EMAIL_FROM_ADDRESS: !Ref EmailFromAddress
+          EMAIL_FROM_NAME: !Ref EmailFromName
           SMTP_PASSWORD: !Ref SmtpPassword
       Policies:
         - Statement:

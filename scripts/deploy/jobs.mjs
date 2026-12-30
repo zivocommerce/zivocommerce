@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { aws, check, optional, run } from "./aws.mjs";
 
 export function jobSettings(stack, branch, env, config) {
@@ -126,40 +129,71 @@ export async function buildJobs() {
   ])
     await run(bin, args, { live: true });
 }
-export function jobOverrides(branch, settings, smtpPassword) {
+export function jobOverrides(branch, settings) {
   const params = {
     BackendUrl: branch.Backend.Url,
     BranchArn: branch.BranchArn,
     ...settings,
-    // SAM rejects bare Key= overrides. The template defaults to an empty password.
-    ...(smtpPassword ? { SmtpPassword: smtpPassword } : {}),
   };
   return Object.entries(params).map(([k, v]) => {
     const value = String(v);
-    return /[\s,"']/.test(value) ? `${k}="${value.replace(/"/g, '\\"')}"` : k + "=" + value;
+    return /[\s,"']/.test(value)
+      ? `${k}="${value.replace(/"/g, '\\"')}"`
+      : k + "=" + value;
   });
 }
 
-export async function deployJobs(ctx, plan, branch) {
-  await run(
-    "sam",
-    [
-      "deploy",
-      "--template-file",
-      ".aws-sam/build/template.yaml",
-      "--stack-name",
-      plan.id,
-      "--region",
-      ctx.region,
-      "--resolve-s3",
-      "--capabilities",
-      "CAPABILITY_IAM",
-      "--no-confirm-changeset",
-      "--no-fail-on-empty-changeset",
-      "--parameter-overrides",
-      ...jobOverrides(branch, plan.settings, process.env.SMTP_PASSWORD),
-    ],
-    { live: true },
+const mailKeys = {
+  SMTP_PASSWORD: "SmtpPassword",
+  SMTP_HOST: "SmtpHost",
+  SMTP_PORT: "SmtpPort",
+  SMTP_USERNAME: "SmtpUsername",
+  EMAIL_FROM_ADDRESS: "EmailFromAddress",
+  EMAIL_FROM_NAME: "EmailFromName",
+};
+
+// SAM retains previous parameter values for omitted keys. Keep credentials out
+// of argv, the build output and the source tree, including during retries.
+export async function withMailParameters(values, deploy) {
+  const params = Object.fromEntries(
+    Object.entries(mailKeys)
+      .filter(([key]) => values[key])
+      .map(([key, param]) => [param, values[key]]),
   );
+  if (!Object.keys(params).length) return deploy([]);
+  const dir = mkdtempSync(join(tmpdir(), "zivo-mail-"));
+  try {
+    const file = join(dir, "parameters.yaml");
+    writeFileSync(file, JSON.stringify(params), { mode: 0o600, flag: "wx" });
+    return await deploy(["file://" + file]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+export async function deployJobs(ctx, plan, branch, changes = process.env) {
+  await withMailParameters(changes, async (extra) => {
+    await run(
+      "sam",
+      [
+        "deploy",
+        "--template-file",
+        ".aws-sam/build/template.yaml",
+        "--stack-name",
+        plan.id,
+        "--region",
+        ctx.region,
+        "--resolve-s3",
+        "--capabilities",
+        "CAPABILITY_IAM",
+        "--no-confirm-changeset",
+        "--no-fail-on-empty-changeset",
+        "--parameter-overrides",
+        ...jobOverrides(branch, plan.settings),
+        ...extra,
+      ],
+      { live: true },
+    );
+  });
   await inspectJobs(ctx, branch);
 }

@@ -18,8 +18,7 @@ export async function fetchSiteSetupWarnings(
   return evaluateSiteSetupWarnings(
     {
       url: config.values[SITE_CONFIG_KEYS.url]?.trim() ?? "",
-      emailFromAddress: email.values["email.fromAddress"]?.trim() ?? "",
-      smtpHost: email.values["email.smtpHost"]?.trim() ?? "",
+      emailReady: !email.issue,
     },
     { currentHost },
   );

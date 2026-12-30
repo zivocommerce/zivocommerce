@@ -16,7 +16,6 @@ import {
   appendContentHash,
   shortFileContentHash,
 } from "@/utils/officialImportHelpers";
-import type { UpsertSystemConfigInput } from "@/lib/admin/upsertSystemConfig";
 import { saveSiteSettings } from "@/lib/admin/saveSiteSettings";
 import {
   SITE_CONFIG_KEYS,
@@ -279,62 +278,12 @@ export default function SiteSettingsImportSection({
         tasks.push({
           label: t("system.version.importSections.emailConfig"),
           run: async () => {
-            const site = data.site ?? {};
-            const email = data.email ?? {};
-            const emailTasks: UpsertSystemConfigInput[] = [
-              {
-                key: SITE_CONFIG_KEYS.emailFromName,
-                value: site.emailFromName?.trim() || "",
-                description: "Email sender display name",
-                category: "email",
-              },
-              {
-                key: SITE_CONFIG_KEYS.emailFromAddress,
-                value: site.emailFromAddress?.trim() || "",
-                description: "Email sender address",
-                category: "email",
-              },
-              {
-                key: SITE_CONFIG_KEYS.smtpHost,
-                value: email.smtpHost?.trim() || "",
-                description: "SMTP server host",
-                category: "email",
-              },
-              {
-                key: SITE_CONFIG_KEYS.smtpPort,
-                value: email.smtpPort?.trim() || "465",
-                description: "SMTP server port",
-                category: "email",
-              },
-              {
-                key: SITE_CONFIG_KEYS.smtpUsername,
-                value: email.smtpUsername?.trim() || "",
-                description: "SMTP login username",
-                category: "email",
-              },
-            ];
-
-            emailTasks.push(
+            const emailTasks = [
               {
                 key: EMAIL_MODULE_CONFIG_KEYS.imapEnabled,
-                value: email.imapEnabled === true ? "true" : "false",
-                description: "Enable IMAP inbox polling",
-                category: "email",
+                value: data.email?.imapEnabled === true ? "true" : "false",
               },
-              {
-                key: EMAIL_MODULE_CONFIG_KEYS.imapHost,
-                value: email.imapHost?.trim() || "",
-                description: "IMAP server host",
-                category: "email",
-              },
-              {
-                key: EMAIL_MODULE_CONFIG_KEYS.imapPort,
-                value: email.imapPort?.trim() || "993",
-                description: "IMAP server port",
-                category: "email",
-              },
-            );
-
+            ];
             await saveGen3EmailSettings(emailTasks);
           },
         });

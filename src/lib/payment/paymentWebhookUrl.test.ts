@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildStripeWebhookUrl,
+  buildPaymentWebhookUrl,
   resolvePaymentWebhookOrigin,
-} from "./stripeWebhookUrl";
-describe("Stripe webhook URL", () => {
+} from "./paymentWebhookUrl";
+describe("Payment webhook URL", () => {
   it("prefers the configured site URL over the browser origin", () => {
     const amplify = "https://main.d1.amplifyapp.com";
     expect(resolvePaymentWebhookOrigin("https://shop.example/", amplify)).toBe(
@@ -14,12 +14,15 @@ describe("Stripe webhook URL", () => {
     expect(resolvePaymentWebhookOrigin(undefined, "")).toBe("");
   });
 
-  it("targets the Gen 3 webhook route", () => {
-    expect(buildStripeWebhookUrl("https://shop.example/")).toBe(
-      "https://shop.example/api/gen3/payments/stripe/webhook",
-    );
-    expect(buildStripeWebhookUrl(null)).toBe(
-      "/api/gen3/payments/stripe/webhook",
-    );
-  });
+  it.each(["stripe", "paypal"] as const)(
+    "targets the %s webhook route",
+    (provider) => {
+      expect(buildPaymentWebhookUrl(provider, "https://shop.example/")).toBe(
+        `https://shop.example/api/gen3/payments/${provider}/webhook`,
+      );
+      expect(buildPaymentWebhookUrl(provider, null)).toBe(
+        `/api/gen3/payments/${provider}/webhook`,
+      );
+    },
+  );
 });

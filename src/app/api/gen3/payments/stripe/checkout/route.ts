@@ -1,3 +1,4 @@
+import { readRuntimeSecret } from "@/lib/config/runtimeSecrets.server";
 import { createClientFromEnv } from "@aws-amplifygen3/backend-client-js";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import { PAYMENT_CONFIG_KEYS } from "@/config/paymentProviders";
@@ -5,6 +6,7 @@ import {
   loadPayableOrder,
   payableOrderResponse,
 } from "@/lib/commerce/loadPayableOrder.server";
+import { checkoutReturnUrl } from "@/lib/payment/checkoutReturnUrl.server";
 import { readPaymentRuntime } from "@/lib/commerce/gen3PaymentRuntime.server";
 import {
   GEN3_STRIPE_SOURCE,
@@ -17,8 +19,10 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
-  const redirect = process.env.GEN3_CHECKOUT_RETURN_URL;
-  const runtime = await readPaymentRuntime("stripe").catch(() => null);
+  const [runtime, redirect] = await Promise.all([
+    readPaymentRuntime("stripe").catch(() => null),
+    checkoutReturnUrl(request),
+  ]);
   const key = runtime?.secretKey;
   if (
     !runtime?.enabled ||
@@ -58,19 +62,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const publishableKeyName =
-      runtime.mode === "live"
+    const live = runtime.mode === "live";
+    let publishableKey = readRuntimeSecret(
+      live ? "stripeLivePublishableKey" : "stripeTestPublishableKey",
+    );
+    if (!publishableKey) {
+      const keyName = live
         ? PAYMENT_CONFIG_KEYS.stripeLivePublishableKey
         : PAYMENT_CONFIG_KEYS.stripeTestPublishableKey;
-    const config = await createClientFromEnv({
-      awsCredentialsProvider: fromNodeProviderChain(),
-    }).rpc("read_storefront_config", {
-      requested_keys: [publishableKeyName],
-    });
-    const publishableKey = ((config.data ?? {}) as Record<string, string>)[
-      publishableKeyName
-    ]?.trim();
-    if (!publishableKey) {
+      const config = await createClientFromEnv({
+        awsCredentialsProvider: fromNodeProviderChain(),
+      }).rpc("read_storefront_config", { requested_keys: [keyName] });
+      publishableKey = ((config.data ?? {}) as Record<string, string>)[
+        keyName
+      ]?.trim();
+    }
+    if (!publishableKey?.startsWith(live ? "pk_live_" : "pk_test_")) {
       return Response.json(
         { message: "Stripe Checkout is unavailable" },
         { status: 503 },
@@ -81,8 +88,8 @@ export async function POST(request: Request) {
     const returnUrl = `${redirect}${joiner}orderId=${encodeURIComponent(loaded.id)}&paid=stripe&session_id={CHECKOUT_SESSION_ID}`;
     const form = new URLSearchParams({
       mode: "payment",
-      ui_mode: "embedded",
-      "payment_method_types[0]": "card",
+      ui_mode: "embedded_page",
+      "allowed_payment_method_types[0]": "card",
       "adaptive_pricing[enabled]": "false",
       "line_items[0][price_data][currency]": gen3StripeCurrencyCode(currency),
       "line_items[0][price_data][unit_amount]": String(minor),
@@ -98,13 +105,27 @@ export async function POST(request: Request) {
         method: "POST",
         headers: {
           authorization: `Bearer ${key}`,
+          "content-type": "application/x-www-form-urlencoded",
+          "Stripe-Version": "2026-12-16.endive",
           "idempotency-key": `zivocommerce-gen3-embedded-${loaded.id}`,
         },
         body: `${form.toString()}&return_url=${encodeURIComponent(returnUrl).replace("%7BCHECKOUT_SESSION_ID%7D", "{CHECKOUT_SESSION_ID}")}`,
       },
     );
     const session = await upstream.json();
-    if (!upstream.ok || typeof session.client_secret !== "string") {
+    if (!upstream.ok || typeof session?.client_secret !== "string") {
+      // Stripe messages can contain supplied values. Log diagnostic identifiers only.
+      const field = (value: unknown) =>
+        typeof value === "string" && /^[a-zA-Z0-9_.[\]-]{1,100}$/.test(value)
+          ? value
+          : undefined;
+      console.error("Stripe Checkout session creation failed", {
+        status: upstream.status,
+        requestId: field(upstream.headers.get("request-id")),
+        type: field(session?.error?.type),
+        code: field(session?.error?.code),
+        param: field(session?.error?.param),
+      });
       return Response.json(
         { message: "Unable to create Stripe Checkout session" },
         { status: 502 },

@@ -1,6 +1,7 @@
 import { createClientFromEnv } from "@aws-amplifygen3/backend-client-js";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import {
+  readRuntimeSecret,
   paypalRuntimeSecrets,
   stripeRuntimeSecrets,
 } from "@/lib/config/runtimeSecrets.server";
@@ -30,7 +31,11 @@ export async function readPaymentRuntime(provider: PaymentProviderName) {
     return { ...runtime, ...stripeRuntimeSecrets(runtime.mode) };
   }
   if (provider === "paypal") {
-    return { ...runtime, ...paypalRuntimeSecrets(runtime.mode) };
+    const clientId =
+      readRuntimeSecret(
+        runtime.mode === "live" ? "paypalLiveClientId" : "paypalTestClientId",
+      ) ?? runtime.clientId;
+    return { ...runtime, clientId, ...paypalRuntimeSecrets(runtime.mode) };
   }
   return runtime;
 }

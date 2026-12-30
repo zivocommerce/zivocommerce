@@ -9,7 +9,7 @@ import {
   createGen3SmtpTransport,
   SMTP_EMAIL_ADDRESS,
 } from "@/lib/email/gen3Smtp.server";
-import { withSmtpPassword } from "@/lib/config/runtimeSecrets.server";
+import { withMailSettings } from "@/lib/config/runtimeSecrets.server";
 
 export const runtime = "nodejs";
 
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
 
     const { data, error } = await client.rpc("get_gen3_smtp_config");
     if (error) throw error;
-    const config = withSmtpPassword(data as Record<string, string>);
+    const config = withMailSettings(data as Record<string, string>);
     const from =
       config["email.fromAddress"] || config["email.smtpUsername"] || "";
     if (

@@ -82,3 +82,20 @@ Stop deployments and uploads. Use an interactive terminal with the original conf
 4. Allow time for asynchronous backend and CloudFront deletion. Repeat the inventory after completion or interruption. Investigate IAM warnings and review remaining resources before retrying.
 
 The inventory checks configured, standard and legacy bucket names. Review unexpected environments, shared integrations and detached buckets with unclear ownership manually. Before reinstalling, run `npm run deploy:check`.
+
+## Configure credentials
+
+After the first deployment, run the command from the repository root in an interactive terminal with AWS credentials. It uses the same app, region, environment and optional account check as the deploy command. The default target is production in us-east-1 unless overridden in `zivocommerce.deploy.json`. Check the displayed account, region and app before confirming.
+
+```sh
+npm run setup:secrets -- --check
+npm run setup:secrets
+npm run setup:secrets -- --env preview
+```
+
+- Choose `1,3` for Stripe test and PayPal sandbox, `5,6` for SMTP and IMAP, or `all` to review every group. You can also enter individual names such as `SMTP_PASSWORD` or `TURNSTILE_SITE_KEY,TURNSTILE_SECRET`. The AWS environment and payment mode are independent.
+- Input is hidden. Press Enter at any credential prompt to keep its current value. The command only writes after confirmation. It deploys the current workspace once, including pending code and migrations. Cancelling before confirmation changes nothing.
+- The status command lists stored Amplify values by name only. Admin shows effective configuration on the running deployment, including older database settings for public IDs and mail configuration until replaced. Secret values take precedence. Only the public payment identifiers and Turnstile site key are sent to checkout. Keep the provider switches, modes, IMAP switch and notification preferences in Admin.
+- SMTP and sender changes also deploy the scheduled order worker with the same changed values via CloudFormation NoEcho parameters. Use a recent SAM CLI with file-based parameter overrides. The installer removes its private temporary parameter file after SAM finishes. The worker keeps omitted parameters on updates. When migrating an existing setup, enter the complete SMTP group once, including the password. IMAP shares the SMTP login. Registration and password reset emails use Amplify Auth separately.
+- AWS writes are sequential. If a write or deployment fails, earlier writes may already be stored. Check status, then re-enter affected values and confirm a new deployment. Re-enter all changed mail fields if the worker update failed, since Amplify cannot export their values.
+- For local development use the names in [the environment example](../../.env.example) in an ignored `.env.local` file. The singular `npm run setup:secret` generates the local first-admin secret only.

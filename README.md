@@ -89,6 +89,10 @@ npm run deploy:production -- --check
 npm run deploy:production
 ```
 
+### Configure credentials
+
+After the first deployment, run `npm run setup:secrets`. Choose one or more groups, or enter individual variable names. Review the target and confirm once to save and deploy. Use `npm run setup:secrets -- --check` for read-only status. See [credential setup](docs/guide/deployment.md#configure-credentials) for examples, preview and mail delivery.
+
 ### Check deployment status
 
 Run `npm run deploy:status` to check the configured environment and look up the **Website**, **Admin** and **Setup** URLs without redeploying. To select production explicitly, use `npm run deploy:status -- --env production`.

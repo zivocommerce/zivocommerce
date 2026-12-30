@@ -148,7 +148,7 @@
     "inboxIntro": "{count} unread among synced messages.",
     "syncInbox": "Sync new mail",
     "inboxHistoryHint": "The inbox lists mail already pulled in. Use “Sync new mail” to pull as many as 25 further messages from the shop mailbox.",
-    "inboxImapDisabledHint": "To pull mail by hand, turn IMAP on and fill in the host and port under Email Settings.",
+    "inboxImapDisabledHint": "Configure IMAP with npm run setup:secrets and enable sync in Email Settings.",
     "goToImapSettings": "Open Email Settings",
     "outboxIntro": "Mail the admin and order system have sent out.",
     "recipientUserOptional": "Pick customer (optional)",
@@ -163,9 +163,9 @@
     "sending": "Sending…",
     "sendSuccess": "Email sent",
     "sendFailed": "Could not send the email",
-    "notConfigured": "Mail is not ready yet. Enter the from-address and SMTP details under System → Email Settings.",
+    "notConfigured": "Set up outgoing mail with npm run setup:secrets.",
     "syncFailed": "New mail could not be pulled. Review Email Settings, then retry.",
-    "smtpAuthHint": "The mailbox refused the sign-in. Enter the SMTP or app password, never the webmail password, save it under Email Settings, and try once more.",
+    "smtpAuthHint": "Authentication failed. Update the SMTP username and app password with npm run setup:secrets.",
     "empty": "No emails yet",
     "loadFailed": "Failed to load emails",
     "loadMessageFailed": "Could not load this message",
@@ -524,7 +524,7 @@
       },
       "items": {
         "siteUrl": "Enter the live public shop URL in place of demo or placeholder hosts.",
-        "customerEmail": "Set the customer-mail SMTP sender and server under Email Settings."
+        "customerEmail": "Run npm run setup:secrets to configure the SMTP account and sender."
       }
     },
     "todo": "To-dos",
@@ -1181,7 +1181,7 @@
       "installedNote": "Installed in this deployment: {locales}",
       "defaultLocale": "always on (default)",
       "saveSettings": "Save Settings",
-      "usingCustomConfig": "Using admin config",
+      "usingCustomConfig": "Verification enabled",
       "usingDefaults": "Using the default language",
       "loadFailed": "Failed to load config. Please refresh.",
       "saveSuccess": "Saved. Admin language tabs refresh at once; shop and sitemap usually follow within 30 seconds",
@@ -1212,6 +1212,13 @@
       "notConfigured": "Not set up; Google Analytics stays unloaded",
       "invalidId": "Measurement ID is not valid. Use the GA4 pattern: G-XXXXXXXXXX"
     },
+    "credentials": {
+      "configured": "Configured",
+      "missing": "Missing",
+      "optional": "Optional",
+      "failed": "Could not load settings. Reload to try again.",
+      "help": "Run npm run setup:secrets from the project root to configure and deploy credentials. Only their status is shown here."
+    },
     "turnstile": {
       "title": "Human verification",
       "intro": "Use Cloudflare Turnstile to curb automated orders and order mail.",
@@ -1226,7 +1233,7 @@
       "secretMissing": "Set TURNSTILE_SECRET in Amplify secrets",
       "secretKeep": "The secret stays in Amplify secrets and is never shown here.",
       "secretFirst": "Set TURNSTILE_SECRET with aws amplifygen3 var set.",
-      "siteKeyRequired": "Type a site key before you turn verification on.",
+      "siteKeyRequired": "Set TURNSTILE_SITE_KEY with npm run setup:secrets first.",
       "secretRequired": "Set TURNSTILE_SECRET before you turn verification on.",
       "usingCustomConfig": "Using admin config",
       "notConfigured": "Not set up. Guest checkout does not ask for Turnstile."
@@ -1300,7 +1307,7 @@
     },
     "emailSettings": {
       "title": "Email settings",
-      "intro": "Set the sender identity, SMTP outbound mail, IMAP inbox sync, and order-status notice emails.",
+      "intro": "Check mail configuration and manage IMAP sync and order notifications.",
       "tabs": {
         "sender": "Sender",
         "smtp": "SMTP",
@@ -1309,11 +1316,11 @@
       },
       "saveAll": "Save settings",
       "reload": "Reload",
-      "saveHint": "Only fields you edited are written. The SMTP password is read from SMTP_PASSWORD.",
+      "saveHint": "Save inbox and notification options here. Manage credentials with npm run setup:secrets.",
       "authNotice": "AWS Amplify Gen 3 sends registration and password-reset mail on its own. Its default sender shares about 100 emails per day across backends in the same AWS account and Region. These settings leave that sender unchanged.",
       "testEmail": "Compose a test email",
-      "smtpIncomplete": "Fill in an SMTP host, a port from 1–65535, a username, and a password, or turn order emails off before saving.",
-      "senderRequired": "Type a valid sender email. You may leave it blank when the SMTP username is itself an email address.",
+      "smtpIncomplete": "Complete SMTP configuration with npm run setup:secrets or disable order emails.",
+      "senderRequired": "Use npm run setup:secrets to set EMAIL_FROM_ADDRESS or use an email address as SMTP_USERNAME.",
       "statusRequired": "Pick at least one order status, or turn order emails off.",
       "smtpPasswordHint": "Set SMTP_PASSWORD to the mailbox SMTP or app password. Never use the webmail login password.",
       "smtpPasswordMissing": "Set SMTP_PASSWORD in Amplify secrets",
@@ -1332,8 +1339,8 @@
       },
       "sectionHints": {
         "mock": "Turn this on to show “Mock payment” at checkout — one tap marks the order paid. Testing only; turn it off before go-live.",
-        "stripe": "Turn the enable switch on, then paste test keys (pk_test_ / sk_test_). Checkout embeds the card form on your site. Switch to Live and paste live keys when you are ready. The webhook URL is below.",
-        "paypal": "Turn the enable switch on, paste Sandbox Client ID and Secret, then switch to Live for production. Checkout shows PayPal buttons on your site, with a popup to approve."
+        "stripe": "Verify checkout and webhooks in Test before switching to Live.",
+        "paypal": "Verify checkout and webhooks with a sandbox buyer before switching to Live."
       },
       "saveAll": "Save settings",
       "reload": "Reload",
@@ -1361,6 +1368,10 @@
       "sandboxKeys": "Sandbox credentials",
       "liveKeys": "Live credentials",
       "clientId": "Client ID",
+      "webhookUrl": "Webhook endpoint URL on the stable shop domain",
+      "webhookHint": "Add this URL to the matching app in PayPal Developer and subscribe to PAYMENT.CAPTURE.COMPLETED.",
+      "webhookId": "Webhook ID",
+      "webhookMissing": "Set {name} in Amplify Secrets",
       "clientSecret": "Client secret",
       "secretConfigured": "The matching Amplify secret is set",
       "secretMissing": "Set the matching PAYPAL_*_CLIENT_SECRET in Amplify secrets",
@@ -1368,8 +1379,8 @@
       "configuredOverwrite": "Already set; type a new value to replace it",
       "pasteSecret": "Paste client secret",
       "sandboxHint": "To try checkout in Sandbox, sign in on the PayPal popup with a sandbox buyer — never a real PayPal account. Create one under PayPal Developer → Sandbox → Accounts.",
-      "liveKeysRequired": "Live mode needs a live Client ID and Client secret",
-      "keysRequired": "Turn PayPal on only after the Client ID and Client secret for the current mode are set.",
+      "liveKeysRequired": "Run npm run setup:secrets to configure PayPal credentials for this mode.",
+      "keysRequired": "Run npm run setup:secrets to configure PayPal credentials for this mode.",
       "secretLooksLikeClientId": "That value looks like a Client ID. Paste the Secret from PayPal Developer → App → Secret (Show), never the Client ID.",
       "notReadyYet": "PayPal payment settings are still loading. Wait a moment, then try again.",
       "configKeys": {
@@ -1402,8 +1413,8 @@
       "pasteSecret": "Paste secret key",
       "pasteWebhook": "Paste webhook signing secret (whsec_…)",
       "testCardHint": "To try checkout in Test mode, pay with card 4242 4242 4242 4242 — any future expiry and any CVC. Never use a real card.",
-      "liveKeysRequired": "Live mode needs live publishable and secret keys",
-      "keysRequired": "Turn Stripe on only after the publishable and secret keys for the current mode are set.",
+      "liveKeysRequired": "Run npm run setup:secrets to configure Stripe credentials for this mode.",
+      "keysRequired": "Run npm run setup:secrets to configure Stripe credentials for this mode.",
       "invalidPublishableKey": "The publishable key must begin with {prefix}",
       "invalidSecretKey": "Secret key must start with {prefix}",
       "notReadyYet": "Stripe payment settings are still loading. Wait a moment, then try again.",
@@ -1628,7 +1639,7 @@
       "orderStatusEmailEnabled": "Enable order status emails",
       "orderStatusEmailStatuses": "Statuses that trigger email",
       "blogApi": "Blog Content API",
-      "blogApiHint": "Set BLOG_API_TOKEN on the server.",
+      "blogApiHint": "Set BLOG_API_TOKEN with npm run setup:secrets.",
       "blogApiNotConfigured": "Not configured",
       "blogApiTokenConfigured": "Configured",
       "pathOrUrl": "Path or URL",

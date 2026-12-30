@@ -1,9 +1,7 @@
 import {
-  TURNSTILE_PUBLIC_CONFIG_KEYS,
   mergeTurnstilePublicConfig,
   type TurnstilePublicConfig,
 } from "@/config/turnstile";
-import { fetchPublicConfig } from "@/lib/config/fetchPublicConfig";
 
 const CACHE_TTL_MS = 30_000;
 
@@ -22,8 +20,13 @@ export async function fetchTurnstileConfig(): Promise<TurnstilePublicConfig> {
   }
 
   try {
-    const values = await fetchPublicConfig(TURNSTILE_PUBLIC_CONFIG_KEYS);
-    cachedConfig = mergeTurnstilePublicConfig(values);
+    const response = await fetch(
+      "/api/gen3/checkout-config?provider=turnstile",
+      { cache: "no-store" },
+    );
+    if (!response.ok) throw new Error("Turnstile configuration unavailable");
+    const config: TurnstilePublicConfig = await response.json();
+    cachedConfig = config;
     cachedAt = now;
     return cachedConfig;
   } catch (error) {

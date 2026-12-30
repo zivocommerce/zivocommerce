@@ -1,6 +1,18 @@
 /** Client-safe names for runtime secret status. Values stay on the server. */
 
 export const RUNTIME_SECRET_CONFIG_KEYS = {
+  stripeTestPublishableKey: "payment.stripe.test.publishable_key",
+  stripeLivePublishableKey: "payment.stripe.live.publishable_key",
+  paypalTestClientId: "payment.paypal.test.client_id",
+  paypalLiveClientId: "payment.paypal.live.client_id",
+  turnstileSiteKey: "auth.turnstile.siteKey",
+  smtpHost: "email.smtpHost",
+  smtpPort: "email.smtpPort",
+  smtpUsername: "email.smtpUsername",
+  emailFromAddress: "email.fromAddress",
+  emailFromName: "email.fromName",
+  imapHost: "email.imap.host",
+  imapPort: "email.imap.port",
   stripeTestSecretKey: "payment.stripe.test.secret_key",
   stripeTestWebhookSecret: "payment.stripe.test.webhook_secret",
   stripeLiveSecretKey: "payment.stripe.live.secret_key",

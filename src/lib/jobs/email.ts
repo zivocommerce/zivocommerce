@@ -16,7 +16,7 @@ import {
   createGen3SmtpTransport,
   SMTP_EMAIL_ADDRESS,
 } from "@/lib/email/gen3Smtp.server";
-import { withSmtpPassword } from "@/lib/config/runtimeSecrets.server";
+import { withMailSettings } from "@/lib/config/runtimeSecrets.server";
 
 import { createTransport, type Transporter } from "nodemailer";
 import type { JobClient } from "./client";
@@ -74,7 +74,7 @@ export async function prepareMailer(
   }
   const settings = await client.rpc("get_gen3_smtp_config");
   if (settings.error) throw new Error("SMTP settings unavailable");
-  const config = withSmtpPassword(
+  const config = withMailSettings(
     (settings.data ?? {}) as Record<string, string>,
   );
   const address =

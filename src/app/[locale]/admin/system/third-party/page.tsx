@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { SecretHelp, SecretStatus } from "@/components/admin/SecretStatus";
 import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
@@ -48,6 +49,7 @@ const THIRD_PARTY_CONFIG_KEYS = [
   LIVE_CHAT_CONFIG_KEYS.enabled,
   TURNSTILE_CONFIG_KEYS.enabled,
   TURNSTILE_CONFIG_KEYS.siteKey,
+  TURNSTILE_CONFIG_KEYS.secret,
 ];
 
 export default function ThirdPartyServicesPage() {
@@ -59,11 +61,11 @@ export default function ThirdPartyServicesPage() {
   const [measurementId, setMeasurementId] = useState("");
   const [chatEnabled, setChatEnabled] = useState(false);
   const [turnstileEnabled, setTurnstileEnabled] = useState(false);
-  const [siteKey, setSiteKey] = useState("");
+  const [siteKeyConfigured, setSiteKeyConfigured] = useState(false);
   const [secretConfigured, setSecretConfigured] = useState(false);
   const [savedMeasurementId, setSavedMeasurementId] = useState("");
   const [savedTurnstileEnabled, setSavedTurnstileEnabled] = useState(false);
-  const [savedSiteKey, setSavedSiteKey] = useState("");
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -82,18 +84,17 @@ export default function ThirdPartyServicesPage() {
       const nextTurnstileEnabled = parseTurnstileEnabled(
         config.values[TURNSTILE_CONFIG_KEYS.enabled],
       );
-      const nextSiteKey =
-        config.values[TURNSTILE_CONFIG_KEYS.siteKey]?.trim() ?? "";
+      setSiteKeyConfigured(
+        Boolean(config.secrets[TURNSTILE_CONFIG_KEYS.siteKey]),
+      );
       setMeasurementId(nextMeasurementId);
       setChatEnabled(nextChatEnabled);
       setTurnstileEnabled(nextTurnstileEnabled);
-      setSiteKey(nextSiteKey);
       setSecretConfigured(
         Boolean(config.secrets[TURNSTILE_CONFIG_KEYS.secret]),
       );
       setSavedMeasurementId(nextMeasurementId);
       setSavedTurnstileEnabled(nextTurnstileEnabled);
-      setSavedSiteKey(nextSiteKey);
       setLoaded(true);
     } catch (err) {
       console.error(err);
@@ -117,8 +118,7 @@ export default function ThirdPartyServicesPage() {
       return;
     }
 
-    const nextSiteKey = siteKey.trim();
-    if (turnstileEnabled && !nextSiteKey) {
+    if (turnstileEnabled && !siteKeyConfigured) {
       setError(t("system.turnstile.siteKeyRequired"));
       return;
     }
@@ -143,14 +143,11 @@ export default function ThirdPartyServicesPage() {
           key: TURNSTILE_CONFIG_KEYS.enabled,
           value: turnstileEnabled ? "true" : "false",
         },
-        { key: TURNSTILE_CONFIG_KEYS.siteKey, value: nextSiteKey },
       ]);
 
       setMeasurementId(gaValidation.measurementId);
-      setSiteKey(nextSiteKey);
       setSavedMeasurementId(gaValidation.measurementId);
       setSavedTurnstileEnabled(turnstileEnabled);
-      setSavedSiteKey(nextSiteKey);
       invalidateGoogleAnalyticsConfigCache();
       invalidateLiveChatConfigCache();
       invalidateTurnstileConfigCache();
@@ -169,7 +166,7 @@ export default function ThirdPartyServicesPage() {
 
   const gaConfigured = Boolean(savedMeasurementId.trim());
   const turnstileConfigured =
-    savedTurnstileEnabled && Boolean(savedSiteKey.trim()) && secretConfigured;
+    savedTurnstileEnabled && siteKeyConfigured && secretConfigured;
   const pathSeparator = locale === "zh" ? "、" : ", ";
 
   return (
@@ -205,7 +202,7 @@ export default function ThirdPartyServicesPage() {
       {loading ? (
         <AdminLoading variant="section" />
       ) : loaded ? (
-        <>
+        <div className="admin-form">
           <AdminFormSection
             title={t("system.googleAnalytics.title")}
             titleHint={t("system.googleAnalytics.behaviorNote")}
@@ -277,21 +274,15 @@ export default function ThirdPartyServicesPage() {
                 ? t("system.turnstile.enabledHint")
                 : t("system.turnstile.disabledHint")}
             </Typography>
-            <TextField
-              label={t("system.turnstile.siteKey")}
-              fullWidth
-              value={siteKey}
-              disabled={saving}
-              onChange={(event) => setSiteKey(event.target.value)}
-              helperText={t("system.turnstile.siteKeyHelper")}
-              slotProps={{ htmlInput: { spellCheck: false } }}
+            <SecretHelp />
+            <SecretStatus
+              name="turnstileSiteKey"
+              configured={siteKeyConfigured}
             />
-            <Typography variant="body2" color="text.secondary">
-              {t("system.turnstile.secret")}:{" "}
-              {secretConfigured
-                ? t("system.turnstile.secretConfigured")
-                : t("system.turnstile.secretMissing")}
-            </Typography>
+            <SecretStatus
+              name="turnstileSecret"
+              configured={secretConfigured}
+            />
             <Typography variant="caption" color="text.secondary">
               {turnstileConfigured
                 ? t("system.turnstile.usingCustomConfig")
@@ -310,7 +301,7 @@ export default function ThirdPartyServicesPage() {
                 : t("system.thirdParty.saveSettings")}
             </Button>
           </AdminFormActions>
-        </>
+        </div>
       ) : null}
     </AdminPage>
   );

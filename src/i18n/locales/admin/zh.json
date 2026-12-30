@@ -148,7 +148,7 @@
     "inboxIntro": "同步进来的邮件里，还有 {count} 封未读。",
     "syncInbox": "同步新邮件",
     "inboxHistoryHint": "进入收件箱会先列出已经同步过的邮件。点「同步新邮件」才会从本店邮箱拉取新信，单次上限 25 封。",
-    "inboxImapDisabledHint": "要手动拉取新邮件，请先到「邮件设置」打开 IMAP，并填好主机与端口。",
+    "inboxImapDisabledHint": "运行 npm run setup:secrets 配置 IMAP，并在邮件设置中开启收件同步。",
     "goToImapSettings": "去邮件设置",
     "outboxIntro": "后台发出的邮件，以及订单相关事务邮件的记录。",
     "recipientUserOptional": "选择客户（可选）",
@@ -163,9 +163,9 @@
     "sending": "发送中…",
     "sendSuccess": "邮件已发送",
     "sendFailed": "发送失败",
-    "notConfigured": "发信还没配好。请先到系统管理里的「邮件设置」填发件邮箱和 SMTP。",
+    "notConfigured": "请先运行 npm run setup:secrets 配置发信邮箱。",
     "syncFailed": "这次没能拉取新邮件。请先核对邮件设置。",
-    "smtpAuthHint": "邮箱认证未通过。请改用 SMTP 密码或应用专用密码，不要填网页邮箱的登录密码；在「邮件设置」里保存后再试一次。",
+    "smtpAuthHint": "邮箱认证失败。请通过 npm run setup:secrets 更新 SMTP 账号和应用专用密码。",
     "empty": "暂无邮件",
     "loadFailed": "加载邮件失败",
     "loadMessageFailed": "无法加载这封邮件",
@@ -524,7 +524,7 @@
       },
       "items": {
         "siteUrl": "填上对外使用的店铺 URL（不要继续用演示或占位域名）。",
-        "customerEmail": "到邮件设置里配好给顾客的邮件（发件地址和 SMTP）。"
+        "customerEmail": "请运行 npm run setup:secrets 配置 SMTP 账号和发件地址。"
       }
     },
     "todo": "待办事项",
@@ -1181,7 +1181,7 @@
       "installedNote": "这次部署已经装上：{locales}",
       "defaultLocale": "默认语言（必开）",
       "saveSettings": "保存设置",
-      "usingCustomConfig": "已使用后台配置",
+      "usingCustomConfig": "已启用人机验证",
       "usingDefaults": "使用默认语言",
       "loadFailed": "语言配置没加载出来，请刷新后再试",
       "saveSuccess": "已经保存。后台语言标签马上会更新；店面和 sitemap 通常 30 秒内生效",
@@ -1212,6 +1212,13 @@
       "notConfigured": "还没配置；店面不会加载 Google Analytics",
       "invalidId": "测量 ID 不对，请用 GA4 格式：G-XXXXXXXXXX"
     },
+    "credentials": {
+      "configured": "已配置",
+      "missing": "未配置",
+      "optional": "可选",
+      "failed": "无法读取配置状态，请重新加载。",
+      "help": "在项目根目录运行 npm run setup:secrets 配置凭证并部署。此处仅显示配置状态。"
+    },
     "turnstile": {
       "title": "人机验证",
       "intro": "接入 Cloudflare Turnstile，用来挡住批量下单和滥发订单邮件。",
@@ -1226,7 +1233,7 @@
       "secretMissing": "请在 Amplify secrets 里设置 TURNSTILE_SECRET",
       "secretKeep": "密钥放在 Amplify secrets 里，这里不会显示原文。",
       "secretFirst": "用 aws amplifygen3 var set 设置 TURNSTILE_SECRET。",
-      "siteKeyRequired": "要打开验证，请先填 Site Key。",
+      "siteKeyRequired": "请先用 npm run setup:secrets 设置 TURNSTILE_SITE_KEY。",
       "secretRequired": "要打开验证，请先设置 TURNSTILE_SECRET。",
       "usingCustomConfig": "已使用后台配置",
       "notConfigured": "还没配好，匿名结账目前不要求人机验证。"
@@ -1300,7 +1307,7 @@
     },
     "emailSettings": {
       "title": "邮件设置",
-      "intro": "配置发件人、SMTP 发信、IMAP 收信同步，以及订单状态通知邮件。",
+      "intro": "查看邮箱配置，管理 IMAP 同步和订单通知。",
       "tabs": {
         "sender": "发件人",
         "smtp": "SMTP",
@@ -1309,11 +1316,11 @@
       },
       "saveAll": "保存设置",
       "reload": "重新加载",
-      "saveHint": "只会写入改过的项。SMTP 密码从 SMTP_PASSWORD 读取。",
+      "saveHint": "保存收件和订单通知设置。发件凭证通过 npm run setup:secrets 管理。",
       "authNotice": "注册验证和密码重置由 AWS Amplify Gen 3 单独发出，不受下面这些设置影响。同一 AWS 账号、同一区域的后端共用默认发件额度，每天大约 100 封。",
       "testEmail": "写一封测试邮件",
-      "smtpIncomplete": "请把 SMTP 服务器、端口（1–65535）、用户名和密码补齐，或者先关掉订单邮件再保存。",
-      "senderRequired": "请填一个有效的发件邮箱。如果 SMTP 用户名本身就是邮箱，发件邮箱可以空着。",
+      "smtpIncomplete": "请通过 npm run setup:secrets 补齐 SMTP 配置，或先关闭订单通知。",
+      "senderRequired": "请通过 npm run setup:secrets 设置有效的 EMAIL_FROM_ADDRESS，或使用邮箱地址作为 SMTP 用户名。",
       "statusRequired": "请至少勾选一个订单状态，或者关掉订单邮件。",
       "smtpPasswordHint": "把 SMTP 密码或应用专用密码设到 SMTP_PASSWORD，不要用网页邮箱的登录密码。",
       "smtpPasswordMissing": "请在 Amplify secrets 里设置 SMTP_PASSWORD",
@@ -1332,8 +1339,8 @@
       },
       "sectionHints": {
         "mock": "打开开关后，结账会出现「模拟支付」，点一下就标成已付款。只适合自己测，上线前请关掉。",
-        "stripe": "先打开启用开关，再填测试密钥（pk_test_ / sk_test_）。结账页会嵌入银行卡表单。正式收款时再切到正式模式并填 live 密钥。Webhook 地址见下方。",
-        "paypal": "先打开启用开关，到 PayPal Developer 建沙盒应用并填 Client ID/Secret；结账页会显示 PayPal 按钮（弹窗确认）。正式上线再切到正式模式。"
+        "stripe": "先用测试模式验证支付和 Webhook，再切换到正式模式。",
+        "paypal": "先使用沙盒买家账号验证支付和 Webhook，再切换到正式模式。"
       },
       "saveAll": "保存设置",
       "reload": "重新加载",
@@ -1361,6 +1368,10 @@
       "sandboxKeys": "沙盒凭证",
       "liveKeys": "正式凭证",
       "clientId": "Client ID",
+      "webhookUrl": "Webhook 端点 URL（用商城域名，保持稳定）",
+      "webhookHint": "在 PayPal Developer 的对应应用中添加此地址，并订阅 PAYMENT.CAPTURE.COMPLETED 事件。",
+      "webhookId": "Webhook ID",
+      "webhookMissing": "请在 Amplify Secrets 中设置 {name}",
       "clientSecret": "Client secret",
       "secretConfigured": "对应的 Amplify secret 已设置",
       "secretMissing": "请在 Amplify secrets 里设置对应的 PAYPAL_*_CLIENT_SECRET",
@@ -1368,8 +1379,8 @@
       "configuredOverwrite": "已经配过，填入新密钥就会覆盖",
       "pasteSecret": "把 client secret 贴进来",
       "sandboxHint": "沙盒模式下把结账走一遍：弹出的 PayPal 请用沙盒买家账号登录，不要用真实 PayPal。账号在 PayPal Developer → Sandbox → Accounts 创建。",
-      "liveKeysRequired": "正式模式必须填写 Live Client ID 与 Client secret",
-      "keysRequired": "要启用 PayPal，请先填当前模式的 Client ID 与 Client secret。",
+      "liveKeysRequired": "请用 npm run setup:secrets 配置 PayPal 当前模式所需的凭证。",
+      "keysRequired": "请用 npm run setup:secrets 配置 PayPal 当前模式所需的凭证。",
       "secretLooksLikeClientId": "这一栏看起来像 Client ID。请到 PayPal Developer → 应用 → Secret（Show）复制密钥，不要再贴 Client ID。",
       "notReadyYet": "PayPal 支付设置还在加载，请稍后再试。",
       "configKeys": {
@@ -1402,8 +1413,8 @@
       "pasteSecret": "粘贴 secret key",
       "pasteWebhook": "把 webhook signing secret（whsec_…）贴进来",
       "testCardHint": "测试模式下把结账走一遍：卡号填 4242 4242 4242 4242，有效期填任意未来日期，CVC 填任意 3 位。不要用真实银行卡。",
-      "liveKeysRequired": "正式模式必须填写 live publishable 与 secret key",
-      "keysRequired": "要启用 Stripe，请先填当前模式的 Publishable key 与 Secret key。",
+      "liveKeysRequired": "请用 npm run setup:secrets 配置 Stripe 当前模式所需的凭证。",
+      "keysRequired": "请用 npm run setup:secrets 配置 Stripe 当前模式所需的凭证。",
       "invalidPublishableKey": "Publishable key 必须以 {prefix} 开头",
       "invalidSecretKey": "Secret key 必须以 {prefix} 开头",
       "notReadyYet": "Stripe 支付设置还在加载，请稍后再试。",
@@ -1628,7 +1639,7 @@
       "orderStatusEmailEnabled": "启用订单状态邮件",
       "orderStatusEmailStatuses": "触发邮件的状态",
       "blogApi": "日志内容接口 Blog Content API",
-      "blogApiHint": "请在服务端配置 BLOG_API_TOKEN。",
+      "blogApiHint": "运行 npm run setup:secrets 设置 BLOG_API_TOKEN。",
       "blogApiNotConfigured": "未配置",
       "blogApiTokenConfigured": "已配置",
       "pathOrUrl": "路径或 URL",

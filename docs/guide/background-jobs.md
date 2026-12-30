@@ -51,7 +51,7 @@ sam build --template-file infra/jobs/template.yaml
 
 ## Deploy or upgrade the jobs stack
 
-The [full installer](deployment.md#configuration) handles both workers. For a manual SAM update, apply the backend migrations first, including `has_pending_gen3_order_email`. Use the existing stack name for that environment and verify the backend URL and branch ARN belong together in the same account and region.
+The [full installer](deployment.md#configuration) handles both workers. Use [credential setup](deployment.md#configure-credentials) for SMTP changes. It updates both Amplify and the worker. For a manual SAM update, apply the backend migrations first, including `has_pending_gen3_order_email`. Use the existing stack name for that environment and verify the backend URL and branch ARN belong together in the same account and region.
 
 The following example **disables both schedules**, including on an existing stack. Review the change set before confirming.
 
@@ -60,7 +60,6 @@ sam deploy --template-file .aws-sam/build/template.yaml \
   --stack-name "$JOBS_STACK" --resolve-s3 --capabilities CAPABILITY_IAM \
   --confirm-changeset --parameter-overrides \
   BackendUrl="$BACKEND_URL" BranchArn="$BRANCH_ARN" \
-  SmtpPassword="$SMTP_PASSWORD" \
   ScheduleState=DISABLED StatsScheduleState=DISABLED
 ```
 

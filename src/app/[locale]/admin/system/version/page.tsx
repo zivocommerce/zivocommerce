@@ -492,7 +492,7 @@ export default function SiteSettingsPage() {
       {loading ? (
         <AdminLoading variant="section" />
       ) : (
-        <>
+        <div className="admin-form">
           <SettingsSection title={t("system.version.basicInfo")}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <TextField
@@ -652,7 +652,7 @@ export default function SiteSettingsPage() {
               {t("system.version.saveAllHint")}
             </Typography>
           </AdminFormActions>
-        </>
+        </div>
       )}
     </AdminPage>
   );

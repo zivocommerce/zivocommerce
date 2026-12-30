@@ -111,9 +111,8 @@ export function isCustomerEmailConfigured(settings: {
 
 /** Soft checks for Admin dashboard — never blocks storefront checkout. */
 export function evaluateSiteSetupWarnings(
-  settings: Pick<SiteSettings, "url" | "emailFromAddress"> & {
-    smtpHost: string;
-  },
+  settings: Pick<SiteSettings, "url"> &
+    ({ emailReady: boolean } | { emailFromAddress: string; smtpHost: string }),
   context: SiteSetupWarningContext = {},
 ): SiteSetupWarning[] {
   const warnings: SiteSetupWarning[] = [];
@@ -124,7 +123,11 @@ export function evaluateSiteSetupWarnings(
     warnings.push({ id: "siteUrl" });
   }
 
-  if (!isCustomerEmailConfigured(settings)) {
+  if (
+    !("emailReady" in settings
+      ? settings.emailReady
+      : isCustomerEmailConfigured(settings))
+  ) {
     warnings.push({ id: "customerEmail" });
   }
 

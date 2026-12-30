@@ -1,22 +1,14 @@
 /** Runtime secrets from Amplify Gen 3 / process.env. Never expose values to the browser. */
 
-import type { RuntimeSecretName } from "@/lib/config/runtimeSecretFlags";
+import secretNames from "@/config/secretNames.json";
+import {
+  RUNTIME_SECRET_CONFIG_KEYS,
+  type RuntimeSecretName,
+} from "./runtimeSecretFlags";
 
 export type { RuntimeSecretName };
-
-export const RUNTIME_SECRET_ENV = {
-  stripeTestSecretKey: "STRIPE_TEST_SECRET_KEY",
-  stripeTestWebhookSecret: "STRIPE_TEST_WEBHOOK_SECRET",
-  stripeLiveSecretKey: "STRIPE_LIVE_SECRET_KEY",
-  stripeLiveWebhookSecret: "STRIPE_LIVE_WEBHOOK_SECRET",
-  paypalTestClientSecret: "PAYPAL_TEST_CLIENT_SECRET",
-  paypalLiveClientSecret: "PAYPAL_LIVE_CLIENT_SECRET",
-  paypalTestWebhookId: "PAYPAL_TEST_WEBHOOK_ID",
-  paypalLiveWebhookId: "PAYPAL_LIVE_WEBHOOK_ID",
-  turnstileSecret: "TURNSTILE_SECRET",
-  blogApiToken: "BLOG_API_TOKEN",
-  smtpPassword: "SMTP_PASSWORD",
-} as const;
+export const RUNTIME_SECRET_ENV: Record<RuntimeSecretName, string> =
+  secretNames;
 
 function readEnv(name: string): string | null {
   const value = process.env[name]?.trim();
@@ -28,27 +20,12 @@ export function readRuntimeSecret(name: RuntimeSecretName): string | null {
 }
 
 export function runtimeSecretConfigured(): Record<RuntimeSecretName, boolean> {
-  return {
-    stripeTestSecretKey: Boolean(readRuntimeSecret("stripeTestSecretKey")),
-    stripeTestWebhookSecret: Boolean(
-      readRuntimeSecret("stripeTestWebhookSecret"),
-    ),
-    stripeLiveSecretKey: Boolean(readRuntimeSecret("stripeLiveSecretKey")),
-    stripeLiveWebhookSecret: Boolean(
-      readRuntimeSecret("stripeLiveWebhookSecret"),
-    ),
-    paypalTestClientSecret: Boolean(
-      readRuntimeSecret("paypalTestClientSecret"),
-    ),
-    paypalLiveClientSecret: Boolean(
-      readRuntimeSecret("paypalLiveClientSecret"),
-    ),
-    paypalTestWebhookId: Boolean(readRuntimeSecret("paypalTestWebhookId")),
-    paypalLiveWebhookId: Boolean(readRuntimeSecret("paypalLiveWebhookId")),
-    turnstileSecret: Boolean(readRuntimeSecret("turnstileSecret")),
-    blogApiToken: Boolean(readRuntimeSecret("blogApiToken")),
-    smtpPassword: Boolean(readRuntimeSecret("smtpPassword")),
-  };
+  return Object.fromEntries(
+    (Object.keys(RUNTIME_SECRET_ENV) as RuntimeSecretName[]).map((name) => [
+      name,
+      Boolean(readRuntimeSecret(name)),
+    ]),
+  ) as Record<RuntimeSecretName, boolean>;
 }
 
 export function stripeRuntimeSecrets(mode: string | undefined) {
@@ -75,9 +52,20 @@ export function paypalRuntimeSecrets(mode: string | undefined) {
   };
 }
 
-export function withSmtpPassword(
-  config: Record<string, string>,
-): Record<string, string> {
-  const password = readRuntimeSecret("smtpPassword");
-  return password ? { ...config, "email.smtpPassword": password } : config;
+export function withMailSettings(config: Record<string, string>) {
+  const result = { ...config };
+  for (const name of [
+    "smtpHost",
+    "smtpPort",
+    "smtpUsername",
+    "smtpPassword",
+    "emailFromAddress",
+    "emailFromName",
+    "imapHost",
+    "imapPort",
+  ] as const) {
+    const value = readRuntimeSecret(name);
+    if (value) result[RUNTIME_SECRET_CONFIG_KEYS[name]] = value;
+  }
+  return result;
 }

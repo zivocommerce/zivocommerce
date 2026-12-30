@@ -16,9 +16,10 @@ export function resolvePaymentWebhookOrigin(
   return browserOrigin ?? "";
 }
 
-export function buildStripeWebhookUrl(
+export function buildPaymentWebhookUrl(
+  provider: "stripe" | "paypal",
   origin: string | null | undefined,
 ): string {
   const base = origin?.trim().replace(/\/$/, "") ?? "";
-  return base + "/api/gen3/payments/stripe/webhook";
+  return base + `/api/gen3/payments/${provider}/webhook`;
 }

@@ -20,6 +20,7 @@ import { inspectJobs, buildJobs, branchInfo, deployJobs } from "./jobs.mjs";
 const { values: flags } = parseArgs({
   options: {
     check: { type: "boolean" },
+    secrets: { type: "boolean" },
     yes: { type: "boolean" },
     env: { type: "string" },
     only: { type: "string" },
@@ -153,6 +154,7 @@ async function main() {
   const configured = existsSync(configPath);
   const setup =
     !configured &&
+    !flags.secrets &&
     !flags.check &&
     !flags.only &&
     !flags.yes &&
@@ -213,8 +215,12 @@ async function main() {
   const target = ["--app", name, "--env", env];
   const apply = !flags.check;
   const ctx = { config, name, env, region, account, target, apply };
-  const web = flags.only !== "jobs",
-    jobs = flags.only !== "web";
+  if (flags.secrets)
+    check(
+      !flags.yes && !flags.only,
+      "Use --env or --check with setup:secrets.",
+    );
+  const web = flags.only !== "jobs";
   const app = single(
     (await aws("amplifygen3", "app", "list")).apps,
     (a) => a.AppName === name,
@@ -257,12 +263,35 @@ async function main() {
       site: info.Url === "-" ? null : new URL(info.Url).origin,
     };
   };
+  if (flags.secrets)
+    check(app, "Deploy the app once before configuring secrets.");
+  let snapshot = app ? await inspect() : null;
   const domainStep = web && (await planDomain(ctx, app));
   if (domainStep)
     config.extraOrigins = [
       ...new Set([...(config.extraOrigins ?? []), "https://" + config.domain]),
     ];
-  let snapshot = app ? await inspect() : null;
+  let changes;
+  if (flags.secrets) {
+    const { printStatus, collectSecrets } = await import("./secrets.mjs");
+    printStatus(snapshot.vars);
+    if (flags.check) return;
+    changes = await collectSecrets(snapshot.vars);
+    if (!changes) {
+      console.log("No changes made.");
+      return;
+    }
+    const mail = Object.keys(changes).some((k) =>
+      /^(SMTP_|EMAIL_FROM_)/.test(k),
+    );
+    flags.only = mail ? undefined : "web";
+    console.log("Update secrets:", Object.keys(changes).join(", "));
+    if (mail)
+      console.log(
+        "SMTP and sender changes will also update the scheduled order worker.",
+      );
+  }
+  const jobs = flags.only !== "web";
   let branch = snapshot?.info.AppliedBackendConfig?.BranchName
     ? await branchInfo(ctx)
     : null;
@@ -297,7 +326,11 @@ async function main() {
     try {
       check(
         (await rl.question(
-          (setup ? "Save " + configPath + " and deploy " : "Deploy ") +
+          (changes
+            ? "Save listed secrets and deploy "
+            : setup
+              ? "Save " + configPath + " and deploy "
+              : "Deploy ") +
             (flags.only ?? "all") +
             " to " +
             account +
@@ -329,6 +362,15 @@ async function main() {
   if (jobs) {
     step("Building and validating scheduled jobs");
     await buildJobs();
+  }
+  if (changes) {
+    const { saveSecrets } = await import("./secrets.mjs");
+    await saveSecrets(target, changes);
+    snapshot = await inspect();
+    check(
+      Object.keys(changes).every((k) => snapshot.vars[k]?.Type === "SENSITIVE"),
+      "Secret verification incomplete. Check status before deploying.",
+    );
   }
   if (!app) {
     step("Creating Amplify app");
@@ -375,7 +417,7 @@ async function main() {
       JSON.stringify(plan) === JSON.stringify(latest),
       "Job settings changed during deployment",
     );
-    await deployJobs(ctx, latest, branch);
+    await deployJobs(ctx, latest, branch, changes);
   }
   if (domainStep) {
     step("Configuring custom domain and checking DNS instructions");

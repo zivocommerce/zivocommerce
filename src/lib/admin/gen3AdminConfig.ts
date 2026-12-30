@@ -21,6 +21,10 @@ export async function getGen3AdminConfig(
   if (error) throw new Error(error.message, { cause: error });
   const payload = data as Gen3AdminConfig;
   const secrets = runtimeSecretsByConfigKey(flags);
+  // Keep existing installations usable until public identifiers are migrated.
+  for (const key of Object.keys(secrets)) {
+    if (payload.values[key]?.trim()) secrets[key] = true;
+  }
   return {
     values: payload?.values ?? {},
     secrets: keys

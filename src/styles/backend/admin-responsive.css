@@ -1,10 +1,13 @@
 /* ─── Responsive ───────────────────────────────────────────── */
 
 @media (max-width: 1099px) {
+  .admin-form,
   .admin-form-section,
-  .admin-form-page-actions {
+  .admin-form-page-actions,
+  .admin-form > .admin-form-section,
+  .admin-form > .admin-form-page-actions {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 12px;
   }
 
   .admin-form-page-actions-row {
@@ -21,7 +24,6 @@
   .admin-dashboard .admin-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
 }
 
 @media (max-width: 767px) {
@@ -75,18 +77,19 @@
     display: inline;
   }
 
+  .admin-form,
   .admin-form-section,
-  .admin-form-page-actions {
+  .admin-form-page-actions,
+  .admin-form > .admin-form-section,
+  .admin-form > .admin-form-page-actions {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 12px;
   }
 
   .admin-form-page-actions-row {
     grid-column: 1;
   }
 }
-
-
 
 @media (max-width: 580px) {
   .admin-topbar-date {

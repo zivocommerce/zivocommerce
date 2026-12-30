@@ -4,6 +4,7 @@ import {
   loadPayableOrder,
   payableOrderResponse,
 } from "@/lib/commerce/loadPayableOrder.server";
+import { checkoutReturnUrl } from "@/lib/payment/checkoutReturnUrl.server";
 import { readPaymentRuntime } from "@/lib/commerce/gen3PaymentRuntime.server";
 import { recordGen3CapturedPayment } from "@/lib/commerce/gen3Payments.server";
 
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
       runtime.clientId,
       runtime.clientSecret,
     );
+    const redirect = await checkoutReturnUrl(request);
     const created = await fetch(`${base}/v2/checkout/orders`, {
       method: "POST",
       headers: {
@@ -71,10 +73,10 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         intent: "CAPTURE",
-        application_context: process.env.GEN3_CHECKOUT_RETURN_URL
+        application_context: redirect
           ? {
-              return_url: process.env.GEN3_CHECKOUT_RETURN_URL,
-              cancel_url: process.env.GEN3_CHECKOUT_RETURN_URL,
+              return_url: redirect,
+              cancel_url: redirect,
             }
           : undefined,
         purchase_units: [

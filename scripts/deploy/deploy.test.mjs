@@ -1,4 +1,5 @@
 import test from "node:test";
+import { matchesDomainTarget } from "./domain.mjs";
 import assert from "node:assert/strict";
 import { jobOverrides, jobSettings } from "./jobs.mjs";
 import { findDistribution } from "./media.mjs";
@@ -128,6 +129,52 @@ test("CLI fresh install and rerun against simulated AWS, with no live credential
   assert.ok(summary.includes("Setup: https://store/setup"));
   assert.ok(!summary.includes(env.ZIVOCOMMERCE_SETUP_SECRET));
   assert.deepEqual(state().writes.slice(beforeJobs), ["sam-deploy"]);
+  // Exercise the interactive credential workflow against the simulated deployment.
+  const terminal = join(dir, "answers.cjs");
+  writeFileSync(
+    terminal,
+    `
+    for (const stream of [process.stdin,process.stdout]) Object.defineProperty(stream,"isTTY",{value:true});
+    const answers = JSON.parse(process.env.ANSWERS);
+    require("node:readline/promises").Interface.prototype.question = async function() {
+      return answers.shift();
+    };
+  `,
+  );
+  const configure = (confirm) =>
+    spawnSync(
+      process.execPath,
+      ["--require", terminal, script, "--secrets", "--env", "preview"],
+      {
+        cwd: dir,
+        encoding: "utf8",
+        timeout: 20000,
+        env: {
+          ...env,
+          ANSWERS: JSON.stringify([
+            "1,8",
+            "pk_test_dummy",
+            "sk_test_dummy",
+            "",
+            "token-dummy",
+            confirm,
+          ]),
+        },
+      },
+    );
+  const beforeSecrets = state().writes.length;
+  assert.match(run("--secrets", "--check"), /STRIPE_TEST_PUBLISHABLE_KEY/);
+  assert.notEqual(configure("n").status, 0);
+  assert.equal(state().writes.length, beforeSecrets);
+  const configured = configure("y");
+  assert.equal(configured.status, 0, configured.stderr);
+  assert.doesNotMatch(configured.stdout + configured.stderr, /dummy/);
+  assert.deepEqual(state().writes.slice(beforeSecrets), [
+    "secret",
+    "secret",
+    "secret",
+    "deploy",
+  ]);
   const config = join(dir, "zivocommerce.deploy.json");
   writeFileSync(
     config,
@@ -203,7 +250,14 @@ function fake() {
         r = { domains: s.domain ? [s.domain] : [] };
         break;
       case "domain add":
-        s.domain = { DomainName: args[0], EnvironmentName: val("--env") };
+        s.domain = {
+          DomainName: args[0],
+          Routing: {
+            alias: {
+              AliasArn: arn + "/environment/" + envName + "/alias/" + envName,
+            },
+          },
+        };
         write("domain-add");
         break;
       case "domain get":
@@ -448,17 +502,33 @@ test("Amplify 243 shows a scoped read-only check without forwarding other option
   assert.equal(deploymentHint("npm", args, 243), "");
 });
 
-test("SAM omits empty SMTP overrides and keeps configured passwords", () => {
+test("SAM arguments contain only non-secret parameters", () => {
   const branch = { Backend: { Url: "https://example.org" }, BranchArn: "arn" };
-  const settings = jobSettings(null, null, "preview", {});
-  for (const password of [undefined, ""]) {
-    const args = jobOverrides(branch, settings, password);
-    assert.ok(!args.some((arg) => arg.startsWith("SmtpPassword=")));
-    assert.ok(args.includes("ScheduleState=DISABLED"));
-  }
-  assert.ok(
-    jobOverrides(branch, settings, "test value").includes(
-      'SmtpPassword="test value"',
+  const args = jobOverrides(branch, jobSettings(null, null, "preview", {}));
+  assert.ok(!args.some((arg) => arg.startsWith("SmtpPassword=")));
+  assert.ok(args.includes("ScheduleState=DISABLED"));
+});
+
+test("custom domains must route to the selected Amplify app and environment", () => {
+  const app = "arn:aws:amplifygen3:us-east-1:111111111111:app/example";
+  const prod = {
+    Routing: {
+      alias: { AliasArn: app + "/environment/production/alias/production" },
+    },
+  };
+  assert.equal(matchesDomainTarget(prod, app, "production"), true);
+  assert.equal(matchesDomainTarget(prod, app, "preview"), false);
+  assert.equal(matchesDomainTarget(prod, app + "-other", "production"), false);
+  assert.equal(
+    matchesDomainTarget(
+      { Routing: {}, EnvironmentName: "production" },
+      app,
+      "production",
     ),
+    false,
+  );
+  assert.equal(
+    matchesDomainTarget({ EnvironmentName: "preview" }, app, "preview"),
+    true,
   );
 });
