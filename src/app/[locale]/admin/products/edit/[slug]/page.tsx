@@ -33,7 +33,8 @@ import { fromDatetimeLocal, toDatetimeLocal } from "@/lib/admin/datetimeLocal";
 import AdminPage from "@/components/admin/AdminPage";
 import AdminLoading from "@/components/admin/AdminLoading";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { Box, Button, Alert, CircularProgress } from "@mui/material";
+import { Box, Button, CircularProgress } from "@mui/material";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 import { useAdminMissingFields } from "@/components/admin/AdminValidationDialog";
 import AdminAccordionSection from "@/components/admin/AdminAccordionSection";
@@ -110,7 +111,10 @@ export default function EditProduct() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [messageSuccess, setMessageSuccess] = useState(false);
+  const [messageStatus, setMessageStatus] = useState<
+    "loadError" | "saveError" | "success"
+  >("saveError");
+  const messageSuccess = messageStatus === "success";
   const { setMissingFields, missingFieldsDialog } = useAdminMissingFields();
 
   const loadProduct = useCallback(async () => {
@@ -289,8 +293,8 @@ export default function EditProduct() {
       }
     } catch (error) {
       console.error("Failed to load product:", error);
+      setMessageStatus("loadError");
       setMessage(t("products.loadFailed"));
-      setMessageSuccess(false);
     } finally {
       setLoading(false);
     }
@@ -322,7 +326,7 @@ export default function EditProduct() {
     if (messageSuccess) return;
     if (!hasVariants && variants.length > 1) {
       setMessage(t("products.singleVariantExtraRows"));
-      setMessageSuccess(false);
+      setMessageStatus("saveError");
       return;
     }
     const variantsToSave = hasVariants ? variants : variants.slice(0, 1);
@@ -364,7 +368,7 @@ export default function EditProduct() {
 
     if (slug !== productSlug) {
       setMessage(t("products.slugImmutable"));
-      setMessageSuccess(false);
+      setMessageStatus("saveError");
       return;
     }
 
@@ -383,7 +387,7 @@ export default function EditProduct() {
       } catch (error) {
         console.error("Failed to parse product specifications:", error);
         setMessage(t("products.updateFailed"));
-        setMessageSuccess(false);
+        setMessageStatus("saveError");
         return;
       }
       // Persist storage keys (not full CDN URLs), same as blog rich text
@@ -421,7 +425,7 @@ export default function EditProduct() {
         );
       } catch {
         setMessage(t("products.invalidCommissionRate"));
-        setMessageSuccess(false);
+        setMessageStatus("saveError");
         return;
       }
 
@@ -497,20 +501,20 @@ export default function EditProduct() {
         setMessage(
           `${t("products.updateFailed")}${
             saveResult.message
-              ? ` (${saveResult.code}: ${saveResult.message})`
+              ? ` (${saveResult.code ? saveResult.code + ": " : ""}${saveResult.message})`
               : ""
           }`,
         );
-        setMessageSuccess(false);
+        setMessageStatus("saveError");
         return;
       }
 
       setMessage(t("products.updateSuccess"));
-      setMessageSuccess(true);
+      setMessageStatus("success");
     } catch (error) {
       console.error("Failed to update product:", error);
       setMessage(t("products.updateFailed"));
-      setMessageSuccess(false);
+      setMessageStatus("saveError");
     } finally {
       setSaving(false);
       completeNavigationProgress();
@@ -548,9 +552,15 @@ export default function EditProduct() {
       />
 
       {message && !messageSuccess && (
-        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-          {message}
-        </Alert>
+        <AdminErrorDialog
+          title={
+            messageStatus === "loadError"
+              ? t("common.loadFailed")
+              : t("common.saveFailed")
+          }
+          message={message}
+          onClose={() => setMessage("")}
+        />
       )}
 
       <Box

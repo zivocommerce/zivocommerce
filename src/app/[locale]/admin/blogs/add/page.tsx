@@ -27,7 +27,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   MenuItem,
   FormControlLabel,
   Switch,
@@ -49,6 +48,7 @@ import {
 import AdminPage from "@/components/admin/AdminPage";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminFormSection from "@/components/admin/AdminFormSection";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 import { useAdminMissingFields } from "@/components/admin/AdminValidationDialog";
 import AdminBlogContentEditor from "@/components/admin/AdminBlogContentEditor";
@@ -213,9 +213,11 @@ export default function AddBlog() {
 
       <>
         {message && !messageSuccess && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-            {message}
-          </Alert>
+          <AdminErrorDialog
+            title={t("common.saveFailed")}
+            message={message}
+            onClose={() => setMessage("")}
+          />
         )}
 
         <Box

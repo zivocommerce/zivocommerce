@@ -29,7 +29,8 @@ import { stripLocalizedRichTextImages } from "@/lib/admin/richTextImageUrls";
 
 import AdminPage from "@/components/admin/AdminPage";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { Box, Button, Alert, CircularProgress } from "@mui/material";
+import { Box, Button, CircularProgress } from "@mui/material";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 import { useAdminMissingFields } from "@/components/admin/AdminValidationDialog";
 import AdminAccordionSection from "@/components/admin/AdminAccordionSection";
@@ -308,9 +309,11 @@ export default function AddProduct() {
       />
 
       {message && !messageSuccess && (
-        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-          {message}
-        </Alert>
+        <AdminErrorDialog
+          title={t("common.saveFailed")}
+          message={message}
+          onClose={() => setMessage("")}
+        />
       )}
 
       <Box

@@ -347,8 +347,16 @@ function checkProductData(
     }
     checkNameMap(issues, pack, jsonPath, product.name, langs);
     const gallery = listImageNames(join(dir, "img"));
-    const detail = listImageNames(join(dir, "detail"));
-    const variantsDir = listImageNames(join(dir, "variants"));
+    // Match the filename maps built by ProductBatchImportSection.
+    const variantImages = new Set([
+      ...gallery,
+      ...listImageNames(join(dir, "variants")),
+      ...listImageNames(join(dir, "variant")),
+    ]);
+    const detailImages = new Set([
+      ...variantImages,
+      ...listImageNames(join(dir, "detail")),
+    ]);
     if (gallery.size === 0) {
       issue(issues, "warn", pack, join(dir, "img"), "no gallery images");
     }
@@ -365,7 +373,7 @@ function checkProductData(
         pack,
         jsonPath,
         variantImageFilenamesFromJson(variant as { images?: unknown }),
-        variantsDir,
+        variantImages,
       );
     }
     const detailContent = product.detailContent;
@@ -383,7 +391,7 @@ function checkProductData(
       pack,
       jsonPath,
       htmlChunks.flatMap((html) => collectHtmlImageFilenames(html)),
-      detail,
+      detailImages,
     );
     const tagSlugs = Array.isArray(product.tagSlugs)
       ? product.tagSlugs.filter(

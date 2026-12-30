@@ -57,6 +57,35 @@ describe("dryRunOfficialTheme", () => {
     ).toBe(true);
   });
 
+  it("resolves gallery images for variants and details but still reports missing files", () => {
+    const root = makeThemeRoot();
+    const pack = join(root, "productData");
+    const dir = join(pack, "ring");
+    mkdirSync(join(dir, "img"), { recursive: true });
+    writeFileSync(join(dir, "img", "ring.jpg"), "");
+    writeJson(join(pack, "official-pack.json"), {
+      schemaVersion: 1,
+      pack: "productData",
+      theme: "zivo",
+    });
+    writeJson(join(dir, "data.json"), {
+      slug: "ring",
+      name: { en: "Ring" },
+      fulfillmentType: "PHYSICAL",
+      variants: [{ sku: "RING", images: ["ring.jpg", "missing.jpg"] }],
+      detailContent: { en: '<img src="ring.jpg"><img src="absent.png">' },
+    });
+    const result = dryRunOfficialTheme(root, {
+      expectedTheme: "zivo",
+      contentLangs: ["en"],
+      onlyPacks: ["productData"],
+    });
+    expect(result.issues.map((issue) => issue.message)).toEqual([
+      "missing image missing.jpg",
+      "missing image absent.png",
+    ]);
+  });
+
   it("warns shipping SKU mismatches and duplicates", () => {
     const root = makeThemeRoot();
     const productDir = join(root, "productData", "sample-product");
