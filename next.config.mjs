@@ -72,16 +72,20 @@ const nextConfig = {
   async headers() {
     const backend = process.env.AMPLIFY_BACKEND_URL ?? "";
     const media = mediaUrl ? mediaUrl.origin : "";
+    const stripeCheckout = "https://checkout.stripe.com";
+    const paypalSources = [
+      "https://*.paypal.com",
+      "https://*.paypalobjects.com",
+      "https://*.venmo.com",
+    ];
     const connect = [
       ...chatSources("connect"),
       "'self'",
       backend,
       media,
       "https://api.stripe.com",
-      "https://api-m.paypal.com",
-      "https://api-m.sandbox.paypal.com",
-      "https://www.paypal.com",
-      "https://www.sandbox.paypal.com",
+      stripeCheckout,
+      ...paypalSources,
       "https://www.googletagmanager.com",
       "https://*.google-analytics.com",
       "https://*.google.com",
@@ -100,15 +104,24 @@ const nextConfig = {
       "frame-ancestors 'self'",
       "object-src 'none'",
       [
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com https://www.googletagmanager.com",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://challenges.cloudflare.com https://www.googletagmanager.com",
+        stripeCheckout,
+        ...paypalSources,
         ...chatSources("script"),
       ].join(" "),
-      ["style-src 'self' 'unsafe-inline'", ...chatSources("style")].join(" "),
+      [
+        "style-src 'self' 'unsafe-inline'",
+        ...paypalSources,
+        ...chatSources("style"),
+      ].join(" "),
       `img-src 'self' data: blob: https:${media ? " " + media : ""}`,
       ["font-src 'self' data:", ...chatSources("font")].join(" "),
       `connect-src ${connect.join(" ")}`,
       [
-        "frame-src https://js.stripe.com https://hooks.stripe.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+        "frame-src https://js.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+        "https://*.js.stripe.com",
+        stripeCheckout,
+        ...paypalSources,
         ...chatSources("frame"),
       ].join(" "),
     ].join("; ");
