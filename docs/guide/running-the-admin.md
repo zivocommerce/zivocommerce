@@ -18,7 +18,7 @@ Use categories and tags to help shoppers narrow the product list. Brands get the
 
 Both editors use the same HTML rules. Visual paste removes unsupported formatting. In HTML mode, review the warning and edit the source or choose **Remove unsupported markup** before saving. Check the preview after cleanup.
 
-Use headings, paragraphs, lists, figures, links, tables and images. Use PNG, JPEG or WebP for product and article images. Embedded frames must point to a YouTube embed URL. The store rejects custom IDs, inline styles, scripts, style tags, inline SVG, event handlers and unapproved classes.
+Use headings, paragraphs, lists, figures, links, tables and images. Use PNG, JPEG or WebP for product and article images. The store rejects embedded frames other than YouTube, custom IDs, inline styles, scripts, style tags, inline SVG, event handlers and unapproved classes.
 
 | Theme class | Suggested use |
 | --- | --- |
@@ -28,6 +28,15 @@ Use headings, paragraphs, lists, figures, links, tables and images. Use PNG, JPE
 | `zivo-button` | A link styled as a button |
 | `zivo-table` | A table with a tinted header and alternating row bands |
 | `zivo-text-center` | A centered heading or paragraph |
+| `zivo-youtube` | A wrapper holding one YouTube link that is shown as a video player |
+
+To add a YouTube video, use **Insert YouTube video** in the visual editor and enter the video URL or embed code. You can also paste the embed code into either editor. The AWS Amplify Gen 3 firewall blocks requests that contain `<iframe>`, so the store saves the video in this form and builds the player when the page is shown:
+
+```html
+<div class="zivo-youtube"><a href="https://www.youtube.com/watch?v=VIDEO_ID">YouTube</a></div>
+```
+
+Replace `VIDEO_ID` with the 11-character video ID. Add `&amp;t=90` to start at 90 seconds. The player uses a responsive 16:9 frame. Import packs can use either form.
 
 The rules apply to product `detailContent` and article `content` in import packs. Fix any flagged records in the source files before retrying. These compatibility checks reflect the store's Gen 3 deployment. Existing database records stay intact, but unsupported formatting is filtered during display.
 

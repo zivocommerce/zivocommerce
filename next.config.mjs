@@ -70,7 +70,7 @@ const nextConfig = {
       `img-src 'self' data: blob: https:${media ? " " + media : ""}`,
       "font-src 'self' data:",
       `connect-src ${connect.join(" ")}`,
-      "frame-src https://js.stripe.com https://hooks.stripe.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com",
+      "frame-src https://js.stripe.com https://hooks.stripe.com https://www.paypal.com https://www.sandbox.paypal.com https://challenges.cloudflare.com https://www.youtube-nocookie.com",
     ].join("; ");
     return [
       {

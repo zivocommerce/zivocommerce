@@ -63,8 +63,7 @@ export async function saveProductAdmin(
   shippingTemplateId?: string,
 ): Promise<SaveProductAdminResult> {
   const product = input.product;
-  const detailContent = jsonOrNull(product.detailContent);
-  requireRichText(detailContent);
+  const detailContent = requireRichText(jsonOrNull(product.detailContent));
   const currency = product.currency ?? "USD";
   const payload = {
     product: {

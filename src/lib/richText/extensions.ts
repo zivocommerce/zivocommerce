@@ -7,7 +7,8 @@ import Strike from "@tiptap/extension-strike";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import { TextStyle } from "@tiptap/extension-text-style";
-import { sanitizeRichText } from "./policy";
+import { renderRichText } from "./policy";
+import { YOUTUBE_SELECTOR, youtubeFromPlaceholder } from "./youtube";
 import {
   CONTAINER_TAGS,
   INLINE_WRAPPER_TAGS,
@@ -94,7 +95,7 @@ function wrapperNodes(options: {
   return [blocks, text];
 }
 
-/** Opaque HTML (video, iframe…) kept byte-for-byte; edit in HTML mode. */
+/** Opaque HTML (video, YouTube placeholder…) kept byte-for-byte; edit in HTML mode. */
 function rawNode(inline: boolean) {
   const tags = inline ? RAW_TAGS.filter(isRawInlineTag) : RAW_TAGS;
   return Node.create({
@@ -105,8 +106,8 @@ function rawNode(inline: boolean) {
     selectable: true,
     draggable: true,
     addAttributes: () => ({ html: { default: "", rendered: false } }),
-    parseHTML: () =>
-      tags.map((tag) => ({
+    parseHTML: () => [
+      ...tags.map((tag) => ({
         tag,
         priority: 60,
         getAttrs: (element: HTMLElement) =>
@@ -114,6 +115,17 @@ function rawNode(inline: boolean) {
             ? { html: element.outerHTML }
             : false,
       })),
+      {
+        tag: YOUTUBE_SELECTOR,
+        priority: 60,
+        getAttrs: (element: HTMLElement) =>
+          youtubeFromPlaceholder(element) &&
+          (element.tagName === "SPAN" && sitsInInlineContext(element)) ===
+            inline
+            ? { html: element.outerHTML }
+            : false,
+      },
+    ],
     renderHTML: ({ node }) =>
       htmlFromString(node.attrs.html as string) as unknown as [string],
     addNodeView:
@@ -122,7 +134,7 @@ function rawNode(inline: boolean) {
         const dom = document.createElement(inline ? "span" : "div");
         dom.className = "rt-raw";
         dom.contentEditable = "false";
-        dom.innerHTML = sanitizeRichText(node.attrs.html as string);
+        dom.innerHTML = renderRichText(node.attrs.html as string);
         return { dom };
       },
   });

@@ -258,13 +258,13 @@ export async function updateAdminProductLocalizedFields(
     seoDescription: Record<string, unknown> | null;
   },
 ) {
-  requireRichText(fields.detailContent);
+  const detailContent = requireRichText(fields.detailContent);
   const { error } = await getGen3BrowserClient()
     .from("catalog_products")
     .update({
       name: fields.name,
       description: fields.description,
-      detail_content: fields.detailContent,
+      detail_content: detailContent,
       specifications: fields.specifications,
       seo_title: fields.seoTitle,
       seo_description: fields.seoDescription,

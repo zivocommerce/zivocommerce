@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { Editor } from "@tiptap/core";
 import { afterEach, describe, expect, it } from "vitest";
+import { youtubePlaceholderHtml } from "@/lib/richText/youtube";
 import { richTextExtensions } from "@/lib/richText/extensions";
 import {
   canonicalHtml,
@@ -113,6 +114,22 @@ describe("rich text editor round trip", () => {
         '<p style="text-align:center"><iframe width="560" height="315" src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe></p>' +
         "<ul><li>One</li><li><p>Two</p><p>Three</p></li></ul><blockquote>Quote</blockquote>",
     );
+  });
+
+  it("shows YouTube placeholders as players and saves them as links", () => {
+    const frame =
+      '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>';
+    const html = `${frame}<p>Intro ${frame}</p><div class="zivo-note">${frame}</div><ul><li>${frame}</li></ul>`;
+    expectLossless(html);
+    const { editor } = load(html);
+    expect(editor.view.dom.querySelectorAll("iframe")).toHaveLength(4);
+    editor.commands.insertContentAt(0, {
+      type: "rawBlock",
+      attrs: { html: youtubePlaceholderHtml({ id: "M7lc1UVf-VE", start: 5 }) },
+    });
+    const output = serializeEditorHtml(editor.state.doc);
+    expect(output).toContain("M7lc1UVf-VE&amp;t=5");
+    expect(output).not.toContain("<iframe");
   });
 
   it("detects HTML the editor cannot represent, so it can warn", () => {

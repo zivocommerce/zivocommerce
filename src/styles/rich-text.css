@@ -141,4 +141,25 @@
   .zivo-text-center {
     text-align: center;
   }
+
+  span.zivo-youtube {
+    display: block;
+  }
+
+  .zivo-youtube > iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border: 0;
+  }
+}
+
+/* Let clicks in the visual editor select the video block. */
+.rt-content .rt-raw .zivo-youtube > iframe {
+  pointer-events: none;
+}
+
+.rt-content span.rt-raw:has(> .zivo-youtube) {
+  display: block;
 }

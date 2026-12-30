@@ -16,7 +16,11 @@ import type { Editor } from "@tiptap/core";
 import MediaLibraryDialog from "@/components/admin/MediaLibraryDialog";
 import { mediaEmbedHtml, type MediaKind } from "@/lib/media/library";
 import { Alert, Button } from "@mui/material";
-import { inspectRichText, RICH_TEXT_CLASSES } from "@/lib/richText/policy";
+import {
+  inspectRichText,
+  renderRichText,
+  RICH_TEXT_CLASSES,
+} from "@/lib/richText/policy";
 import "@/styles/rich-text.css";
 
 const RichTextEditor = dynamic(
@@ -69,6 +73,10 @@ export default function AdminRichTextShell({
       : "admin-blog-storefront-preview-body";
   const [mode, setMode] = useState<EditorMode>("preview");
   const [expanded, setExpanded] = useState(false);
+  const preview = useMemo(
+    () => (mode === "preview" ? renderRichText(checked.html) : ""),
+    [mode, checked.html],
+  );
   const [libraryOpen, setLibraryOpen] = useState(false);
   const sourceRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = useRef<Editor | null>(null);
@@ -191,7 +199,8 @@ export default function AdminRichTextShell({
         <div className="admin-richtext-panel">
           <p className="admin-richtext-hint">
             {labels.htmlHint}{" "}
-            {t("richText.classes", { names: RICH_TEXT_CLASSES.join(", ") })}
+            {t("richText.classes", { names: RICH_TEXT_CLASSES.join(", ") })}{" "}
+            {t("richText.youtubeHint")}
           </p>
           <textarea
             ref={sourceRef}
@@ -201,6 +210,19 @@ export default function AdminRichTextShell({
             aria-invalid={invalid}
             spellCheck={false}
             onChange={(event) => onChange(event.target.value)}
+            onPaste={(event) => {
+              const pasted = event.clipboardData.getData("text/plain");
+              if (!/<iframe/i.test(pasted)) return;
+              const converted = inspectRichText(pasted);
+              if (converted.issues.length) return;
+              event.preventDefault();
+              const el = event.currentTarget;
+              const start = el.selectionStart;
+              const end = el.selectionEnd;
+              onChange(
+                content.slice(0, start) + converted.html + content.slice(end),
+              );
+            }}
           />
         </div>
       ) : null}
@@ -210,7 +232,7 @@ export default function AdminRichTextShell({
           <div className="admin-blog-storefront-preview">
             <div
               className={bodyClassName}
-              dangerouslySetInnerHTML={{ __html: checked.html }}
+              dangerouslySetInnerHTML={{ __html: preview }}
             />
           </div>
         </div>

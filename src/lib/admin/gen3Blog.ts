@@ -185,10 +185,10 @@ export async function getAdminBlogPost(slug: string, language: string) {
 }
 
 export async function saveAdminBlogPost(input: PostInput, create: boolean) {
-  requireRichText(input.content);
+  const content = requireRichText(input.content);
   const values = {
     title: input.title,
-    content: input.content,
+    content,
     excerpt: input.excerpt,
     category_id: input.categoryId,
     cover_image_key: input.coverImageKey,

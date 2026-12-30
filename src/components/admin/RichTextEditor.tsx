@@ -25,6 +25,7 @@ import {
   Redo,
   StrikethroughS,
   Undo,
+  YouTube,
 } from "@mui/icons-material";
 import {
   allowedRichTextUrl,
@@ -32,6 +33,11 @@ import {
   isSvgFile,
 } from "@/lib/richText/policy";
 import { richTextExtensions } from "@/lib/richText/extensions";
+import {
+  parseYoutubeInput,
+  youtubePlaceholderHtml,
+  type YoutubeVideo,
+} from "@/lib/richText/youtube";
 import {
   canonicalHtml,
   prepareEditorHtml,
@@ -47,6 +53,10 @@ type Props = {
 };
 
 const HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
+
+function youtubeNode(video: YoutubeVideo) {
+  return { type: "rawBlock", attrs: { html: youtubePlaceholderHtml(video) } };
+}
 
 function representsExactly(editor: Editor, prepared: string) {
   return (
@@ -108,6 +118,24 @@ export default function RichTextEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     editorProps: {
+      handlePaste(view, event) {
+        const text = event.clipboardData?.getData("text/plain").trim() ?? "";
+        if (
+          !/^<iframe\b/i.test(text) ||
+          view.state.selection.$from.parent.type.spec.code
+        )
+          return false;
+        const video = parseYoutubeInput(text);
+        if (!video) return false;
+        const node = view.state.schema.nodes.rawBlock.create(
+          youtubeNode(video).attrs,
+        );
+        view.dispatch(
+          view.state.tr.replaceSelectionWith(node).scrollIntoView(),
+        );
+        setPasteCleaned(false);
+        return true;
+      },
       transformPastedHTML(html) {
         const checked = inspectRichText(html);
         setPasteCleaned(checked.issues.length > 0);
@@ -184,6 +212,17 @@ export default function RichTextEditor({
       return;
     }
     chain().extendMarkRange("link").setLink({ href: url.trim() }).run();
+  };
+
+  const insertYoutube = () => {
+    const input = window.prompt(t("youtubePrompt"), "");
+    if (!input?.trim()) return;
+    const video = parseYoutubeInput(input);
+    if (!video) {
+      window.alert(t("youtubeInvalid"));
+      return;
+    }
+    chain().insertContent(youtubeNode(video)).run();
   };
 
   const pickImage = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -307,6 +346,9 @@ export default function RichTextEditor({
             <AddPhotoAlternateOutlined fontSize="small" />
           </ToolButton>
         ) : null}
+        <ToolButton label={t("youtube")} onClick={insertYoutube}>
+          <YouTube fontSize="small" />
+        </ToolButton>
         <ToolButton
           label={t("clear")}
           onClick={() =>
