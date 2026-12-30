@@ -3,6 +3,7 @@ import NotFoundContent from "@/components/common/NotFoundContent";
 import { siteConfig } from "@/config/site.config";
 import { getShopMessages } from "@/i18n/frontendMessageCatalog";
 import { getPrimaryContentLanguage } from "@/i18n/localeRegistry";
+import { DEFAULT_SITE_TIMEZONE } from "@/lib/kit/siteTimezone";
 
 import "@/styles/frontend/default/zivo/index.css";
 
@@ -20,6 +21,7 @@ export default function RootNotFound() {
         <NextIntlClientProvider
           locale={siteConfig.defaultLocale}
           messages={{ frontend }}
+          timeZone={DEFAULT_SITE_TIMEZONE}
         >
           <div className="zivo-shell" data-theme="zivo">
             <main>

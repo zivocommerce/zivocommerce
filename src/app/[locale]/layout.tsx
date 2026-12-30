@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { DEFAULT_SITE_TIMEZONE } from "@/lib/kit/siteTimezone";
 import ThemeRegistry from "@/components/ThemeRegistry";
 import GoogleAnalytics from "@/components/common/GoogleAnalytics";
 import DomTranslationGuard from "@/components/common/DomTranslationGuard";
@@ -51,6 +52,7 @@ export default async function LocaleLayout(props: {
             key={locale}
             locale={locale}
             messages={messages}
+            timeZone={DEFAULT_SITE_TIMEZONE}
           >
             <StorefrontChrome locale={locale}>{children}</StorefrontChrome>
           </NextIntlClientProvider>
