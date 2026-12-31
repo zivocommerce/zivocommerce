@@ -1,4 +1,5 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 
 import {
   forwardRef,
@@ -21,6 +22,7 @@ import {
 } from "@mui/material";
 import { useTranslations } from "next-intl";
 import AdminLoading from "@/components/admin/AdminLoading";
+import names from "@/config/secretNames.json";
 import { SecretStatus } from "./SecretStatus";
 import {
   getGen3AdminConfig,
@@ -66,7 +68,7 @@ const providers = {
 export type PaymentProviderHandle = {
   save: () => Promise<void>;
   reload: () => Promise<void>;
-  assertReadyToSave: () => void;
+  validationError: () => string | null;
 };
 
 type Props = {
@@ -81,6 +83,8 @@ export default forwardRef<PaymentProviderHandle, Props>(
     ref,
   ) {
     const t = useTranslations("admin");
+    const report = useAdminError();
+    const failedText = t("system.credentials.failed");
     const keys = providers[provider];
     const prefix = `system.${provider}Payment`;
     const [saved, setSaved] = useState<{
@@ -108,30 +112,33 @@ export default forwardRef<PaymentProviderHandle, Props>(
         onReadyChange(true);
       } catch {
         setFailed(true);
+        report(failedText);
       }
-    }, [keys, onReadyChange]);
+    }, [keys, onReadyChange, report, failedText]);
     useEffect(() => {
       void load();
     }, [load]);
     useImperativeHandle(ref, () => {
-      const assertReadyToSave = () => {
-        if (!saved || failed)
-          throw new Error(t("system.paymentSettings.notReadyYet"));
-        if (
-          enabled &&
-          keys[mode].slice(0, 2).some((k) => !saved.secrets[credentials[k]])
-        )
-          throw new Error(
-            t(
-              `${prefix}.${mode === "live" ? "liveKeysRequired" : "keysRequired"}`,
-            ),
-          );
+      const validationError = () => {
+        if (!saved || failed) return t("system.paymentSettings.notReadyYet");
+        if (!enabled) return null;
+        const [publicKey, privateKey] = keys[mode];
+        const missing = [publicKey, privateKey].filter(
+          (key) => !saved.secrets[credentials[key]],
+        );
+        if (!missing.length) return null;
+        return t("system.paymentSettings.missingCredentials", {
+          provider: provider === "stripe" ? "Stripe" : "PayPal",
+          mode: t(`${prefix}.${mode === "live" ? "modeLive" : "modeTest"}`),
+          names: missing.map((key) => names[key]).join(", "),
+        });
       };
       return {
         reload: load,
-        assertReadyToSave,
+        validationError,
         save: async () => {
-          assertReadyToSave();
+          const issue = validationError();
+          if (issue) throw new Error(issue);
           if (!saved) return;
           const changes = [];
           if (enabled !== saved.enabled)
@@ -142,9 +149,8 @@ export default forwardRef<PaymentProviderHandle, Props>(
           setSaved({ ...saved, enabled, mode });
         },
       };
-    }, [saved, enabled, mode, keys, failed, load, t, prefix]);
-    if (failed)
-      return <Alert severity="error">{t("system.credentials.failed")}</Alert>;
+    }, [saved, enabled, mode, keys, failed, load, t, prefix, provider]);
+    if (failed) return <Typography role="status">{failedText}</Typography>;
     if (!saved) return <AdminLoading variant="section" />;
     return (
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
