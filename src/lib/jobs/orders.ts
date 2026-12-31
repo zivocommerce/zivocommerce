@@ -15,9 +15,7 @@ export async function runOrders(
       await scheduledEmail(client, mailOptions);
     } catch {
       // Delivery may already have succeeded. Never retry the worker for mail alone.
-      console.error(
-        "ORDER_MAIL_FAILURE: check SMTP and claimed order messages",
-      );
+      // scheduledEmail already logged the failed stage and safe error codes.
     }
   }
 }

@@ -18,6 +18,7 @@ export function renderOrderMail(
     trackingNumber?: string;
     carrier?: string;
     items?: OrderEmailLineItem[];
+    currency?: string;
   },
 ) {
   const template = getOrderEmailTemplate(order.status, locale);

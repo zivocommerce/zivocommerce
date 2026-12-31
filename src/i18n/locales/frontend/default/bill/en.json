@@ -70,6 +70,7 @@
     "spotPurchase": "Place order",
     "makingPurchase": "Creating the order…",
     "workingCue": "The order is being processed. Please keep this page open.",
+    "quantityChanged": "Cart quantities changed. Check the quantities and total before placing your order.",
     "signinNeeded": "Sign in to continue checkout.",
     "anonReachCue": "Add an email for order updates. Keep the private order link after checkout.",
     "anonHoldMember": "Already registered?",

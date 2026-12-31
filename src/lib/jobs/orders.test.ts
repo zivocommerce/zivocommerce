@@ -70,6 +70,7 @@ it("reports failed SMTP verification without claiming or retrying expiration", a
   expect(error).toHaveBeenCalledWith(
     expect.stringContaining("ORDER_MAIL_FAILURE"),
   );
+  expect(JSON.stringify(error.mock.calls)).toContain("smtp-verify");
   expect(JSON.stringify(error.mock.calls)).not.toContain("sensitive detail");
 });
 
@@ -128,4 +129,44 @@ it("keeps completed expiration successful after an ambiguous SMTP send", async (
   expect(error).toHaveBeenCalledWith(
     expect.stringContaining("ORDER_MAIL_FAILURE"),
   );
+});
+
+it("reports the outbox failure without exposing the recipient or sending", async () => {
+  const { client, rpc, error } = fixture();
+  rpc
+    .mockResolvedValueOnce({ data: true })
+    .mockResolvedValueOnce({
+      data: {
+        "email.smtpHost": "smtp.example.org",
+        "email.smtpUsername": "orders@example.org",
+        "site.url": "https://example.org",
+      },
+    })
+    .mockResolvedValueOnce({
+      data: {
+        id: "notification",
+        orderId: "order",
+        status: "SHIPPED",
+        email: "guest@example.org",
+      },
+    });
+  vi.stubEnv("SMTP_PASSWORD", "fixture");
+  const insert = vi.fn().mockResolvedValue({
+    status: 403,
+    error: { code: "42501", message: "guest@example.org" },
+  });
+  Object.assign(client, { from: () => ({ insert }) });
+  const sendMail = vi.fn();
+  vi.mocked(createGen3SmtpTransport).mockResolvedValue({
+    verify: vi.fn().mockResolvedValue(true),
+    sendMail,
+  } as unknown as Awaited<ReturnType<typeof createGen3SmtpTransport>>);
+  await runOrders(client);
+  expect(sendMail).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledOnce();
+  const log = error.mock.calls[0][0];
+  expect(log).toContain("outbox-insert");
+  expect(log).toContain("42501");
+  expect(log).toContain("403");
+  expect(log).not.toContain("guest@example.org");
 });

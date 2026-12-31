@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Alert, Button } from "@mui/material";
+import { Alert, Button, CircularProgress } from "@mui/material";
 import {
   PayPalButtons,
   PayPalScriptProvider,
@@ -126,6 +126,38 @@ export default function PayPalPaymentPanel({
     };
   }, [currency, failedLabel, orderId, locale, router, pendingKey]);
 
+  if (capturing) {
+    return (
+      <div className="zivo-settle-bandsec">
+        <div className="zivo-wallet-confirmation" role="status">
+          {phase !== "waiting" && (
+            <CircularProgress size={28} color="inherit" aria-hidden="true" />
+          )}
+          <h2 className="zivo-bandsec-headingtext">PayPal</h2>
+          {typeof amount === "number" && currency && (
+            <strong>{formatMoney(amount, currency)}</strong>
+          )}
+          <p>
+            {t(
+              phase === "waiting"
+                ? "settle.tenderWalletPending"
+                : "settle.tenderWalletHolding",
+            )}
+          </p>
+          {phase === "waiting" && (
+            <Button
+              variant="outlined"
+              color="inherit"
+              onClick={() => setPhase("checking")}
+            >
+              {t("settle.tenderWalletCheck")}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="zivo-settle-bandsec">
       <h2 className="zivo-bandsec-headingtext">
@@ -149,25 +181,7 @@ export default function PayPalPaymentPanel({
         </Alert>
       ) : null}
       {loading ? <Loading variant="inline" /> : null}
-      {capturing ? (
-        <Alert
-          severity="info"
-          role="status"
-          action={
-            phase === "waiting" ? (
-              <Button color="inherit" onClick={() => setPhase("checking")}>
-                {t("settle.tenderWalletCheck")}
-              </Button>
-            ) : undefined
-          }
-        >
-          {t(
-            phase === "waiting"
-              ? "settle.tenderWalletPending"
-              : "settle.tenderWalletHolding",
-          )}
-        </Alert>
-      ) : options ? (
+      {options ? (
         <PayPalScriptProvider options={options}>
           <div className="zivo-wallet-ctl-enclose">
             <PayPalButtons

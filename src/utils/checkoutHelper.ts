@@ -37,3 +37,18 @@ export function getCheckoutItems(): CheckoutItem[] | null {
 export function clearCheckoutItems(): void {
   sessionStorage.removeItem(CHECKOUT_ITEMS_KEY);
 }
+
+// Only reconcile variants the customer selected before signing in.
+export function reconcileCheckoutItems(
+  selected: CheckoutItem[],
+  cart: { variantId: string; quantity: number }[],
+): CheckoutItem[] | null {
+  const quantities = new Map(
+    cart.map((line) => [line.variantId, line.quantity]),
+  );
+  if (selected.some((item) => !quantities.has(item.variantId))) return null;
+  return selected.map((item) => ({
+    ...item,
+    quantity: quantities.get(item.variantId)!,
+  }));
+}

@@ -70,6 +70,7 @@
     "spotPurchase": "提交订单",
     "makingPurchase": "正在生成订单…",
     "workingCue": "订单正在处理，请不要关闭这个页面。",
+    "quantityChanged": "购物车商品数量已更新，请核对数量和总金额后再下单。",
     "signinNeeded": "请先登录，再继续结账。",
     "anonReachCue": "请填写接收订单通知的邮箱。下单后请保存专属订单链接。",
     "anonHoldMember": "已经注册过？",

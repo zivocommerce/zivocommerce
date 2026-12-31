@@ -2,7 +2,6 @@
 
 import { localizedPath } from "@/i18n/localizedPath";
 
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -28,25 +27,16 @@ export default function LoginRequiredDialog({
 }: LoginRequiredDialogProps) {
   const t = useTranslations("bill");
   const router = useRouter();
-  const [goingToLogin, setGoingToLogin] = useState(false);
-
-  useEffect(() => {
-    if (!open) setGoingToLogin(false);
-  }, [open]);
 
   const goToLogin = () => {
-    if (goingToLogin) return;
-    setGoingToLogin(true);
+    onClose();
     router.push(localizedPath(locale, "/login"));
   };
 
   return (
     <Dialog
       open={open}
-      onClose={() => {
-        if (goingToLogin) return;
-        onClose();
-      }}
+      onClose={onClose}
       className="zivo-sheet zivo-sheet--hearth zivo-signin-needed-sheet"
       aria-labelledby="zivo-signin-needed-headingtext"
       onClick={(event) => event.stopPropagation()}
@@ -65,7 +55,6 @@ export default function LoginRequiredDialog({
           onClick={onClose}
           className="zivo-signin-needed-abort"
           color="inherit"
-          disabled={goingToLogin}
         >
           {t("settle.dismiss")}
         </Button>
@@ -74,12 +63,8 @@ export default function LoginRequiredDialog({
           variant="contained"
           className="zivo-signin-needed-authsign-inside"
           disableElevation
-          disabled={goingToLogin}
-          aria-busy={goingToLogin}
         >
-          {goingToLogin
-            ? t("purchases.waiting")
-            : t("settle.enterInsidePresently")}
+          {t("settle.enterInsidePresently")}
         </Button>
       </DialogActions>
     </Dialog>

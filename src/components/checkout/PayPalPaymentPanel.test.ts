@@ -55,7 +55,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 it("blocks duplicate approvals and redirects after a delayed webhook", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json({ live: false, clientId: "test" }),
+  );
   await mount();
+  expect(container.textContent).toContain("tenderWalletTrialPennant");
   api.request.mockRejectedValueOnce(new Error("lost response"));
   const pay = container.querySelector<HTMLButtonElement>("#pay")!;
   await act(async () => {
@@ -64,6 +68,8 @@ it("blocks duplicate approvals and redirects after a delayed webhook", async () 
   });
   expect(container.querySelector("#pay")).toBeNull();
   expect(container.textContent).toContain("tenderWalletHolding");
+  expect(container.textContent).not.toContain("tenderWalletTrialPennant");
+  expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
   api.request.mockResolvedValueOnce({ received: true });
   await act(async () => vi.advanceTimersByTimeAsync(2000));
   expect(api.router.replace).toHaveBeenCalledWith(
@@ -92,6 +98,7 @@ it("keeps a refresh and manual checks read-only after an uncertain capture", asy
   expect(api.router.replace).toHaveBeenCalledTimes(1);
 });
 vi.mock("@mui/material", () => ({
+  CircularProgress: () => createElement("span"),
   Alert: ({ action, children }: { action: ReactNode; children: ReactNode }) =>
     createElement("div", null, children, action),
   Button: ({
