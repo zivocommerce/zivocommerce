@@ -18,6 +18,8 @@ For an integration test, stop other workers and choose a quiet Docker database w
 
 ## Order email
 
+In the cloud, a verified payment recorded as `APPLIED` schedules delivery of that order’s processing email after the HTTP response. The ten-minute worker handles other events and any eligible payment notices still queued. Both paths claim the same row. Once claimed, a message needs reconciliation before retrying. Check application runtime logs for immediate delivery and worker logs for scheduled delivery.
+
 [Enable notifications in Admin](running-the-admin.md#order-notifications-and-unpaid-orders) for members and guests. Disabling delivery or deselecting an event permanently skips its queued messages. An already claimed message can still go out.
 
 | Observation | What to do |

@@ -1,5 +1,5 @@
 import type { JobClient } from "./client";
-import { expireGen3PendingOrders } from "../commerce/gen3Payments.server";
+import { expireGen3PendingOrders } from "../commerce/gen3Expiration.server";
 export async function runExpiration(client: JobClient) {
   const { expired, failures, hasMore } = await expireGen3PendingOrders(
     client,

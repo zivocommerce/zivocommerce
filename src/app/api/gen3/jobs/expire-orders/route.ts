@@ -1,7 +1,7 @@
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import { createClientFromEnv } from "@aws-amplifygen3/backend-client-js";
 import { authorizeGen3Job } from "@/lib/commerce/authorizeGen3Job.server";
-import { expireGen3PendingOrders } from "@/lib/commerce/gen3Payments.server";
+import { expireGen3PendingOrders } from "@/lib/commerce/gen3Expiration.server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

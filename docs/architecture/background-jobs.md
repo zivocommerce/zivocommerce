@@ -4,7 +4,7 @@ The [SAM stack](../../infra/jobs/template.yaml) gives each environment two sched
 
 ## What happens if a payment arrives during expiration?
 
-The local scheduler and Lambda use the same [order runner](../../src/lib/jobs/orders.ts). The [candidate query](../../src/lib/commerce/gen3Payments.server.ts) orders overdue purchases by deadline and ID. It reads 101 rows so it can report more work after attempting 100. Between requests the runner checks a 30-second budget. A request already underway may finish later.
+The local scheduler and Lambda use the same [order runner](../../src/lib/jobs/orders.ts). The [candidate query](../../src/lib/commerce/gen3Expiration.server.ts) orders overdue purchases by deadline and ID. It reads 101 rows so it can report more work after attempting 100. Between requests the runner checks a 30-second budget. A request already underway may finish later.
 
 The [expiry function](../../migrations/20261228170924_create_orders.sql) locks each order and checks it again. If payment won the race, the order stays paid. Only a transition to `EXPIRED` restores stock and triggers [coupon release](../../migrations/20261228170924_create_orders.sql). Payment confirmations arrive through the [payment routes](../../src/app/api/gen3/payments/).
 
