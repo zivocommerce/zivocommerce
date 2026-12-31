@@ -38,11 +38,11 @@ Start Docker or Finch, then run these commands from the project root.
 
 ```sh
 npm ci
-npm run setup:secret
+npm run setup:admin-key
 aws amplifygen3 local run
 ```
 
-Save the secret from `npm run setup:secret` for the first administrator. The last command starts Next.js, PostgreSQL, authentication and the Data API.
+Save the secret from `npm run setup:admin-key` for the first administrator. The last command starts Next.js, PostgreSQL, authentication and the Data API.
 
 > [!TIP]
 > On your next visit, start Docker or Finch and run just `aws amplifygen3 local run`.
@@ -85,7 +85,21 @@ npm run deploy:preview
 
 On the first interactive deployment, choose an app name. Review the account, region, environment and schedules before entering `y`. The installer saves the app name and region in `zivocommerce.deploy.json`. The plain `npm run deploy` command uses the configured target, defaulting to **production in us-east-1**.
 
-After deployment, open the **Setup** URL printed in the terminal. Use the setup secret from the indicated file under `.secrets/` to create the first administrator. Keep the file private. Open the **Website** URL to verify the storefront.
+### First administrator (`/setup`)
+
+The first web deployment automatically sets `GEN3_SETUP_BOOTSTRAP_SECRET` as an Amplify secret if it is missing. Later deployments preserve it. No separate command is needed.
+
+For an interactive installation, open the **Setup** URL and use the private file printed by the installer (`.secrets/<account>-<region>-<app>-<environment>.setup`). If you supplied `ZIVOCOMMERCE_SETUP_SECRET` instead, use that value. Once the first administrator is created, changing the secret does not reopen setup.
+
+The `setup:admin-key` command **generates a new value** every time. To find the original, check the installation file first.
+
+| Task | Command |
+| --- | --- |
+| Generate a local setup secret in `.env.local` | `npm run setup:admin-key` |
+| Replace the preview setup secret | `npm run setup:admin-key -- --env preview` |
+| Replace the production setup secret | `npm run setup:admin-key -- --env production` |
+
+Before replacing a cloud secret, verify the AWS CLI account, region and Amplify app. Save the printed value privately and redeploy that environment. This command does not update the original `.setup` file.
 
 ### Publish to production
 
@@ -108,7 +122,7 @@ After the first AWS deployment, choose the command for your target environment.
 
 Select a group (for example, `5` for SMTP) or enter a variable name such as `SMTP_PASSWORD`. Verify the AWS account and environment before confirming. Confirmation saves the secrets and deploys the current workspace, including pending code and migrations. See [credential setup](docs/guide/deployment.md#configure-credentials).
 
-For the local first administrator only, use the singular command `npm run setup:secret`.
+For the first administrator, see [First administrator](#first-administrator-setup).
 
 ### Check deployment status
 

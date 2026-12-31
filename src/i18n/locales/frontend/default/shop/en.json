@@ -141,7 +141,7 @@
     "heading": "Set up your store",
     "leadin": "Create the first admin here. Paste the secret from the setup command, then set the admin email and password. No email check is needed. After you sign in, finish mail and store details in Admin.",
     "installkey": "Install secret",
-    "installkeyCue": "Before deploy, run npm run setup:secret and paste the printed value here. Do not share it.",
+    "installkeyCue": "For a hosted store, use the key saved during the first deployment. For local development, run npm run setup:admin-key to generate a new key. Keep it private.",
     "mail": "Admin email",
     "secret": "Password",
     "affirmSecret": "Confirm password",
