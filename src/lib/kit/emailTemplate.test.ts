@@ -49,7 +49,7 @@ it("escapes order fields once without reinterpreting placeholders", () => {
       orderNumber: "<svg>{siteName}$&",
       trackingNumber: "A&B",
       carrier: "<script>",
-      items: [{ name: "<style>", quantity: 2 }],
+      items: [{ name: "<style>", quantity: 2, unitPrice: 5, subtotal: 10 }],
     },
   );
   const html = getEmailTemplate(mail.body, brand);

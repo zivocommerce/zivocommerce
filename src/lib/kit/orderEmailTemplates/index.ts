@@ -31,12 +31,22 @@ function emailLang(locale?: string | null): string {
 
 const ITEMS_TABLE_HEADERS: Record<
   string,
-  { product: string; quantity: string }
+  { product: string; quantity: string; price: string; subtotal: string }
 > = {
-  en: { product: "Product", quantity: "Qty" },
-  zh: { product: "商品名称", quantity: "数量" },
-  ja: { product: "商品名", quantity: "数量" },
-  ko: { product: "상품명", quantity: "수량" },
+  en: {
+    product: "Product",
+    quantity: "Qty",
+    price: "Unit price",
+    subtotal: "Subtotal",
+  },
+  zh: {
+    product: "商品名称",
+    quantity: "数量",
+    price: "单价",
+    subtotal: "小计",
+  },
+  ja: { product: "商品名", quantity: "数量", price: "単価", subtotal: "小計" },
+  ko: { product: "상품명", quantity: "수량", price: "단가", subtotal: "소계" },
 };
 
 export function getOrderEmailTemplate(
@@ -66,9 +76,11 @@ function resolveLocalizedName(value: unknown, lang: string): string {
 export type OrderEmailLineItem = {
   name: unknown;
   quantity: number;
+  unitPrice: number;
+  subtotal: number;
 };
 
-/** Keep the table readable in a 600px email and the Dynamo outbox item small. */
+/** Keep the table readable in a 600px email and the outbox entry small. */
 export const ORDER_EMAIL_MAX_VISIBLE_ITEMS = 20;
 export const ORDER_EMAIL_MAX_NAME_CHARS = 80;
 
@@ -90,11 +102,20 @@ export function ellipsizeEmailText(value: string, maxChars: number): string {
 export function buildOrderItemsTableHtml(
   items: OrderEmailLineItem[],
   locale?: string | null,
+  currency?: string,
 ): string {
   if (!items.length) return "";
 
   const lang = emailLang(locale);
   const headers = pickByLanguage(ITEMS_TABLE_HEADERS, lang);
+  const format = new Intl.NumberFormat(
+    lang,
+    currency && /^[A-Z]{3}$/.test(currency)
+      ? { style: "currency", currency, currencyDisplay: "code" }
+      : {},
+  );
+  const money = (amount: number) =>
+    Number.isFinite(amount) ? format.format(amount) : "—";
   const visible = items.slice(0, ORDER_EMAIL_MAX_VISIBLE_ITEMS);
   const hiddenCount = items.length - visible.length;
   const fallbackName = lang.startsWith("zh") ? "商品" : "Product";
@@ -106,7 +127,7 @@ export function buildOrderItemsTableHtml(
         ORDER_EMAIL_MAX_NAME_CHARS,
       );
       const qty = Number.isFinite(item.quantity) ? item.quantity : 0;
-      return `<tr><td>${escapeHtml(name)}</td><td>${qty}</td></tr>`;
+      return `<tr><td>${escapeHtml(name)}</td><td>${qty}</td><td>${money(item.unitPrice)}</td><td>${money(item.subtotal)}</td></tr>`;
     })
     .join("");
 
@@ -121,6 +142,8 @@ export function buildOrderItemsTableHtml(
 <thead><tr>
 <th>${escapeHtml(headers.product)}</th>
 <th>${escapeHtml(headers.quantity)}</th>
+<th>${escapeHtml(headers.price)}</th>
+<th>${escapeHtml(headers.subtotal)}</th>
 </tr></thead>
 <tbody>${rows}</tbody>
 </table>${moreRow}`;
@@ -142,6 +165,7 @@ export function renderOrderEmailTemplate(
     trackingNumber?: string;
     carrier?: string;
     items?: OrderEmailLineItem[];
+    currency?: string;
     locale?: string;
   },
 ): { subject: string; body: string } {
@@ -164,7 +188,11 @@ export function renderOrderEmailTemplate(
         if (key === "trackingBlock") return html ? trackingBlock : "";
         if (key === "itemsTable")
           return html
-            ? buildOrderItemsTableHtml(vars.items ?? [], vars.locale)
+            ? buildOrderItemsTableHtml(
+                vars.items ?? [],
+                vars.locale,
+                vars.currency,
+              )
             : "";
         return html ? escapeHtml(values[key]) : values[key];
       },

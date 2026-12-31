@@ -153,3 +153,41 @@ it("keeps sending after a bad recipient while counting every claim", async () =>
     expect.objectContaining({ to: { address: "user@example.test", name: "" } }),
   );
 });
+
+it("sends and archives the claimed order lines with their original prices", async () => {
+  const { client, mailer, rpc, insert, sendMail } = emailFixture();
+  const claim = {
+    id: crypto.randomUUID(),
+    orderId: "order",
+    status: "PROCESSING",
+    email: "test@example.test",
+    language: "en",
+    currency: "USD",
+    items: [
+      {
+        name: { en: "Cable & adapter", zh: "转接线" },
+        quantity: 2,
+        unitPrice: 12.5,
+        subtotal: 25,
+      },
+    ],
+  };
+  rpc.mockResolvedValueOnce({ data: claim });
+  await runEmail(client, mailer, 1);
+  const { html, text } = sendMail.mock.calls[0][0];
+  expect(html).toContain("<th>Unit price</th>");
+  expect(html).toMatch(
+    /<td>Cable &amp; adapter<\/td><td>2<\/td><td>USD\s12\.50<\/td><td>USD\s25\.00<\/td>/,
+  );
+  expect(text).toMatch(/Cable & adapter 2 USD\s12\.50 USD\s25\.00/);
+  expect(insert.mock.calls[0][0].body_html).toBe(html);
+});
+
+it("limits payment delivery to the requested order even with a backlog", async () => {
+  const { client, mailer, rpc, sendMail } = emailFixture();
+  await runEmail(client, mailer, 1, { stage: "queue" }, "order");
+  expect(rpc).toHaveBeenCalledExactlyOnceWith("claim_gen3_payment_email", {
+    target_order: "order",
+  });
+  expect(sendMail).toHaveBeenCalledTimes(1);
+});
