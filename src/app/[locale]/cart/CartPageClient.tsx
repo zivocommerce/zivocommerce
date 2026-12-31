@@ -830,12 +830,13 @@ export default function CartPageClient() {
                   fontSize="inherit"
                 />
                 <div className="zivo-bag-deal-cue-core">
-                  <span className="zivo-bag-deal-cue-sum">
-                    {thresholdDisplay.type === "applied" &&
-                    thresholdDiscount > 0
-                      ? `−${formatPrice(thresholdDiscount)}`
-                      : `−${thresholdDisplay.offLabel}`}
-                  </span>
+                  {thresholdDisplay.type === "applied" ? (
+                    <span className="zivo-bag-deal-cue-sum">
+                      {thresholdDiscount > 0
+                        ? `−${formatPrice(thresholdDiscount)}`
+                        : `−${thresholdDisplay.offLabel}`}
+                    </span>
+                  ) : null}
                   <span className="zivo-bag-deal-cue-blurb">
                     {thresholdHintText}
                   </span>

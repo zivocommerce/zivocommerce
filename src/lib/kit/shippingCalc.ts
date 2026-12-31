@@ -31,6 +31,7 @@ export type ShippingQuoteOption = {
   optionIndex: number;
   name: string;
   fee: number;
+  listFee: number;
   estimatedDays: number;
 };
 
@@ -143,18 +144,24 @@ export function calculateItemShippingFee(
   templateType: string,
   optionIndex = 0,
   templateSubtotal = item.unitPrice * item.quantity,
+  ignoreFreeShipping = false,
 ): number {
   const config = pickShippingOption(regionConfig, optionIndex);
   if (!config) return 0;
 
   if (
+    !ignoreFreeShipping &&
     config.freeShippingAmount &&
     templateSubtotal >= config.freeShippingAmount
   ) {
     return 0;
   }
 
-  if (config.freeShippingQty && item.quantity >= config.freeShippingQty) {
+  if (
+    !ignoreFreeShipping &&
+    config.freeShippingQty &&
+    item.quantity >= config.freeShippingQty
+  ) {
     return 0;
   }
 
@@ -176,6 +183,7 @@ function feeForGroupOption(
   group: ShippingCalcGroup,
   regionConfig: Record<string, unknown>,
   optionIndex: number,
+  ignoreFreeShipping = false,
 ): number {
   const template = group.template;
   if (!template) return 0;
@@ -189,6 +197,7 @@ function feeForGroupOption(
       template.type || group.type,
       optionIndex,
       templateSubtotal,
+      ignoreFreeShipping,
     ),
   );
   if (group.type === "fixed") {
@@ -208,6 +217,7 @@ function fallbackGroupQuote(group: ShippingCalcGroup): ShippingGroupQuote {
         optionIndex: 0,
         name: SHIPPING_GROUP_FALLBACK_NAME,
         fee: DEFAULT_SHIPPING_FEE,
+        listFee: DEFAULT_SHIPPING_FEE,
         estimatedDays: 7,
       },
     ],
@@ -256,6 +266,7 @@ export function quoteGroupedShipping(
         optionIndex,
         name: picked?.name ?? "",
         fee: feeForGroupOption(group, regionConfig, optionIndex),
+        listFee: feeForGroupOption(group, regionConfig, optionIndex, true),
         estimatedDays: picked?.estimatedDays ?? 7,
       });
     }

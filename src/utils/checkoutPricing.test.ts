@@ -26,6 +26,9 @@ function line(price: number, id = "standard") {
 it("combines different SKUs only within one template and applies the selected service", () => {
   const items = [line(129), line(129)];
   expect(quoteCartShipping(items, "US").total).toBe(0);
+  expect(quoteCartShipping(items, "US").groups[0]?.options[0]?.listFee).toBe(
+    12,
+  );
   expect(quoteCartShipping(items, "US", { standard: 1 }).total).toBe(28);
   expect(quoteCartShipping([line(129), line(129, "second")], "US").total).toBe(
     24,

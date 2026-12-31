@@ -47,7 +47,7 @@ function PromoBanner({
 }: {
   severity: "success" | "info";
   icon: ReactNode;
-  amount: string;
+  amount?: string;
   desc: string;
 }) {
   return (
@@ -58,7 +58,9 @@ function PromoBanner({
       sx={{ mb: 1.5, "& .MuiAlert-message": { width: "100%", py: 0.25 } }}
     >
       <div className="zivo-deal-pennant-matter">
-        <span className="zivo-deal-pennant-sum">{amount}</span>
+        {amount ? (
+          <span className="zivo-deal-pennant-sum">{amount}</span>
+        ) : null}
         <span className="zivo-deal-pennant-blurb">{desc}</span>
       </div>
     </Alert>
@@ -129,9 +131,13 @@ export default function OrderSummary({
           severity={thresholdDisplay.type === "applied" ? "success" : "info"}
           icon={<LocalOfferIcon fontSize="inherit" />}
           amount={
-            thresholdDisplay.type === "applied" && thresholdDiscount > 0
-              ? `−${formatPrice(thresholdDiscount)}`
-              : `−${thresholdDisplay.offLabel}`
+            thresholdDisplay.type === "applied"
+              ? `−${
+                  thresholdDiscount > 0
+                    ? formatPrice(thresholdDiscount)
+                    : thresholdDisplay.offLabel
+                }`
+              : undefined
           }
           desc={thresholdText}
         />
