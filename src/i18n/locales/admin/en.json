@@ -1562,7 +1562,7 @@
         "layout": "Import feature banners and layout"
       },
       "hints": {
-        "siteSettings": "Choose the site-settings folder. PNG is supported for the favicon.",
+        "siteSettings": "Choose the site-settings folder. Only nonblank site fields and specified images are updated. Blank fields keep their current values. The favicon supports PNG.",
         "seoPages": "Choose the seo-pages folder.",
         "menus": "Pick the menus folder. Pictures in img are uploaded. A brand-pack path with no file in the folder reuses the imported brand logo. Only languages currently turned on are imported.",
         "brandCategories": "Choose the brandCategories folder. Turn on Update existing records to rewrite matching groups.",

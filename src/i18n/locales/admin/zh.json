@@ -1562,7 +1562,7 @@
         "layout": "导入特色横幅与版面"
       },
       "hints": {
-        "siteSettings": "请选择 site-settings 文件夹。站点图标（favicon）支持 PNG 格式。",
+        "siteSettings": "请选择 site-settings 文件夹。只更新已填写的站点字段和指定的图片，空白项保留原值。站点图标支持 PNG。",
         "seoPages": "打开 seo-pages 这个文件夹。",
         "menus": "请选择 menus 文件夹。img 里的图片会一起上传；路径仍指向品牌包、且文件夹里没有该图时，沿用已经导入品牌的标志。只导入当前已打开的店铺语言。",
         "brandCategories": "打开 brandCategories 这个文件夹。勾选「更新已有记录」后，会按包装改写匹配到的分组。",

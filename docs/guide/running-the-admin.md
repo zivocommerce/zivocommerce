@@ -50,7 +50,8 @@ Read the confirmation carefully when importing again. The result depends on the 
 - Turn on **Update existing records** to rewrite matching catalog rows from the pack, including copy, images, prices and sale prices. Shop-only records stay. Existing orders and carts keep the original SKU IDs.
 - Product stock stays at the shop value unless **Overwrite existing stock with pack values** is also on. New SKUs always take stock from the pack.
 - A brand import can replace its logo. Carousel and layout imports replace matching banner rows.
-- Site settings, page SEO and menus can overwrite localized content. Check branding and the public URL again after importing site settings.
+- Site settings update only nonblank values and explicitly named images. A blank URL keeps the current public URL. Localized names merge by enabled language. A named image missing from the folder fails the import.
+- Page SEO and menus can overwrite localized content.
 
 ## Delivery
 

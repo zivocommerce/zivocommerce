@@ -3,7 +3,10 @@ import { type ReportImport } from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { omitDisabledLanguageKeys } from "@/lib/i18n/enabledImportLanguages";
+import {
+  buildSiteImportEntries,
+  type SiteImportFields,
+} from "@/lib/admin/siteSettingsImport";
 import { useAllowedImportLanguages } from "@/lib/i18n/useAllowedImportLanguages";
 import FolderImportControls from "./FolderImportControls";
 import { useOfficialImportSelectionCount } from "@/hooks/useOfficialImportSelectionCount";
@@ -18,12 +21,6 @@ import {
   shortFileContentHash,
 } from "@/utils/officialImportHelpers";
 import { saveSiteSettings } from "@/lib/admin/saveSiteSettings";
-import {
-  SITE_CONFIG_KEYS,
-  getDefaultSiteSettings,
-  serializeSiteLocalizedNames,
-} from "@/config/siteSettings";
-import { themeAssets } from "@/config/themeAssets";
 import { saveGen3EmailSettings } from "@/lib/admin/gen3EmailSettings";
 import { EMAIL_MODULE_CONFIG_KEYS } from "@/config/emailModule";
 import {
@@ -39,15 +36,7 @@ interface SiteSettingsImportSectionProps {
 }
 
 type SiteSettingsImportData = {
-  site?: {
-    name?: string;
-    url?: string;
-    tagline?: string;
-    names?: Record<string, string>;
-    emailFromName?: string;
-    emailFromAddress?: string;
-    cacheVersion?: string;
-  };
+  site?: SiteImportFields;
   assets?: {
     logo?: string;
     logoWhite?: string;
@@ -145,16 +134,13 @@ export default function SiteSettingsImportSection({
       data = JSON.parse(await jsonFile.text());
       imageMap = buildImageMap(imageFiles);
 
-      const defaults = getDefaultSiteSettings();
       const tasks: Array<{ label: string; run: () => Promise<void> }> = [];
 
       const resolveAssetPath = async (
-        filename: string | undefined,
-        fallback: string,
+        filename: string,
         uploaded: string[],
       ): Promise<string> => {
         const imageName = filename?.trim();
-        if (!imageName) return fallback;
         const file = imageMap.get(imageName);
         if (!file) {
           throw new Error(
@@ -187,90 +173,15 @@ export default function SiteSettingsImportSection({
           const uploaded: string[] = [];
           let configsStarted = false;
           try {
-            const site = data.site ?? {};
-            const assets = data.assets ?? {};
-            const logoPath = await resolveAssetPath(
-              assets.logo,
-              themeAssets.brandLogo,
-              uploaded,
+            const entries = await buildSiteImportEntries(
+              data.site,
+              data.assets,
+              allowedLanguages,
+              (filename) => resolveAssetPath(filename, uploaded),
             );
-            const logoWhitePath = await resolveAssetPath(
-              assets.logoWhite,
-              themeAssets.brandLogoWhite,
-              uploaded,
-            );
-            const faviconPath = await resolveAssetPath(
-              assets.favicon,
-              themeAssets.favicon,
-              uploaded,
-            );
-            const cacheVersion = site.cacheVersion?.trim();
-
+            if (!entries.length) return;
             configsStarted = true;
-            await saveSiteSettings(
-              [
-                {
-                  key: SITE_CONFIG_KEYS.name,
-                  value: site.name?.trim() || defaults.name,
-                  description: "Default site display name",
-                  category: "site",
-                },
-                {
-                  key: SITE_CONFIG_KEYS.url,
-                  value: (site.url?.trim() || defaults.url).replace(/\/$/, ""),
-                  description: "Public site URL (no trailing slash)",
-                  category: "site",
-                },
-                ...(site.tagline?.trim()
-                  ? [
-                      {
-                        key: SITE_CONFIG_KEYS.tagline,
-                        value: site.tagline.trim(),
-                        description: "Site tagline / subtitle",
-                        category: "site",
-                      },
-                    ]
-                  : []),
-                {
-                  key: SITE_CONFIG_KEYS.names,
-                  value: serializeSiteLocalizedNames(
-                    omitDisabledLanguageKeys(
-                      site.names ?? {},
-                      allowedLanguages,
-                    ) ?? {},
-                  ),
-                  description: "Localized site names JSON",
-                  category: "site",
-                },
-                {
-                  key: SITE_CONFIG_KEYS.logoUrl,
-                  value: logoPath,
-                  description: "Site logo path or URL",
-                  category: "site",
-                },
-                {
-                  key: SITE_CONFIG_KEYS.logoWhiteUrl,
-                  value: logoWhitePath,
-                  description: "Site logo (light/white) path or URL",
-                  category: "site",
-                },
-                {
-                  key: SITE_CONFIG_KEYS.faviconUrl,
-                  value: faviconPath,
-                  description: "Favicon / apple-touch-icon path or URL",
-                  category: "site",
-                },
-                ...(cacheVersion
-                  ? [
-                      {
-                        key: SITE_CONFIG_KEYS.cacheVersion,
-                        value: cacheVersion,
-                      },
-                    ]
-                  : []),
-              ],
-              uploaded,
-            );
+            await saveSiteSettings(entries, uploaded);
           } catch (error) {
             if (!configsStarted) await discardOfficialImages(uploaded);
             throw error;
