@@ -1,12 +1,5 @@
-import { getEmailTemplate, htmlToPlainText } from "@/lib/kit/emailTemplate";
-import {
-  getOrderEmailTemplate,
-  renderOrderEmailTemplate,
-} from "@/lib/kit/orderEmailTemplates";
-import {
-  getSiteDisplayName,
-  mergeSiteSettingsFromConfig,
-} from "@/config/siteSettings";
+import { renderOrderMail } from "@/lib/kit/orderMail";
+import { mergeSiteSettingsFromConfig } from "@/config/siteSettings";
 import { resolveOrderEmailLocale } from "@/lib/kit/orderEmailLocale";
 import {
   createGen3SmtpTransport,
@@ -100,35 +93,28 @@ async function sendOne(
   const job = claimed.data as OrderEmail | null;
   if (!job) return "idle";
   const locale = resolveOrderEmailLocale(job.language);
-  const template = getOrderEmailTemplate(job.status, locale);
   const recipient = job.email?.trim() ?? "";
-  if (!template || !SMTP_EMAIL_ADDRESS.test(recipient)) {
+  const mail = renderOrderMail(
+    mergeSiteSettingsFromConfig({
+      ...config,
+      "site.url": config["site.url"] || siteUrl,
+    }),
+    locale,
+    {
+      status: job.status,
+      orderNumber: job.orderNumber?.trim() || job.orderId,
+      trackingNumber: job.trackingNumber ?? undefined,
+      carrier: job.carrier ?? undefined,
+    },
+  );
+  if (!mail || !SMTP_EMAIL_ADDRESS.test(recipient)) {
     console.warn("Order email skipped", {
       id: job.id,
-      reason: template ? "invalid-recipient" : "missing-template",
+      reason: mail ? "invalid-recipient" : "missing-template",
     });
     return "skipped";
   }
-
-  const siteName = getSiteDisplayName(
-    mergeSiteSettingsFromConfig(config),
-    locale,
-  );
-  const rendered = renderOrderEmailTemplate(template, {
-    orderNumber: job.orderNumber?.trim() || job.orderId,
-    siteName,
-    trackingNumber: job.trackingNumber ?? undefined,
-    carrier: job.carrier ?? undefined,
-    locale,
-  });
-  const subject = rendered.subject.replace(/[\r\n]+/g, " ");
-  const html = getEmailTemplate(rendered.body, {
-    siteName,
-    siteUrl: config["site.url"] || siteUrl,
-    tagline: config["site.tagline"] || "",
-    locale,
-  });
-  const text = htmlToPlainText(rendered.body);
+  const { siteName, subject, text, html } = mail;
   const table = client.from("admin_outbound_email");
   const reserved = await table.insert({
     id: job.id,

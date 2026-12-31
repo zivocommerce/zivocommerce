@@ -1,3 +1,5 @@
+import { isOrderSample, renderOrderSample } from "@/lib/kit/orderMail";
+import { mergeSiteSettingsFromConfig } from "@/config/siteSettings";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import { createClientFromEnv } from "@aws-amplifygen3/backend-client-js";
 import { renderAdminEmailHtml } from "@/lib/kit/emailTemplate";
@@ -97,19 +99,24 @@ export async function POST(request: Request) {
     const id = body?.id;
     const recipient =
       typeof body?.toEmail === "string" ? body.toEmail.trim() : "";
-    const subject =
+    const sample: unknown = body?.sample;
+    if (sample !== undefined && !isOrderSample(sample))
+      return failure("Invalid template", 400);
+    const draftSubject =
       typeof body?.subject === "string" ? body.subject.trim() : "";
-    const text = typeof body?.bodyText === "string" ? body.bodyText.trim() : "";
+    const draftText =
+      typeof body?.bodyText === "string" ? body.bodyText.trim() : "";
     if (
       typeof id !== "string" ||
       !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id) ||
       recipient.length > 254 ||
       !SMTP_EMAIL_ADDRESS.test(recipient) ||
-      !subject ||
-      subject.length > 255 ||
-      /[\r\n]/.test(subject) ||
-      !text ||
-      text.length > 32_000
+      (!sample &&
+        (!draftSubject ||
+          draftSubject.length > 255 ||
+          /[\r\n]/.test(draftSubject) ||
+          !draftText ||
+          draftText.length > 32_000))
     ) {
       return failure("Invalid email input", 400);
     }
@@ -160,16 +167,31 @@ export async function POST(request: Request) {
     const transporter = await createGen3SmtpTransport(config);
     const name =
       config["email.fromName"] || config["site.name"] || "zivocommerce";
-    const html = renderAdminEmailHtml(
-      text,
-      body.wrapTemplate === false
-        ? null
-        : {
-            siteName: config["site.name"] || name,
-            siteUrl: config["site.url"] || new URL(request.url).origin,
-            tagline: config["site.tagline"] || "",
-          },
-    );
+    const preview = sample
+      ? renderOrderSample(
+          mergeSiteSettingsFromConfig({
+            ...config,
+            "site.url": config["site.url"] || new URL(request.url).origin,
+          }),
+          sample,
+        )
+      : null;
+    const subject = preview?.subject ?? draftSubject;
+    const text = preview?.text ?? draftText;
+    if (subject.length > 255 || text.length > 32_000)
+      return failure("Email is too large", 400);
+    const html =
+      preview?.html ??
+      renderAdminEmailHtml(
+        text,
+        body.wrapTemplate === false
+          ? null
+          : {
+              siteName: config["site.name"] || name,
+              siteUrl: config["site.url"] || new URL(request.url).origin,
+              tagline: config["site.tagline"] || "",
+            },
+      );
     stage = "reserve";
     const reserved = await table.insert({
       id,
