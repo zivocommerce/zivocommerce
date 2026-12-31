@@ -46,7 +46,10 @@ export async function POST(request: Request) {
   }
   const loaded = await loadPayableOrder(request, body ?? {});
   if (!payableOrderResponse(loaded)) return loaded;
-  if (loaded.status !== "PENDING_PAYMENT") {
+  if (
+    loaded.status !== "PENDING_PAYMENT" ||
+    !(Date.parse(loaded.paymentDueAt) > Date.now())
+  ) {
     return Response.json({ message: "Order is not payable" }, { status: 409 });
   }
   const amount = paypalAmount(loaded.total);
@@ -110,18 +113,63 @@ export async function POST(request: Request) {
   }
 }
 
+type Money = { currency_code?: string; value?: string };
+type PayPalOrder = {
+  id?: string;
+  status?: string;
+  purchase_units?: {
+    custom_id?: string;
+    amount?: Money;
+    payments?: {
+      captures?: {
+        id?: string;
+        status?: string;
+        custom_id?: string;
+        amount?: Money;
+      }[];
+    };
+  }[];
+};
+
+function pending() {
+  return Response.json({ received: false }, { status: 202 });
+}
+
 export async function PUT(request: Request) {
   const body = await request.json().catch(() => null);
+  const loaded = await loadPayableOrder(request, body ?? {});
+  if (!payableOrderResponse(loaded)) return loaded;
+  if (loaded.status === "PAID") return Response.json({ received: true });
+  // Status probes never contact PayPal or initiate a capture.
+  if (body?.checkOnly === true) {
+    return loaded.status === "PENDING_PAYMENT" &&
+      Date.parse(loaded.paymentDueAt) > Date.now()
+      ? pending()
+      : Response.json({ received: false, closed: true });
+  }
+  if (
+    loaded.status !== "PENDING_PAYMENT" ||
+    !(Date.parse(loaded.paymentDueAt) > Date.now())
+  ) {
+    return Response.json({ message: "Order is not payable" }, { status: 409 });
+  }
+  const id = body.paypalOrderId;
+  if (typeof id !== "string" || !/^[A-Za-z0-9-]{1,30}$/.test(id)) {
+    return Response.json({ message: "Invalid PayPal order" }, { status: 400 });
+  }
   const runtime = await readPaymentRuntime("paypal").catch(() => null);
   if (!runtime?.enabled || !runtime.clientId || !runtime.clientSecret) {
     return Response.json({ message: "PayPal is unavailable" }, { status: 503 });
   }
-  if (typeof body?.paypalOrderId !== "string") {
-    return Response.json({ message: "Invalid PayPal order" }, { status: 400 });
-  }
-  const loaded = await loadPayableOrder(request, body);
-  if (!payableOrderResponse(loaded)) return loaded;
 
+  const expected = paypalAmount(loaded.total);
+  const matches = (money?: Money) =>
+    !!expected &&
+    money?.currency_code === loaded.currency &&
+    typeof money.value === "string" &&
+    /^\d+(?:\.\d{1,2})?$/.test(money.value) &&
+    paypalAmount(money.value) === expected;
+  let stage = "token";
   try {
     const base = paypalBase(runtime.mode);
     const token = await paypalToken(
@@ -129,34 +177,103 @@ export async function PUT(request: Request) {
       runtime.clientId,
       runtime.clientSecret,
     );
-    const captured = await fetch(
-      `${base}/v2/checkout/orders/${encodeURIComponent(body.paypalOrderId)}/capture`,
-      {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${token}`,
-          "content-type": "application/json",
-        },
-      },
-    );
-    const result = await captured.json();
-    const capture = result.purchase_units?.[0]?.payments?.captures?.[0];
-    const customId = result.purchase_units?.[0]?.custom_id;
-    const amount = paypalAmount(loaded.total);
+    const url = base + "/v2/checkout/orders/" + id;
+    const authorization = "Bearer " + token;
+    const readOrder = async (): Promise<PayPalOrder> => {
+      const response = await fetch(url, {
+        headers: { authorization },
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("PayPal order unavailable");
+      return response.json();
+    };
+    stage = "verify-order";
+    let result = await readOrder();
+    const unit = result.purchase_units?.[0];
     if (
-      !captured.ok ||
-      result.status !== "COMPLETED" ||
-      customId !== loaded.id ||
-      !amount ||
-      capture?.amount?.currency_code !== loaded.currency ||
-      capture?.amount?.value !== amount ||
-      typeof capture?.id !== "string"
+      result.id !== id ||
+      result.purchase_units?.length !== 1 ||
+      unit?.custom_id !== loaded.id ||
+      !matches(unit.amount)
     ) {
+      console.warn("PayPal order mismatch", { orderId: loaded.id });
       return Response.json(
-        { message: "PayPal capture was not completed" },
+        { message: "PayPal order mismatch" },
         { status: 409 },
       );
     }
+    // Bind the approval to this shop order before moving money. A repeated
+    // callback can already have a capture, in which case only reconcile it.
+    if (result.status === "APPROVED" && !unit.payments?.captures?.length) {
+      // Another checkout or webhook may have settled the order during the PayPal lookup.
+      const latest = await loadPayableOrder(request, body);
+      if (!payableOrderResponse(latest)) return latest;
+      if (latest.status === "PAID") return Response.json({ received: true });
+      if (
+        latest.status !== "PENDING_PAYMENT" ||
+        !(Date.parse(latest.paymentDueAt) > Date.now()) ||
+        latest.currency !== loaded.currency ||
+        paypalAmount(latest.total) !== expected
+      )
+        return pending();
+      stage = "capture";
+      const response = await fetch(url + "/capture", {
+        method: "POST",
+        headers: {
+          authorization,
+          "content-type": "application/json",
+          Prefer: "return=representation",
+          "PayPal-Request-Id": "capture-" + id,
+        },
+        body: "{}",
+      }).catch(() => null);
+      const data = response ? await response.json().catch(() => null) : null;
+      if (
+        response?.ok &&
+        data?.purchase_units?.[0]?.payments?.captures?.[0]?.id
+      ) {
+        result = data;
+      } else {
+        console.warn("Rechecking PayPal capture", {
+          orderId: loaded.id,
+          status: response?.status,
+          debugId: response?.headers.get("paypal-debug-id"),
+        });
+        stage = "reconcile";
+        result = await readOrder();
+        if (
+          response?.status === 422 &&
+          data?.details?.[0]?.issue === "INSTRUMENT_DECLINED" &&
+          result.id === id &&
+          result.status === "APPROVED" &&
+          !result.purchase_units?.[0]?.payments?.captures?.length
+        )
+          return Response.json({ received: false, declined: true });
+      }
+    }
+    const finalUnit = result.purchase_units?.[0];
+    const captures = finalUnit?.payments?.captures;
+    const capture = captures?.[0];
+    if (
+      result.id !== id ||
+      result.purchase_units?.length !== 1 ||
+      (finalUnit?.custom_id != null && finalUnit.custom_id !== loaded.id) ||
+      (capture?.custom_id != null && capture.custom_id !== loaded.id) ||
+      captures?.length !== 1 ||
+      result.status !== "COMPLETED" ||
+      capture?.status !== "COMPLETED" ||
+      !matches(capture.amount) ||
+      typeof capture.id !== "string" ||
+      !capture.id
+    ) {
+      console.warn("PayPal confirmation pending", {
+        orderId: loaded.id,
+        orderStatus: result.status,
+        captureStatus: capture?.status,
+      });
+      return pending();
+    }
+    stage = "record";
     const client = createClientFromEnv({
       awsCredentialsProvider: fromNodeProviderChain(),
     });
@@ -168,17 +285,16 @@ export async function PUT(request: Request) {
       amount: loaded.total,
       currency: loaded.currency,
     });
-    if (recorded.error) {
-      return Response.json(
-        { message: "Unable to record PayPal payment" },
-        { status: 502 },
-      );
+    if (recorded.error || recorded.data !== "APPLIED") {
+      console.warn("PayPal payment requires review", { orderId: loaded.id });
+      return pending();
     }
     return Response.json({ received: true });
   } catch {
-    return Response.json(
-      { message: "Unable to capture PayPal payment" },
-      { status: 502 },
-    );
+    console.warn("PayPal confirmation unavailable", {
+      orderId: loaded.id,
+      stage,
+    });
+    return pending();
   }
 }
