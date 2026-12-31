@@ -7,6 +7,8 @@ import {
   Alert,
   Box,
   Button,
+  Checkbox,
+  FormControlLabel,
   Chip,
   Dialog,
   DialogActions,
@@ -27,6 +29,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   createAdminGen3Shipment,
   deleteAdminGen3Shipment,
+  notifyAdminGen3Shipment,
   type AdminOrderDetail,
 } from "@/lib/admin/gen3Orders";
 import { localeToLang, resolveLocalizedText } from "@/i18n/locales";
@@ -54,6 +57,7 @@ export default function OrderShipmentPanel({
     ? locale
     : DEFAULT_ADMIN_UI_LANG;
   const language = adminUiLangToOrderStatusLang(adminLang);
+  const [notify, setNotify] = useState(false);
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<Gen3Shipment | null>(null);
   const [busy, setBusy] = useState(false);
@@ -114,6 +118,7 @@ export default function OrderShipmentPanel({
         carrier.trim(),
         tracking.trim(),
         quantities,
+        notify,
       );
       setSelected({});
       setTracking("");
@@ -123,6 +128,39 @@ export default function OrderShipmentPanel({
       await onCreated();
     } catch {
       setError(t("orders.createShipmentFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const canShip =
+    !order.archived_at && ["PENDING_PAYMENT", "PAID"].includes(order.status);
+  const partial = items.some(
+    (item) =>
+      item.fulfillment_type === "PHYSICAL" &&
+      item.shipped_quantity + (selected[item.variant_id] ?? 0) < item.quantity,
+  );
+
+  async function sendNotice(shipment: Gen3Shipment) {
+    if (busy || deletingId || !canShip) return;
+    if (
+      !window.confirm(
+        t(
+          shipment.last_notified_at
+            ? "orders.confirmResend"
+            : "orders.confirmNotice",
+          { tracking: shipment.tracking_number },
+        ),
+      )
+    )
+      return;
+    setBusy(true);
+    try {
+      const sent = await notifyAdminGen3Shipment(order.id, shipment);
+      alert(t(sent ? "orders.noticeRequested" : "orders.noticeChanged"));
+      await onCreated();
+    } catch {
+      reportAdminError(t("orders.noticeFailed"));
     } finally {
       setBusy(false);
     }
@@ -156,10 +194,11 @@ export default function OrderShipmentPanel({
           size="small"
           startIcon={<Add />}
           variant="contained"
-          disabled={!hasShippable || Boolean(order.archived_at)}
+          disabled={!hasShippable || !canShip || busy || Boolean(deletingId)}
           title={hasShippable ? undefined : t("orders.allItemsAlreadyShipped")}
           onClick={() => {
             setError("");
+            setNotify(false);
             setOpen(true);
           }}
         >
@@ -194,9 +233,30 @@ export default function OrderShipmentPanel({
                   </TableCell>
                   <TableCell>
                     {formatAdminDate(shipment.shipped_at, adminLang)}
+                    {shipment.last_notified_at && (
+                      <Typography sx={{ display: "block" }} variant="caption">
+                        {t("orders.lastNotice", {
+                          time: formatAdminDate(
+                            shipment.last_notified_at,
+                            adminLang,
+                          ),
+                        })}
+                      </Typography>
+                    )}
                   </TableCell>
                   <TableCell align="right">
                     <Box className="admin-order-shipment-actions">
+                      <Button
+                        size="small"
+                        disabled={!canShip || busy || Boolean(deletingId)}
+                        onClick={() => void sendNotice(shipment)}
+                      >
+                        {t(
+                          shipment.last_notified_at
+                            ? "orders.resendNotice"
+                            : "orders.sendNotice",
+                        )}
+                      </Button>
                       <IconButton
                         size="small"
                         title={t("orders.shipmentDetail")}
@@ -210,7 +270,8 @@ export default function OrderShipmentPanel({
                         title={t("orders.deleteShipment")}
                         disabled={
                           Boolean(order.archived_at) ||
-                          deletingId === shipment.id
+                          busy ||
+                          Boolean(deletingId)
                         }
                         onClick={() => void removeShipment(shipment)}
                       >
@@ -335,6 +396,27 @@ export default function OrderShipmentPanel({
                 })}
             </TableBody>
           </Table>
+          {Object.values(selected).some((q) => q > 0) && (
+            <Typography sx={{ mt: 2 }}>
+              {t("orders.projectedStatus", {
+                status: t(
+                  partial
+                    ? "orders.gen3Fulfillment.PARTIALLY_SHIPPED"
+                    : "orders.gen3Fulfillment.SHIPPED",
+                ),
+              })}
+            </Typography>
+          )}
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={notify}
+                disabled={busy}
+                onChange={(e) => setNotify(e.target.checked)}
+              />
+            }
+            label={t("orders.notifyOnCreate")}
+          />
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpen(false)} disabled={busy}>

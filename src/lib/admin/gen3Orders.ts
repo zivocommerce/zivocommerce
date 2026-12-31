@@ -66,7 +66,7 @@ const LIST_FIELDS =
   "id,order_number,owner_id,status,currency,total,created_at,archived_at,delivery_method,fulfillment_status";
 const DETAIL_FIELDS =
   LIST_FIELDS +
-  ",paid_at,shipping_fee,threshold_discount,coupon_discount,guest_email,shipping_address,pickup_point_snapshot,pickup_contact,carrier,tracking_number,shipped_at,pickup_ready_at,fulfilled_at,commerce_order_items(variant_id,product_name,sku,quantity,unit_price,subtotal,shipped_quantity,fulfillment_type),commerce_shipments(id,carrier,tracking_number,shipped_at,commerce_shipment_items(variant_id,quantity)),commerce_order_price_adjustments(id,variant_id,kind,original_amount,next_amount,reason,created_at)";
+  ",paid_at,shipping_fee,threshold_discount,coupon_discount,guest_email,shipping_address,pickup_point_snapshot,pickup_contact,carrier,tracking_number,shipped_at,pickup_ready_at,fulfilled_at,commerce_order_items(variant_id,product_name,sku,quantity,unit_price,subtotal,shipped_quantity,fulfillment_type),commerce_shipments(id,last_notified_at,carrier,tracking_number,shipped_at,commerce_shipment_items(variant_id,quantity)),commerce_order_price_adjustments(id,variant_id,kind,original_amount,next_amount,reason,created_at)";
 export const ADMIN_ORDER_PAGE_SIZE = 30;
 
 type AdminOrderListSource = AdminOrderRow & { guest_email: string | null };
@@ -251,9 +251,12 @@ export async function createAdminGen3Shipment(
   carrier: string,
   tracking: string,
   selected: Record<string, number>,
+  notify = false,
 ) {
   const { data, error } = await getGen3BrowserClient().rpc(
-    "create_commerce_shipment",
+    notify
+      ? "create_commerce_shipment_with_notice"
+      : "create_commerce_shipment",
     {
       target_id: id,
       carrier_name: carrier,
@@ -264,6 +267,22 @@ export async function createAdminGen3Shipment(
   if (error) throw error;
   if (typeof data !== "string") throw new Error("Invalid shipment response");
   return data;
+}
+
+export async function notifyAdminGen3Shipment(
+  id: string,
+  shipment: Gen3Shipment,
+) {
+  const { data, error } = await getGen3BrowserClient().rpc(
+    "notify_commerce_shipment",
+    {
+      target_id: id,
+      target_shipment: shipment.id,
+      expected_notified_at: shipment.last_notified_at ?? null,
+    },
+  );
+  if (error) throw error;
+  return data === true;
 }
 
 export async function deleteAdminGen3Shipment(id: string, shipmentId: string) {
