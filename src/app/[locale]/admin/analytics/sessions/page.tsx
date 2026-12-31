@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminLink from "@/components/admin/AdminLink";
@@ -395,7 +396,7 @@ export default function AnalyticsSessionsPage() {
         <AdminLoading variant="section" />
       ) : error ? (
         <Paper sx={{ p: 2 }}>
-          <Typography color="error">{error}</Typography>
+          <AdminErrorDialog message={error} />
         </Paper>
       ) : (
         <TableContainer component={Paper}>

@@ -8,6 +8,8 @@ export type Gen3PaymentResponse = {
   publishableKey?: string;
   mode?: string;
   received?: boolean;
+  declined?: boolean;
+  closed?: boolean;
 };
 
 export function paymentOrderBody(orderId: string) {
@@ -21,9 +23,11 @@ export async function gen3PaymentRequest(
   path: string,
   body: Record<string, unknown>,
   method: "POST" | "PUT" = "POST",
+  signal?: AbortSignal,
 ) {
   const response = await fetch(path, {
     method,
+    signal,
     headers: {
       "content-type": "application/json",
     },

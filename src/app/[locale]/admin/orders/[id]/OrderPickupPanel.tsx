@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useMemo, useState } from "react";
 import {
@@ -164,9 +165,7 @@ export default function OrderPickupPanel({
             </Alert>
           )}
           {error && (
-            <Alert severity="error" sx={{ mt: 1 }}>
-              {error}
-            </Alert>
+            <AdminErrorDialog message={error} onClose={() => setError("")} />
           )}
           <Table size="small" sx={{ mt: 1 }}>
             <TableHead>

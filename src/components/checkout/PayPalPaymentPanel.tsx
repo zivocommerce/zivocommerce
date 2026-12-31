@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Alert } from "@mui/material";
+import { Alert, Button } from "@mui/material";
 import {
   PayPalButtons,
   PayPalScriptProvider,
@@ -16,6 +16,8 @@ import {
   paymentOrderBody,
 } from "@/lib/commerce/gen3PaymentClient";
 import { formatMoney } from "@/utils/money";
+
+const endpoint = "/api/gen3/payments/paypal/checkout";
 
 export default function PayPalPaymentPanel({
   orderId,
@@ -33,14 +35,67 @@ export default function PayPalPaymentPanel({
   const [options, setOptions] = useState<ReactPayPalScriptOptions | null>(null);
   const [testMode, setTestMode] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [capturing, setCapturing] = useState(false);
+  const [phase, setPhase] = useState<
+    "ready" | "capturing" | "checking" | "waiting"
+  >("ready");
+  const locked = useRef(false);
+  const pendingKey = "paypal-confirming-" + orderId;
+  const capturing = phase !== "ready";
   const [error, setError] = useState("");
   const failedLabel = t("settle.tenderWalletFault");
+
+  useEffect(() => {
+    if (phase !== "checking") return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function check(attempt: number) {
+      const status = await gen3PaymentRequest(
+        endpoint,
+        { ...paymentOrderBody(orderId), checkOnly: true },
+        "PUT",
+        AbortSignal.timeout(6000),
+      ).catch(() => null);
+      if (!active) return;
+      if (status?.received === true) {
+        sessionStorage.removeItem(pendingKey);
+        router.replace(orderReturnPath(locale, orderId, "paid=paypal"));
+      } else if (status?.closed) {
+        setPhase("waiting");
+      } else if (attempt < 6) {
+        timer = setTimeout(() => void check(attempt + 1), 2000);
+      } else setPhase("waiting");
+    }
+    void check(0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [phase, orderId, locale, router, pendingKey]);
 
   useEffect(() => {
     let active = true;
     async function loadPayPalConfig() {
       try {
+        if (sessionStorage.getItem(pendingKey)) {
+          locked.current = true;
+          setPhase("checking");
+          return;
+        }
+        const status = await gen3PaymentRequest(
+          endpoint,
+          { ...paymentOrderBody(orderId), checkOnly: true },
+          "PUT",
+          AbortSignal.timeout(6000),
+        );
+        if (!active) return;
+        if (status.closed) {
+          router.replace(orderReturnPath(locale, orderId));
+          return;
+        }
+        if (status.received) {
+          router.replace(orderReturnPath(locale, orderId, "paid=paypal"));
+          return;
+        }
         const response = await fetch(
           "/api/gen3/checkout-config?provider=paypal",
           { cache: "no-store" },
@@ -69,7 +124,7 @@ export default function PayPalPaymentPanel({
     return () => {
       active = false;
     };
-  }, [currency, failedLabel]);
+  }, [currency, failedLabel, orderId, locale, router, pendingKey]);
 
   return (
     <div className="zivo-settle-bandsec">
@@ -94,52 +149,68 @@ export default function PayPalPaymentPanel({
         </Alert>
       ) : null}
       {loading ? <Loading variant="inline" /> : null}
-      {options ? (
+      {capturing ? (
+        <Alert
+          severity="info"
+          role="status"
+          action={
+            phase === "waiting" ? (
+              <Button color="inherit" onClick={() => setPhase("checking")}>
+                {t("settle.tenderWalletCheck")}
+              </Button>
+            ) : undefined
+          }
+        >
+          {t(
+            phase === "waiting"
+              ? "settle.tenderWalletPending"
+              : "settle.tenderWalletHolding",
+          )}
+        </Alert>
+      ) : options ? (
         <PayPalScriptProvider options={options}>
           <div className="zivo-wallet-ctl-enclose">
-            {capturing ? (
-              <p>{t("settle.tenderWalletHolding")}</p>
-            ) : (
-              <PayPalButtons
-                style={{ layout: "vertical", shape: "rect" }}
-                disabled={capturing}
-                createOrder={async () => {
-                  setError("");
-                  const created = await gen3PaymentRequest(
-                    "/api/gen3/payments/paypal/checkout",
-                    paymentOrderBody(orderId),
+            <PayPalButtons
+              style={{ layout: "vertical", shape: "rect" }}
+              createOrder={async () => {
+                setError("");
+                const created = await gen3PaymentRequest(
+                  endpoint,
+                  paymentOrderBody(orderId),
+                );
+                if (!created.id) throw new Error(t("settle.tenderWalletFault"));
+                return created.id;
+              }}
+              onApprove={async (data) => {
+                if (locked.current) return;
+                locked.current = true;
+                setPhase("capturing");
+                setError("");
+                sessionStorage.setItem(pendingKey, "1");
+                const result = await gen3PaymentRequest(
+                  endpoint,
+                  { ...paymentOrderBody(orderId), paypalOrderId: data.orderID },
+                  "PUT",
+                  AbortSignal.timeout(20000),
+                ).catch(() => null);
+                if (result?.received === true) {
+                  sessionStorage.removeItem(pendingKey);
+                  router.replace(
+                    orderReturnPath(locale, orderId, "paid=paypal"),
                   );
-                  if (!created.id)
-                    throw new Error(t("settle.tenderWalletFault"));
-                  return created.id;
-                }}
-                onApprove={async (data) => {
-                  setCapturing(true);
-                  setError("");
-                  try {
-                    await gen3PaymentRequest(
-                      "/api/gen3/payments/paypal/checkout",
-                      {
-                        ...paymentOrderBody(orderId),
-                        paypalOrderId: data.orderID,
-                      },
-                      "PUT",
-                    );
-                    router.replace(
-                      orderReturnPath(locale, orderId, "paid=paypal"),
-                    );
-                  } catch (caught) {
-                    setError(
-                      caught instanceof Error
-                        ? caught.message
-                        : t("settle.tenderWalletFault"),
-                    );
-                    setCapturing(false);
-                  }
-                }}
-                onError={() => setError(t("settle.tenderWalletFault"))}
-              />
-            )}
+                } else if (result?.declined === true) {
+                  sessionStorage.removeItem(pendingKey);
+                  locked.current = false;
+                  setPhase("ready");
+                  setError(failedLabel);
+                } else {
+                  setPhase("checking");
+                }
+              }}
+              onError={() => {
+                if (!locked.current) setError(failedLabel);
+              }}
+            />
           </div>
         </PayPalScriptProvider>
       ) : null}

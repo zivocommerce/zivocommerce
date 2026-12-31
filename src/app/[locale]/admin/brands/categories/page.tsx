@@ -1,4 +1,6 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
+import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 
 import {
   type AdminBrandGroup,
@@ -8,7 +10,6 @@ import {
 import { useState, useEffect } from "react";
 import { flushSync } from "react-dom";
 import {
-  Button,
   Table,
   TableBody,
   TableCell,
@@ -20,10 +21,6 @@ import {
   IconButton,
   Chip,
   CircularProgress,
-  Alert,
-  Dialog,
-  DialogActions,
-  DialogContent,
 } from "@mui/material";
 import { Add, Edit, Delete } from "@mui/icons-material";
 
@@ -242,19 +239,15 @@ export default function BrandCategoryList() {
         </TableContainer>
       </Paper>
 
-      <Dialog
-        open={Boolean(message)}
-        onClose={() => setMessage("")}
-        maxWidth="xs"
-        fullWidth
-      >
-        <DialogContent>
-          <Alert severity={messageSeverity}>{message}</Alert>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setMessage("")}>{t("common.close")}</Button>
-        </DialogActions>
-      </Dialog>
+      {message && messageSeverity === "error" ? (
+        <AdminErrorDialog message={message} onClose={() => setMessage("")} />
+      ) : (
+        <AdminSuccessDialog
+          open={Boolean(message)}
+          message={message}
+          onConfirm={() => setMessage("")}
+        />
+      )}
     </AdminPage>
   );
 }

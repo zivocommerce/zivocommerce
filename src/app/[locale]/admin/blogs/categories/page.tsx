@@ -1,4 +1,5 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 
 import { deleteAdminImages } from "@/lib/media/adminImageClient";
 import {
@@ -32,6 +33,7 @@ type CategoryWithLevel = AdminBlogCategory & {
 };
 
 export default function BlogCategoryList() {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const [categories, setCategories] = useState<CategoryWithLevel[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -86,7 +88,7 @@ export default function BlogCategoryList() {
   const handleDelete = async (id: string) => {
     const hasChildren = categories.some((cat) => cat.parentId === id);
     if (hasChildren) {
-      alert(t("blogs.deleteCategoryHasChildren"));
+      reportAdminError(t("blogs.deleteCategoryHasChildren"));
       return;
     }
 

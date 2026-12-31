@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { saveAdminBrandGroup } from "@/lib/admin/gen3Taxonomy";
 import { DEFAULT_URL_LOCALE } from "@/i18n/localizedPath";
@@ -22,7 +23,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   FormControlLabel,
   Switch,
 } from "@mui/material";
@@ -114,9 +114,7 @@ export default function AddBrandCategory() {
 
       <>
         {message && !messageSuccess && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-            {message}
-          </Alert>
+          <AdminErrorDialog message={message} onClose={() => setMessage("")} />
         )}
 
         <Box

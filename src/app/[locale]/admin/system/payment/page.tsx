@@ -1,8 +1,9 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Alert, Button, Typography } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import AdminPage from "@/components/admin/AdminPage";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminFormSection from "@/components/admin/AdminFormSection";
@@ -61,6 +62,7 @@ export default function PaymentSettingsPage() {
   const [mockReady, setMockReady] = useState(false);
   const [stripeReady, setStripeReady] = useState(false);
   const [paypalReady, setPaypalReady] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -80,8 +82,18 @@ export default function PaymentSettingsPage() {
         throw new Error(t("system.paymentSettings.notReadyYet"));
       }
       mockSettings.assertReadyToSave();
-      stripeSettings.assertReadyToSave();
-      paypalSettings.assertReadyToSave();
+      const issues = [
+        stripeSettings.validationError(),
+        paypalSettings.validationError(),
+      ].filter(Boolean);
+      if (issues.length) {
+        setError(
+          [...issues, t("system.paymentSettings.configureCredentials")].join(
+            "\n\n",
+          ),
+        );
+        return;
+      }
 
       // Sequential saves avoid API burst rate limits (429).
       await mockSettings.save();
@@ -105,11 +117,16 @@ export default function PaymentSettingsPage() {
   const handleReload = async () => {
     setMessage("");
     setError("");
-    await Promise.all([
-      mockSettingsRef.current?.reload(),
-      stripeSettingsRef.current?.reload(),
-      paypalSettingsRef.current?.reload(),
-    ]);
+    setReloading(true);
+    try {
+      await Promise.all([
+        mockSettingsRef.current?.reload(),
+        stripeSettingsRef.current?.reload(),
+        paypalSettingsRef.current?.reload(),
+      ]);
+    } finally {
+      setReloading(false);
+    }
   };
 
   return (
@@ -163,22 +180,24 @@ export default function PaymentSettingsPage() {
         </SettingsSection>
 
         {error ? (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {error}
-          </Alert>
+          <AdminErrorDialog
+            title={t("system.paymentSettings.saveFailed")}
+            message={error}
+            onClose={() => setError("")}
+          />
         ) : null}
         <AdminFormActions>
           <Button
             variant="contained"
             onClick={() => void handleSave()}
-            disabled={saving || !allReady}
+            disabled={saving || reloading || !allReady}
           >
             {saving ? t("common.saving") : t("system.paymentSettings.saveAll")}
           </Button>
           <Button
             variant="outlined"
             onClick={() => void handleReload()}
-            disabled={saving || !allReady}
+            disabled={saving || reloading}
           >
             {t("system.paymentSettings.reload")}
           </Button>

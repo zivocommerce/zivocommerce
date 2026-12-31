@@ -1,4 +1,8 @@
 "use client";
+import {
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 
 import { isSvgFile, richTextProblems } from "@/lib/richText/policy";
 import { useTranslations } from "next-intl";
@@ -51,7 +55,7 @@ import {
 interface ProductBatchImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -104,12 +108,12 @@ export default function ProductBatchImportSection({
 
   const handleBatchImport = async () => {
     if (!batchFiles || batchFiles.length === 0) {
-      onMessage(t("system.import.selectFolder"));
+      onMessage(t("system.import.selectFolder"), "warning");
       return;
     }
 
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     let successCount = 0;
@@ -120,7 +124,10 @@ export default function ProductBatchImportSection({
     try {
       const packCheck = await validateOfficialPack(batchFiles, "productData");
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -519,6 +526,7 @@ export default function ProductBatchImportSection({
             failed: failedProducts.length,
             names: failedProducts.join(", "),
           }),
+          importSeverity(successCount + updatedCount, failedProducts.length),
         );
       } else if (skippedCount > 0 || updatedCount > 0) {
         onMessage(
@@ -527,9 +535,15 @@ export default function ProductBatchImportSection({
             updated: updatedCount,
             skipped: skippedCount,
           }),
+          importSeverity(successCount + updatedCount, failedProducts.length),
         );
       } else {
-        onMessage(t("system.import.batchSuccess", { success: successCount }));
+        onMessage(
+          successCount
+            ? t("system.import.batchSuccess", { success: successCount })
+            : t("system.import.noDataJson"),
+          successCount ? "success" : "warning",
+        );
       }
       if (successCount > 0 || updatedCount > 0) {
         await revalidateStorefront("products");
@@ -548,6 +562,7 @@ export default function ProductBatchImportSection({
                 })
               : "",
         }),
+        "error",
       );
     } finally {
       onLoadingChange(false);

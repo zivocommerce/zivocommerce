@@ -1,4 +1,9 @@
 "use client";
+import {
+  formatAdminImportMessage,
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 import { validPromotionSlug } from "@/lib/admin/promotionSlug";
 
 import { useTranslations } from "next-intl";
@@ -20,7 +25,7 @@ import {
 } from "@/lib/admin/gen3Products";
 import { revalidateStorefront } from "@/lib/admin/revalidateStorefront";
 import { getBrandCategoryKey } from "@/utils/testImportDedup";
-import { formatAdminImportMessage } from "@/lib/admin/formatAdminImportMessage";
+
 import { useOfficialImportSelectionCount } from "@/hooks/useOfficialImportSelectionCount";
 import { formatImportSelectionStatus } from "@/lib/admin/formatImportSelectionStatus";
 import {
@@ -39,7 +44,7 @@ import {
 interface PromotionImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -73,18 +78,21 @@ export default function PromotionImportSection({
 
   const handleImport = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     try {
       if (!folder || folder.length === 0) {
-        onMessage(t("system.import.selectFolder"));
+        onMessage(t("system.import.selectFolder"), "warning");
         return;
       }
 
       const packCheck = await validateOfficialPack(folder, "promotions");
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -92,13 +100,13 @@ export default function PromotionImportSection({
         (file) => file.name === "data.json",
       );
       if (!jsonEntry) {
-        onMessage(t("system.import.noDataJson"));
+        onMessage(t("system.import.noDataJson"), "warning");
         return;
       }
 
       const items: PromotionData[] = JSON.parse(await jsonEntry.text());
       if (!Array.isArray(items)) {
-        onMessage(t("system.import.validation.dataJsonMustBeArray"));
+        onMessage(t("system.import.validation.dataJsonMustBeArray"), "warning");
         return;
       }
 
@@ -339,6 +347,7 @@ export default function PromotionImportSection({
             names: failed.join(", "),
             reason: t("system.import.reasons.nameExists"),
           }),
+          importSeverity(imported + updated, failed.length),
         );
       } else {
         onMessage(
@@ -347,6 +356,7 @@ export default function PromotionImportSection({
             skipped,
             updated,
           }),
+          importSeverity(imported + updated, failed.length),
         );
       }
 
@@ -359,6 +369,7 @@ export default function PromotionImportSection({
       console.error("Promotion import failed:", error);
       onMessage(
         `${t("system.import.importFailed", { error: error instanceof Error ? error.message : t("common.pleaseRetry") })}`,
+        "error",
       );
     } finally {
       onLoadingChange(false);

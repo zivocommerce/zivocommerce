@@ -1,4 +1,5 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -51,6 +52,7 @@ type ListResponse = {
 };
 
 export default function AdminAuditLogsPage() {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const resolveError = useResolveAdminApiErrorMessage();
   const nestedLocale = useLocale();
@@ -120,7 +122,7 @@ export default function AdminAuditLogsPage() {
         setTotal(Number.isFinite(matched) ? matched : rows.length);
       } catch (error) {
         console.error(error);
-        alert(
+        reportAdminError(
           `${t("audit.loadFailed")}: ${resolveError(
             error instanceof Error ? error.message : undefined,
           )}`,
@@ -137,6 +139,7 @@ export default function AdminAuditLogsPage() {
       category,
       orderId,
       resolveError,
+      reportAdminError,
       resourceId,
       resourceType,
       t,

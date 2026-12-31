@@ -193,6 +193,11 @@
       cursor: pointer;
     }
 
+    .zivo-signin-pane :is(a, button):focus-visible {
+      outline: 2px solid var(--zivo-tone-main);
+      outline-offset: 3px;
+    }
+
     .zivo-signin-sendoff:hover {
       opacity: 0.88;
     }
@@ -209,7 +214,9 @@
       gap: var(--zivo-gutter-xs);
     }
 
-    .zivo-signin-anchors button {
+    .zivo-signin-anchors :is(button, a) {
+      text-decoration: none;
+      padding: var(--zivo-gutter-xs) var(--zivo-gutter-sm);
       border: 0;
       background: none;
       color: var(--zivo-tone-main);
@@ -217,7 +224,8 @@
       cursor: pointer;
     }
 
-    .zivo-signin-anchors button:hover {
+    .zivo-signin-anchors :is(button, a):hover {
+      text-decoration: underline;
       color: var(--zivo-tone-highlight);
     }
 

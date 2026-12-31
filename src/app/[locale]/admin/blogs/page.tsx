@@ -1,4 +1,6 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
+import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 
 import { deleteAdminImages } from "@/lib/media/adminImageClient";
 import {
@@ -19,14 +21,9 @@ import {
   TableRow,
   IconButton,
   Box,
-  Button,
   Chip,
   CircularProgress,
   Typography,
-  Alert,
-  Dialog,
-  DialogActions,
-  DialogContent,
 } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import AdminPage from "@/components/admin/AdminPage";
@@ -261,19 +258,15 @@ export default function BlogList() {
           </>
         )}
       </Paper>
-      <Dialog
-        open={Boolean(message)}
-        onClose={() => setMessage("")}
-        maxWidth="xs"
-        fullWidth
-      >
-        <DialogContent>
-          <Alert severity={messageSeverity}>{message}</Alert>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setMessage("")}>{t("common.close")}</Button>
-        </DialogActions>
-      </Dialog>
+      {message && messageSeverity === "error" ? (
+        <AdminErrorDialog message={message} onClose={() => setMessage("")} />
+      ) : (
+        <AdminSuccessDialog
+          open={Boolean(message)}
+          message={message}
+          onConfirm={() => setMessage("")}
+        />
+      )}
     </AdminPage>
   );
 }

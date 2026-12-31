@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -227,9 +228,7 @@ export default function EmailSettingsPage() {
         onConfirm={() => setMessage("")}
       />
       {error ? (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       ) : null}
 
       {loading ? (

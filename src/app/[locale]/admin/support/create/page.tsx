@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { v4 as uuidv4 } from "uuid";
 import { DEFAULT_URL_LOCALE } from "@/i18n/localizedPath";
@@ -7,7 +8,7 @@ import { adminHref } from "@/lib/admin/adminPaths";
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { Paper, TextField, MenuItem, Button, Box, Alert } from "@mui/material";
+import { Paper, TextField, MenuItem, Button, Box } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
 import { useTranslations } from "next-intl";
 import { createGen3SupportTicket } from "@/lib/support/gen3Support";
@@ -153,7 +154,9 @@ export default function CreateTicketPage() {
           onChange={(e) => setOrderNumber(e.target.value)}
         />
 
-        {error && <Alert severity="error">{error}</Alert>}
+        {error && (
+          <AdminErrorDialog message={error} onClose={() => setError(null)} />
+        )}
 
         <Box>
           <Button

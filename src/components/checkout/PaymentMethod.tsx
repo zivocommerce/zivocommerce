@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId } from "react";
 import { useTranslations } from "next-intl";
-import { FormControl, MenuItem, TextField, Alert } from "@mui/material";
-import type { PaymentMethodId } from "@/config/paymentProviders";
+import { Alert } from "@mui/material";
+import {
+  PAYMENT_METHODS,
+  type PaymentMethodId,
+} from "@/config/paymentProviders";
 import CheckoutFault from "@/components/checkout/CheckoutFault";
 import PaymentMethodIcon from "@/components/icons/PaymentMethodIcon";
-import type { PaymentMethodDisplay } from "@/lib/payment/getPaymentMethodDisplay";
+import { getPaymentMethodDisplay } from "@/lib/payment/getPaymentMethodDisplay";
 
 export type CheckoutPaymentSelection = PaymentMethodId;
 
@@ -20,23 +23,6 @@ interface PaymentMethodProps {
   showFaults?: boolean;
 }
 
-type PaymentOption = {
-  id: PaymentMethodId;
-  type: PaymentMethodDisplay["type"];
-  labelKey: PaymentMethodDisplay["labelKey"];
-};
-
-function firstEnabled(flags: {
-  mockEnabled: boolean;
-  stripeEnabled: boolean;
-  paypalEnabled: boolean;
-}): PaymentMethodId | null {
-  if (flags.mockEnabled) return "mock";
-  if (flags.stripeEnabled) return "stripe";
-  if (flags.paypalEnabled) return "paypal";
-  return null;
-}
-
 export default function PaymentMethod({
   method,
   onMethodChange,
@@ -47,74 +33,25 @@ export default function PaymentMethod({
   showFaults = false,
 }: PaymentMethodProps) {
   const t = useTranslations("bill");
-  const anyEnabled = mockEnabled || stripeEnabled || paypalEnabled;
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const options = useMemo<PaymentOption[]>(() => {
-    const next: PaymentOption[] = [];
-    if (mockEnabled) {
-      next.push({
-        id: "mock",
-        type: "mock",
-        labelKey: "settle.tenderSandbox",
-      });
-    }
-    if (stripeEnabled) {
-      next.push({
-        id: "stripe",
-        type: "stripe",
-        labelKey: "settle.tenderTile",
-      });
-    }
-    if (paypalEnabled) {
-      next.push({
-        id: "paypal",
-        type: "paypal",
-        labelKey: "settle.tenderWallet",
-      });
-    }
-    return next;
-  }, [mockEnabled, stripeEnabled, paypalEnabled]);
+  const groupId = useId();
+  const enabled = {
+    mock: mockEnabled,
+    stripe: stripeEnabled,
+    paypal: paypalEnabled,
+  };
+  const options = PAYMENT_METHODS.filter((id) => enabled[id]);
+  const selected = options.includes(method) ? method : options[0];
 
   useEffect(() => {
-    const enabled =
-      (method === "mock" && mockEnabled) ||
-      (method === "stripe" && stripeEnabled) ||
-      (method === "paypal" && paypalEnabled);
-    if (!enabled) {
-      const next = firstEnabled({
-        mockEnabled,
-        stripeEnabled,
-        paypalEnabled,
-      });
-      if (next) onMethodChange(next);
-    }
-  }, [method, mockEnabled, stripeEnabled, paypalEnabled, onMethodChange]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const close = () => setMenuOpen(false);
-    window.addEventListener("scroll", close, true);
-    return () => window.removeEventListener("scroll", close, true);
-  }, [menuOpen]);
-
-  const renderChoice = (option: PaymentOption) => (
-    <span className="zivo-tendering-way-pick">
-      <span className="zivo-tendering-way-pick-titletext">
-        {t(option.labelKey)}
-      </span>
-      <span className="zivo-tendering-way-pick-markimg">
-        <PaymentMethodIcon type={option.type} size={18} />
-      </span>
-    </span>
-  );
+    if (selected && selected !== method) onMethodChange(selected);
+  }, [selected, method, onMethodChange]);
 
   return (
     <div className="zivo-settle-bandsec">
-      <h2 className="zivo-bandsec-headingtext">
+      <h2 id={groupId} className="zivo-bandsec-headingtext">
         {t("settle.tenderWay") || "Payment Method"}
       </h2>
-      {!anyEnabled ? (
+      {!options.length ? (
         showFaults ? (
           <CheckoutFault>{t("settle.tenderOffline")}</CheckoutFault>
         ) : (
@@ -127,42 +64,36 @@ export default function PaymentMethod({
               {t("settle.tenderTrialStateCue")}
             </Alert>
           ) : null}
-          <FormControl fullWidth size="small">
-            <TextField
-              select
-              className="zivo-tendering-way-choose"
-              label={t("settle.tenderWay")}
-              value={method}
-              onChange={(e) =>
-                onMethodChange(e.target.value as CheckoutPaymentSelection)
-              }
-              slotProps={{
-                select: {
-                  open: menuOpen,
-                  onOpen: () => setMenuOpen(true),
-                  onClose: () => setMenuOpen(false),
-                  renderValue: (value) => {
-                    const option = options.find((item) => item.id === value);
-                    return option ? renderChoice(option) : "";
-                  },
-                  MenuProps: {
-                    disableScrollLock: true,
-                    disablePortal: true,
-                  },
-                },
-              }}
-            >
-              {options.map((option) => (
-                <MenuItem
-                  key={option.id}
-                  value={option.id}
-                  className="zivo-tendering-way-choiceitem"
-                >
-                  {renderChoice(option)}
-                </MenuItem>
-              ))}
-            </TextField>
-          </FormControl>
+          <div
+            role="radiogroup"
+            aria-labelledby={groupId}
+            className="zivo-tendering-way-choose"
+          >
+            {options.map((id) => {
+              const option = getPaymentMethodDisplay(id);
+              if (!option) return null;
+              return (
+                <label key={id} className="zivo-tendering-way-pick">
+                  <input
+                    type="radio"
+                    name={groupId}
+                    value={id}
+                    checked={selected === id}
+                    onChange={() => onMethodChange(id)}
+                  />
+                  <span className="zivo-tendering-way-pick-titletext">
+                    {t(option.labelKey)}
+                  </span>
+                  <span
+                    className="zivo-tendering-way-pick-markimg"
+                    aria-hidden="true"
+                  >
+                    <PaymentMethodIcon type={option.type} size={18} />
+                  </span>
+                </label>
+              );
+            })}
+          </div>
         </>
       )}
     </div>

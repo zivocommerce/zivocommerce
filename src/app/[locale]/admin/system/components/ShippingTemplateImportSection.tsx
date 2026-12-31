@@ -1,4 +1,9 @@
 "use client";
+import {
+  formatAdminImportMessage,
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -13,7 +18,7 @@ import {
   saveGen3PickupPoint,
 } from "@/lib/pickup/gen3Pickup";
 import type { RegionConfig } from "@/config/shippingTemplatePresets";
-import { formatAdminImportMessage } from "@/lib/admin/formatAdminImportMessage";
+
 import { getCarrierByName, SHIPPING_CARRIERS } from "@/config/shippingCarriers";
 import FolderImportControls from "./FolderImportControls";
 import { useOfficialImportSelectionCount } from "@/hooks/useOfficialImportSelectionCount";
@@ -45,7 +50,7 @@ function resolveShippingOptionName(rawName: string | undefined): string {
 interface ShippingTemplateImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -102,12 +107,12 @@ export default function ShippingTemplateImportSection({
 
   const handleImport = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     try {
       if (!folder || folder.length === 0) {
-        onMessage(t("system.import.selectFolder"));
+        onMessage(t("system.import.selectFolder"), "warning");
         return;
       }
 
@@ -116,7 +121,10 @@ export default function ShippingTemplateImportSection({
         "shipping-templates",
       );
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -124,13 +132,13 @@ export default function ShippingTemplateImportSection({
         (file) => file.name === "data.json",
       );
       if (!jsonEntry) {
-        onMessage(t("system.import.noDataJson"));
+        onMessage(t("system.import.noDataJson"), "warning");
         return;
       }
 
       const rawPack = JSON.parse(await jsonEntry.text());
       if (!isOfficialShippingPack(rawPack)) {
-        onMessage(t("system.import.invalidShippingPack"));
+        onMessage(t("system.import.invalidShippingPack"), "warning");
         return;
       }
       const pack = parseOfficialShippingPack(rawPack);
@@ -309,6 +317,11 @@ export default function ShippingTemplateImportSection({
               names: missingSkuWarnings.join("; "),
             })}`
           : summary,
+        importSeverity(
+          imported + updated,
+          failed.length,
+          missingSkuWarnings.length,
+        ),
       );
 
       setFolder(null);
@@ -316,6 +329,7 @@ export default function ShippingTemplateImportSection({
       console.error("Shipping template import failed:", error);
       onMessage(
         `${t("system.import.importFailed", { error: error instanceof Error ? error.message : t("common.pleaseRetry") })}`,
+        "error",
       );
     } finally {
       onLoadingChange(false);

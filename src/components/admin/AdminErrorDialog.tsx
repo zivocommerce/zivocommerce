@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   Button,
   Dialog,
@@ -13,27 +13,37 @@ import { ErrorOutlined } from "@mui/icons-material";
 import { useTranslations } from "next-intl";
 
 interface AdminErrorDialogProps {
-  title: string;
+  title?: string;
+  action?: ReactNode;
   message: string;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 export default function AdminErrorDialog({
   title,
+  action,
   message,
   onClose,
 }: AdminErrorDialogProps) {
   const t = useTranslations("admin");
+  const [dismissed, setDismissed] = useState<string>();
+  const close = onClose ?? (() => setDismissed(message));
   const titleId = useId();
   const messageId = useId();
 
+  if (!onClose && dismissed === message)
+    return (
+      <div role="status">
+        {message} {action}
+      </div>
+    );
   return (
     <Dialog
       open
       role="alertdialog"
       aria-labelledby={titleId}
       aria-describedby={messageId}
-      onClose={onClose}
+      onClose={close}
       maxWidth="xs"
       fullWidth
     >
@@ -42,18 +52,23 @@ export default function AdminErrorDialog({
         sx={{ textAlign: "center", color: "error.main" }}
       >
         <ErrorOutlined sx={{ display: "block", mx: "auto", mb: 1 }} />
-        {title}
+        {title ?? t("common.operationFailed")}
       </DialogTitle>
       <DialogContent>
         <DialogContentText
           id={messageId}
-          sx={{ textAlign: "center", overflowWrap: "anywhere" }}
+          sx={{
+            textAlign: "center",
+            overflowWrap: "anywhere",
+            whiteSpace: "pre-line",
+          }}
         >
           {message}
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={{ justifyContent: "center", pb: 3 }}>
-        <Button autoFocus variant="contained" onClick={onClose}>
+        {action}
+        <Button autoFocus variant="contained" onClick={close}>
           {t("common.confirm")}
         </Button>
       </DialogActions>

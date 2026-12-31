@@ -1,4 +1,9 @@
 "use client";
+import {
+  formatAdminImportMessage,
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -14,7 +19,7 @@ import {
   saveAdminBrandGroup,
 } from "@/lib/admin/gen3Taxonomy";
 import { getBrandCategoryKey } from "@/utils/testImportDedup";
-import { formatAdminImportMessage } from "@/lib/admin/formatAdminImportMessage";
+
 import { useOfficialImportSelectionCount } from "@/hooks/useOfficialImportSelectionCount";
 import { formatImportSelectionStatus } from "@/lib/admin/formatImportSelectionStatus";
 import {
@@ -25,7 +30,7 @@ import {
 interface BrandCategoryImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -49,18 +54,21 @@ export default function BrandCategoryImportSection({
 
   const handleImport = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     try {
       if (!folder || folder.length === 0) {
-        onMessage(t("system.import.selectFolder"));
+        onMessage(t("system.import.selectFolder"), "warning");
         return;
       }
 
       const packCheck = await validateOfficialPack(folder, "brandCategories");
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -68,13 +76,13 @@ export default function BrandCategoryImportSection({
         (file) => file.name === "data.json",
       );
       if (!jsonEntry) {
-        onMessage(t("system.import.noDataJson"));
+        onMessage(t("system.import.noDataJson"), "warning");
         return;
       }
 
       const items: BrandCategoryData[] = JSON.parse(await jsonEntry.text());
       if (!Array.isArray(items)) {
-        onMessage(t("system.import.validation.dataJsonMustBeArray"));
+        onMessage(t("system.import.validation.dataJsonMustBeArray"), "warning");
         return;
       }
 
@@ -177,6 +185,7 @@ export default function BrandCategoryImportSection({
             names: failed.join(", "),
             reason: t("system.import.reasons.alreadyExists"),
           }),
+          importSeverity(imported + updated, failed.length),
         );
       } else {
         onMessage(
@@ -185,6 +194,7 @@ export default function BrandCategoryImportSection({
             skipped,
             updated,
           }),
+          importSeverity(imported + updated, failed.length),
         );
       }
 
@@ -193,6 +203,7 @@ export default function BrandCategoryImportSection({
       console.error("Brand category import failed:", error);
       onMessage(
         `${t("system.import.importFailed", { error: error instanceof Error ? error.message : t("common.pleaseRetry") })}`,
+        "error",
       );
     } finally {
       onLoadingChange(false);

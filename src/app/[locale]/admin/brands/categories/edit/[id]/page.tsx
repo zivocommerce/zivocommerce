@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import {
   getAdminTaxonomy,
@@ -26,7 +27,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   FormControlLabel,
   Switch,
 } from "@mui/material";
@@ -163,9 +163,7 @@ export default function EditBrandCategory() {
 
       <>
         {message && !messageSuccess && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-            {message}
-          </Alert>
+          <AdminErrorDialog message={message} onClose={() => setMessage("")} />
         )}
 
         <Box

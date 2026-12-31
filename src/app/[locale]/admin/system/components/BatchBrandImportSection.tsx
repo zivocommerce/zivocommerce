@@ -1,4 +1,9 @@
 "use client";
+import {
+  formatAdminImportMessage,
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -21,7 +26,7 @@ import {
   uploadAdminImage,
 } from "@/lib/media/adminImageClient";
 import { revalidateStorefront } from "@/lib/admin/revalidateStorefront";
-import { formatAdminImportMessage } from "@/lib/admin/formatAdminImportMessage";
+
 import { buildSlugSet, getBrandCategoryKey } from "@/utils/testImportDedup";
 import { useOfficialImportSelectionCount } from "@/hooks/useOfficialImportSelectionCount";
 import { formatImportSelectionStatus } from "@/lib/admin/formatImportSelectionStatus";
@@ -41,7 +46,7 @@ import {
 interface BatchBrandImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -61,12 +66,12 @@ export default function BatchBrandImportSection({
 
   const handleBatchImportBrands = async () => {
     if (!brandFolder || brandFolder.length === 0) {
-      onMessage(t("system.import.selectFolder"));
+      onMessage(t("system.import.selectFolder"), "warning");
       return;
     }
 
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     let successCount = 0;
@@ -77,7 +82,10 @@ export default function BatchBrandImportSection({
     try {
       const packCheck = await validateOfficialPack(brandFolder, "brandsData");
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -354,6 +362,7 @@ export default function BatchBrandImportSection({
             names: failedBrands.join(", "),
             reason: t("system.import.reasons.slugExists"),
           }),
+          importSeverity(successCount + updatedCount, failedBrands.length),
         );
       } else {
         onMessage(
@@ -362,6 +371,7 @@ export default function BatchBrandImportSection({
             skipped: skippedCount,
             updated: updatedCount,
           }),
+          importSeverity(successCount + updatedCount, failedBrands.length),
         );
       }
       if (successCount > 0 || skippedCount > 0 || updatedCount > 0) {
@@ -380,6 +390,7 @@ export default function BatchBrandImportSection({
                 success: successCount,
               })
             : ""),
+        "error",
       );
     } finally {
       onLoadingChange(false);

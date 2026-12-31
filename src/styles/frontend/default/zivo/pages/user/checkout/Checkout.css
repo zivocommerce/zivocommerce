@@ -38,32 +38,58 @@
     line-height: 1;
   }
 
+  .zivo-tendering-way-choose {
+    display: grid;
+    gap: var(--zivo-gutter-sm);
+  }
+
   .zivo-tendering-way-pick {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--zivo-gutter-md);
-    flex: 1 1 auto;
-    width: 100%;
-    min-width: 0;
+    gap: var(--zivo-gutter-sm);
+    box-sizing: border-box;
+    min-height: 3.5rem;
+    padding: var(--zivo-gutter-sm) var(--zivo-gutter-md);
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-skin-opaque-core);
+    color: var(--zivo-ink);
+    cursor: pointer;
+  }
+
+  .zivo-tendering-way-pick:hover,
+  .zivo-tendering-way-pick:has(input:checked) {
+    border-color: var(--zivo-tone-main);
+  }
+
+  .zivo-tendering-way-pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px var(--zivo-tone-main);
+    background: color-mix(in srgb, var(--zivo-tone-main) 5%, var(--zivo-skin-opaque-core));
+  }
+
+  .zivo-tendering-way-pick:has(input:focus-visible) {
+    outline: 2px solid var(--zivo-tone-main);
+    outline-offset: 3px;
+  }
+
+  .zivo-tendering-way-pick input {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--zivo-tone-main);
+    cursor: pointer;
   }
 
   .zivo-tendering-way-pick-titletext {
+    flex: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
     line-height: 1.3;
   }
 
   .zivo-tendering-way-pick-markimg {
     display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex: 0 0 4.5rem;
-    width: 4.5rem;
-  }
-
-  .zivo-tendering-way-choose .MuiSelect-select,
-  .zivo-tendering-way-choiceitem.MuiMenuItem-root {
-    display: flex;
     align-items: center;
   }
 

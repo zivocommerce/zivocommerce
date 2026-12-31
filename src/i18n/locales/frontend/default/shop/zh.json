@@ -141,7 +141,7 @@
     "heading": "初始化商店",
     "leadin": "在这里创建第一位管理员。先贴上安装命令给出的密钥，再设置管理员邮箱和密码。不用验证邮箱。登录后台后，再补邮件和店铺资料。",
     "installkey": "安装密钥",
-    "installkeyCue": "部署前运行 npm run setup:secret，把打印出的内容贴到这里。不要告诉别人。",
+    "installkeyCue": "云端请使用首次部署时保存的安装密钥。本地开发可运行 npm run setup:admin-key 生成新密钥。请勿分享密钥。",
     "mail": "管理员邮箱",
     "secret": "密码",
     "affirmSecret": "确认密码",

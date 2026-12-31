@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -100,8 +101,8 @@ export default function CartManagement() {
                 </TableRow>
               ) : state.listFailed ? (
                 <TableRow>
-                  <TableCell colSpan={5} align="center" role="alert">
-                    {t("common.failed")}
+                  <TableCell colSpan={5} align="center">
+                    <AdminErrorDialog message={t("common.loadFailed")} />
                   </TableCell>
                 </TableRow>
               ) : !summaries?.total ? (

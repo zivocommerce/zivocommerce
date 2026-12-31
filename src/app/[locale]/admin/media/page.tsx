@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -266,25 +267,29 @@ export default function MediaLibraryPage() {
       />
 
       {message ? (
-        <Alert
-          severity={severity}
-          sx={{ mb: 2 }}
-          onClose={() => setMessage("")}
-        >
-          {message}
-          {blocked && blocked.length > 0 ? (
-            <Box component="ul" sx={{ mt: 1, mb: 0, pl: 2 }}>
-              {blocked.slice(0, 12).map((item) => (
-                <li key={`${item.kind}:${item.label}`}>
-                  {item.kind === "site" || item.kind === "media"
-                    ? t("media.title")
-                    : t(`media.ref.${item.kind}`)}
-                  : {item.label}
-                </li>
-              ))}
-            </Box>
-          ) : null}
-        </Alert>
+        severity === "error" ? (
+          <AdminErrorDialog message={message} onClose={() => setMessage("")} />
+        ) : (
+          <Alert
+            severity={severity}
+            sx={{ mb: 2 }}
+            onClose={() => setMessage("")}
+          >
+            {message}
+            {blocked && blocked.length > 0 ? (
+              <Box component="ul" sx={{ mt: 1, mb: 0, pl: 2 }}>
+                {blocked.slice(0, 12).map((item) => (
+                  <li key={`${item.kind}:${item.label}`}>
+                    {item.kind === "site" || item.kind === "media"
+                      ? t("media.title")
+                      : t(`media.ref.${item.kind}`)}
+                    : {item.label}
+                  </li>
+                ))}
+              </Box>
+            ) : null}
+          </Alert>
+        )
       ) : null}
 
       <Paper sx={{ p: 2, mb: 2 }}>

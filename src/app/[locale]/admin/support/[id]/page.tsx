@@ -1,4 +1,6 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 
 import { adminHref } from "@/lib/admin/adminPaths";
 
@@ -25,6 +27,7 @@ import {
 } from "@/utils/navigationProgress";
 
 export default function AdminTicketDetail() {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const { id, locale } = useParams<{ id: string; locale: string }>();
   const router = useRouter();
@@ -60,7 +63,7 @@ export default function AdminTicketDetail() {
       await refresh();
     } catch (error) {
       console.error(error);
-      alert(t("support.replyFailed"));
+      reportAdminError(t("support.replyFailed"));
     } finally {
       setSubmitting(false);
       completeNavigationProgress();
@@ -81,7 +84,7 @@ export default function AdminTicketDetail() {
   };
 
   if (loading) return <AdminLoading />;
-  if (!ticket) return <p role="alert">{t("common.failed")}</p>;
+  if (!ticket) return <AdminErrorDialog message={t("common.loadFailed")} />;
 
   const userEmail = ticket.userEmail || ticket.owner || "";
 

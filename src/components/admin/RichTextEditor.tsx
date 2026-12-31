@@ -1,4 +1,5 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 
 import {
   useEffect,
@@ -101,6 +102,7 @@ export default function RichTextEditor({
   onEditor,
   contentClassName = "admin-blog-storefront-preview-body",
 }: Props) {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin.richText");
   const extensions = useMemo(() => richTextExtensions(), []);
   const onChangeRef = useRef(onChange);
@@ -208,7 +210,7 @@ export default function RichTextEditor({
       return;
     }
     if (!allowedRichTextUrl(url, true)) {
-      window.alert(t("restricted", { issues: "a[href]" }));
+      reportAdminError(t("restricted", { issues: "a[href]" }));
       return;
     }
     chain().extendMarkRange("link").setLink({ href: url.trim() }).run();
@@ -219,7 +221,7 @@ export default function RichTextEditor({
     if (!input?.trim()) return;
     const video = parseYoutubeInput(input);
     if (!video) {
-      window.alert(t("youtubeInvalid"));
+      reportAdminError(t("youtubeInvalid"));
       return;
     }
     chain().insertContent(youtubeNode(video)).run();
@@ -230,7 +232,7 @@ export default function RichTextEditor({
     event.target.value = "";
     if (!file || !onUploadImage) return;
     if (isSvgFile(file.name) || file.type === "image/svg+xml") {
-      window.alert(t("svgFile", { name: file.name }));
+      reportAdminError(t("svgFile", { name: file.name }));
       return;
     }
     setUploading(true);
@@ -241,7 +243,7 @@ export default function RichTextEditor({
         .run();
     } catch (error) {
       console.error("Failed to upload image:", error);
-      window.alert(t("uploadFailed"));
+      reportAdminError(t("uploadFailed"));
     } finally {
       setUploading(false);
     }

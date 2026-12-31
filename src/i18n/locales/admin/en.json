@@ -1347,6 +1347,8 @@
       "saveHint": "Writes every channel on this page in one save.",
       "saveSuccess": "Payment settings saved",
       "saveFailed": "Failed to save payment settings",
+      "missingCredentials": "Missing credentials for {provider} ({mode})\n{names}",
+      "configureCredentials": "Run npm run setup:secrets to configure the missing credentials. After deployment, reload payment settings and save again, or disable the affected payment method.",
       "notReadyYet": "Payment settings are still loading. Wait a moment, then try again."
     },
     "mockPayment": {
@@ -1379,8 +1381,6 @@
       "configuredOverwrite": "Already set; type a new value to replace it",
       "pasteSecret": "Paste client secret",
       "sandboxHint": "To try checkout in Sandbox, sign in on the PayPal popup with a sandbox buyer — never a real PayPal account. Create one under PayPal Developer → Sandbox → Accounts.",
-      "liveKeysRequired": "Run npm run setup:secrets to configure PayPal credentials for this mode.",
-      "keysRequired": "Run npm run setup:secrets to configure PayPal credentials for this mode.",
       "secretLooksLikeClientId": "That value looks like a Client ID. Paste the Secret from PayPal Developer → App → Secret (Show), never the Client ID.",
       "notReadyYet": "PayPal payment settings are still loading. Wait a moment, then try again.",
       "configKeys": {
@@ -1413,8 +1413,6 @@
       "pasteSecret": "Paste secret key",
       "pasteWebhook": "Paste webhook signing secret (whsec_…)",
       "testCardHint": "To try checkout in Test mode, pay with card 4242 4242 4242 4242 — any future expiry and any CVC. Never use a real card.",
-      "liveKeysRequired": "Run npm run setup:secrets to configure Stripe credentials for this mode.",
-      "keysRequired": "Run npm run setup:secrets to configure Stripe credentials for this mode.",
       "invalidPublishableKey": "The publishable key must begin with {prefix}",
       "invalidSecretKey": "Secret key must start with {prefix}",
       "notReadyYet": "Stripe payment settings are still loading. Wait a moment, then try again.",
@@ -1446,9 +1444,6 @@
       "countingSelection": "Counting selected items…",
       "folderSelected": "Folder selected",
       "guide": "Sample files sit in samples/zivo/. Follow the steps below: pick the matching folder, then click Start import.",
-      "completeKeyword": "import complete",
-      "skipKeyword": "skipped",
-      "noChangeKeyword": "no changes",
       "partsSeparator": ", ",
       "addedCount": "Added {count}",
       "updatedCount": "Updated {count}",

@@ -1,8 +1,8 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useEffect, useState } from "react";
 import {
-  Alert,
   MenuItem,
   Paper,
   Table,
@@ -91,7 +91,7 @@ export default function AdminReturnListPage() {
         }
       />
       {error ? (
-        <Alert severity="error">{t("common.loadFailed")}</Alert>
+        <AdminErrorDialog message={t("common.loadFailed")} />
       ) : !result ? (
         <AdminLoading />
       ) : (

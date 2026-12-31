@@ -1,17 +1,11 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { StoreTime } from "@/components/StoreTime";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Alert,
-  Box,
-  Button,
-  Paper,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Paper, TextField, Typography } from "@mui/material";
 import AdminPage from "@/components/admin/AdminPage";
 import AdminLoading from "@/components/admin/AdminLoading";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
@@ -94,7 +88,9 @@ export default function AdminReturnDetail() {
           </AdminNavButton>
         }
       />
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
+      )}
       {loading ? (
         <AdminLoading />
       ) : !entry ? (

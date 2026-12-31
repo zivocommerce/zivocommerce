@@ -1,9 +1,9 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -87,7 +87,7 @@ export default function OrderPayments({ orderId }: { orderId: string }) {
   if (!rows.length && !failed) return null;
   return (
     <AdminFormSection title={t("orders.gen3Payments.title")}>
-      {failed && <Alert severity="error">{t("common.loadFailed")}</Alert>}
+      {failed && <AdminErrorDialog message={t("common.loadFailed")} />}
       {!!rows.length && (
         <Table size="small">
           <TableHead>
@@ -167,7 +167,10 @@ export default function OrderPayments({ orderId }: { orderId: string }) {
         <DialogTitle>{t("orders.gen3Payments.markReviewed")}</DialogTitle>
         <DialogContent>
           {saveFailed && (
-            <Alert severity="error">{t("common.operationFailed")}</Alert>
+            <AdminErrorDialog
+              message={t("common.operationFailed")}
+              onClose={() => setSaveFailed(false)}
+            />
           )}
           <Typography sx={{ mb: 2 }}>
             {t("orders.gen3Payments.reviewHint")}

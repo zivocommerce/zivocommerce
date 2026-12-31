@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { DEFAULT_URL_LOCALE } from "@/i18n/localizedPath";
 
@@ -11,7 +12,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   FormControlLabel,
   Switch,
   MenuItem,
@@ -136,9 +136,7 @@ export default function AddShippingTemplate() {
       />
 
       {message && !messageSuccess && (
-        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-          {message}
-        </Alert>
+        <AdminErrorDialog message={message} onClose={() => setMessage("")} />
       )}
 
       <Box

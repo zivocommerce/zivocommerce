@@ -1,9 +1,9 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
-  Alert,
   Box,
   Button,
   FormControlLabel,
@@ -103,9 +103,7 @@ export default function CookieConsentSettings({
     <AdminPage maxWidth="md">
       <AdminPageHeader title={t("title")} subtitle={t("intro")} />
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       )}
       <AdminSuccessDialog
         open={saved}

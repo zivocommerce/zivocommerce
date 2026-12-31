@@ -1,4 +1,5 @@
 "use client";
+import { type ReportImport } from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -23,7 +24,7 @@ import {
 interface SeoPagesImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -51,18 +52,21 @@ export default function SeoPagesImportSection({
 
   const handleImport = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     try {
       if (!folder || folder.length === 0) {
-        onMessage(t("system.import.selectFolder"));
+        onMessage(t("system.import.selectFolder"), "warning");
         return;
       }
 
       const packCheck = await validateOfficialPack(folder, "seo-pages");
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -75,7 +79,7 @@ export default function SeoPagesImportSection({
       }
 
       if (!jsonFile) {
-        onMessage(t("system.import.noDataJson"));
+        onMessage(t("system.import.noDataJson"), "warning");
         return;
       }
 
@@ -92,7 +96,7 @@ export default function SeoPagesImportSection({
 
       const pageCount = SEO_PAGE_KEYS.filter((key) => overrides[key]).length;
       if (pageCount === 0) {
-        onMessage(t("system.import.seoPagesEmpty"));
+        onMessage(t("system.import.seoPagesEmpty"), "warning");
         return;
       }
 
@@ -109,7 +113,10 @@ export default function SeoPagesImportSection({
       onProgress(90);
       await revalidateStorefront("site");
       onProgress(100);
-      onMessage(t("system.import.seoPagesSuccess", { count: pageCount }));
+      onMessage(
+        t("system.import.seoPagesSuccess", { count: pageCount }),
+        "success",
+      );
       setFolder(null);
     } catch (error) {
       console.error(error);
@@ -117,6 +124,7 @@ export default function SeoPagesImportSection({
         t("system.import.importFailed", {
           error: error instanceof Error ? error.message : String(error),
         }),
+        "error",
       );
     } finally {
       onLoadingChange(false);

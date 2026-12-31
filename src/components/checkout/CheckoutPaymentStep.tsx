@@ -40,6 +40,7 @@ export default function CheckoutPaymentStep({
   }
   return (
     <PayPalPaymentPanel
+      key={orderId}
       orderId={orderId}
       locale={locale}
       amount={order?.total}

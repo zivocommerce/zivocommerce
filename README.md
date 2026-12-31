@@ -6,6 +6,11 @@
 </p>
 
 <p align="center">
+  Live demo · <a href="https://demo.zivocommerce.com/">demo.zivocommerce.com</a> ·
+  <a href="https://zivo-commerce.amplify.app/">zivo-commerce.amplify.app</a>
+</p>
+
+<p align="center">
   <a href="#run-locally">Quick start</a> ·
   <a href="#place-a-test-order">Test checkout</a> ·
   <a href="#deploy-to-aws">Deploy to AWS</a> ·
@@ -22,8 +27,8 @@
 | [Pricing](docs/reference/promotions.md)                       | Choose USD, EUR or HKD for the store. Set variant offers, spending thresholds and coupons.                                       |
 | [Payments](docs/guide/payments.md)                            | Test with Mock or connect Stripe and PayPal. Payment methods start disabled. Issue refunds separately in the provider dashboard. |
 
-> [!IMPORTANT]
-> The cart shows a fixed tax estimate. Checkout totals exclude it. Turn off Mock payments before opening the store to customers.
+> [!NOTE]
+> The cart can estimate tax using a single store-wide rate. Checkout totals exclude this estimate. To calculate and collect tax by country or region, integrate a payment provider’s tax feature or a dedicated tax service into checkout.
 
 ## Run locally
 
@@ -33,11 +38,11 @@ Start Docker or Finch, then run these commands from the project root.
 
 ```sh
 npm ci
-npm run setup:secret
+npm run setup:admin-key
 aws amplifygen3 local run
 ```
 
-Save the secret from `npm run setup:secret` for the first administrator. The last command starts Next.js, PostgreSQL, authentication and the Data API.
+Save the secret from `npm run setup:admin-key` for the first administrator. The last command starts Next.js, PostgreSQL, authentication and the Data API.
 
 > [!TIP]
 > On your next visit, start Docker or Finch and run just `aws amplifygen3 local run`.
@@ -50,6 +55,8 @@ A new shop has an empty catalog. You can try the entire checkout without sample 
 2. In [Admin](http://localhost:3000/admin), open **Products → Add**. Publish a digital product with a priced variant and available stock. Digital orders skip shipping.
 3. Turn on **Mock** in **System → Payment Settings**. It lets you mark an order paid without transferring money.
 4. Find the product in the [shop](http://localhost:3000/), add it to your cart and confirm the Mock payment. Open **Orders → Order List** in Admin and look for the paid order.
+
+Turn off **Mock** payments before opening the store to customers.
 
 If your terminal shows a different port, use that address instead. See [local setup](docs/guide/getting-started.md) for customer registration, email and uploads.
 
@@ -78,7 +85,21 @@ npm run deploy:preview
 
 On the first interactive deployment, choose an app name. Review the account, region, environment and schedules before entering `y`. The installer saves the app name and region in `zivocommerce.deploy.json`. The plain `npm run deploy` command uses the configured target, defaulting to **production in us-east-1**.
 
-After deployment, open the **Setup** URL printed in the terminal. Use the setup secret from the indicated file under `.secrets/` to create the first administrator. Keep the file private. Open the **Website** URL to verify the storefront.
+### First administrator (`/setup`)
+
+The first web deployment automatically sets `GEN3_SETUP_BOOTSTRAP_SECRET` as an Amplify secret if it is missing. Later deployments preserve it. No separate command is needed.
+
+For an interactive installation, open the **Setup** URL and use the private file printed by the installer (`.secrets/<account>-<region>-<app>-<environment>.setup`). If you supplied `ZIVOCOMMERCE_SETUP_SECRET` instead, use that value. Once the first administrator is created, changing the secret does not reopen setup.
+
+The `setup:admin-key` command **generates a new value** every time. To find the original, check the installation file first.
+
+| Task | Command |
+| --- | --- |
+| Generate a local setup secret in `.env.local` | `npm run setup:admin-key` |
+| Replace the preview setup secret | `npm run setup:admin-key -- --env preview` |
+| Replace the production setup secret | `npm run setup:admin-key -- --env production` |
+
+Before replacing a cloud secret, verify the AWS CLI account, region and Amplify app. Save the printed value privately and redeploy that environment. This command does not update the original `.setup` file.
 
 ### Publish to production
 
@@ -91,7 +112,17 @@ npm run deploy:production
 
 ### Configure credentials
 
-After the first deployment, run `npm run setup:secrets`. Choose one or more groups, or enter individual variable names. Review the target and confirm once to save and deploy. Use `npm run setup:secrets -- --check` for read-only status. See [credential setup](docs/guide/deployment.md#configure-credentials) for examples, preview and mail delivery.
+After the first AWS deployment, choose the command for your target environment.
+
+| Task | Command |
+| --- | --- |
+| Check configured secrets without making changes | `npm run setup:secrets -- --check` |
+| Set secrets for the configured environment (production by default) | `npm run setup:secrets` |
+| Set secrets for preview | `npm run setup:secrets -- --env preview` |
+
+Select a group (for example, `5` for SMTP) or enter a variable name such as `SMTP_PASSWORD`. Verify the AWS account and environment before confirming. Confirmation saves the secrets and deploys the current workspace, including pending code and migrations. See [credential setup](docs/guide/deployment.md#configure-credentials).
+
+For the first administrator, see [First administrator](#first-administrator-setup).
 
 ### Check deployment status
 

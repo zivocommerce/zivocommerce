@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -162,9 +163,7 @@ export default function PickupPointListPage() {
         onConfirm={() => setMessage("")}
       />
       {error ? (
-        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       ) : null}
 
       <TableContainer component={Paper}>

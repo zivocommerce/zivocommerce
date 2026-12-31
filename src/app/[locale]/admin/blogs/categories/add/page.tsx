@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { uploadAdminImage } from "@/lib/media/adminImageClient";
 import {
@@ -22,7 +23,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   MenuItem,
   Avatar,
 } from "@mui/material";
@@ -179,9 +179,7 @@ export default function AddBlogCategory() {
 
       <>
         {message && !messageSuccess && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-            {message}
-          </Alert>
+          <AdminErrorDialog message={message} onClose={() => setMessage("")} />
         )}
 
         <Box

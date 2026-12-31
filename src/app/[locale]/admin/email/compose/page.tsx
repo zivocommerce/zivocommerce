@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { v4 as uuidv4 } from "uuid";
 import { DEFAULT_URL_LOCALE } from "@/i18n/localizedPath";
@@ -9,7 +10,6 @@ import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  Alert,
   Box,
   Button,
   FormControlLabel,
@@ -189,9 +189,7 @@ export default function ComposeEmailPage() {
           label={t("email.wrapTemplate")}
         />
         {error && (
-          <Alert severity="error" sx={{ whiteSpace: "pre-line" }}>
-            {error}
-          </Alert>
+          <AdminErrorDialog message={error} onClose={() => setError("")} />
         )}
         {missingFieldsDialog}
         <AdminSuccessDialog

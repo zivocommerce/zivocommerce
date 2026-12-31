@@ -1,6 +1,6 @@
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import { createClientFromEnv } from "@aws-amplifygen3/backend-client-js";
-import { escapeHtml, getEmailTemplate } from "@/lib/kit/emailTemplate";
+import { renderAdminEmailHtml } from "@/lib/kit/emailTemplate";
 import {
   getGen3AuthenticatedServerClient,
   readGen3RequestAdmin,
@@ -15,6 +15,38 @@ export const runtime = "nodejs";
 
 function failure(message: string, status: number) {
   return Response.json({ message }, { status });
+}
+
+function errorField(value: unknown) {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return typeof value === "string" && value.trim()
+    ? value.trim().slice(0, 300)
+    : undefined;
+}
+
+function logSendFailure(stage: string, error: unknown) {
+  const detail =
+    error && typeof error === "object"
+      ? (error as {
+          name?: unknown;
+          message?: unknown;
+          code?: unknown;
+          errno?: unknown;
+          syscall?: unknown;
+        })
+      : null;
+  console.error("Gen 3 admin email operation failed", {
+    stage,
+    name:
+      errorField(detail?.name) ??
+      (error instanceof Error ? error.name : undefined),
+    message:
+      errorField(detail?.message) ??
+      (typeof error === "string" ? errorField(error) : undefined),
+    code: errorField(detail?.code),
+    errno: errorField(detail?.errno),
+    syscall: errorField(detail?.syscall),
+  });
 }
 
 const MAX_REQUEST_BYTES = 128 * 1024;
@@ -44,6 +76,7 @@ async function readEmailBody(request: Request) {
 }
 
 export async function POST(request: Request) {
+  let stage = "authorize";
   try {
     const { access, token } = await readGen3RequestAdmin(request);
     if (access !== "admin" || !token)
@@ -81,10 +114,12 @@ export async function POST(request: Request) {
       return failure("Invalid email input", 400);
     }
 
+    stage = "backend";
     const client = createClientFromEnv({
       awsCredentialsProvider: fromNodeProviderChain(),
     });
     const table = client.from("admin_outbound_email");
+    stage = "lookup";
     const previous = await table
       .select("status")
       .eq("id", id)
@@ -99,6 +134,7 @@ export async function POST(request: Request) {
         409,
       );
 
+    stage = "smtp-config";
     const { data, error } = await client.rpc("get_gen3_smtp_config");
     if (error) throw error;
     const config = withMailSettings(data as Record<string, string>);
@@ -110,20 +146,31 @@ export async function POST(request: Request) {
       !config["email.smtpPassword"] ||
       !config["email.smtpUsername"]
     ) {
+      console.error("Gen 3 admin email SMTP is not configured", {
+        stage,
+        hasHost: Boolean(config["email.smtpHost"]),
+        hasPort: Boolean(config["email.smtpPort"]),
+        hasUsername: Boolean(config["email.smtpUsername"]),
+        hasPassword: Boolean(config["email.smtpPassword"]),
+        hasFromAddress: SMTP_EMAIL_ADDRESS.test(from),
+      });
       return failure("SMTP is not configured", 503);
     }
+    stage = "smtp-connect";
     const transporter = await createGen3SmtpTransport(config);
-    const markup = `<p>${escapeHtml(text).replaceAll("\n", "<br>")}</p>`;
     const name =
       config["email.fromName"] || config["site.name"] || "zivocommerce";
-    const html =
+    const html = renderAdminEmailHtml(
+      text,
       body.wrapTemplate === false
-        ? markup
-        : getEmailTemplate(markup, {
+        ? null
+        : {
             siteName: config["site.name"] || name,
             siteUrl: config["site.url"] || new URL(request.url).origin,
             tagline: config["site.tagline"] || "",
-          });
+          },
+    );
+    stage = "reserve";
     const reserved = await table.insert({
       id,
       sent_by: actor.data,
@@ -138,6 +185,7 @@ export async function POST(request: Request) {
     if (reserved.error) throw reserved.error;
 
     let messageId: string | undefined;
+    stage = "deliver";
     try {
       const sent = await transporter.sendMail({
         from: { name, address: from },
@@ -159,11 +207,15 @@ export async function POST(request: Request) {
           "responseCode" in error &&
           typeof error.responseCode === "number" &&
           error.responseCode >= 400);
-      if (!rejected)
+      if (!rejected) {
+        logSendFailure(stage, error);
         return failure(
           "Mail delivery could not be confirmed. Check before sending again.",
           502,
         );
+      }
+      logSendFailure(stage, error);
+      stage = "mark-failed";
       const saved = await table.update({ status: "FAILED" }).eq("id", id);
       if (saved.error) throw saved.error;
       return failure(
@@ -174,6 +226,7 @@ export async function POST(request: Request) {
       );
     }
 
+    stage = "mark-sent";
     const saved = await table
       .update({
         status: "SENT",
@@ -183,8 +236,8 @@ export async function POST(request: Request) {
       .eq("id", id);
     if (saved.error) throw saved.error;
     return Response.json({ ok: true, id, status: "SENT" });
-  } catch {
-    console.error("Gen 3 admin email operation failed");
+  } catch (error) {
+    logSendFailure(stage, error);
     return failure("Email operation could not be completed", 502);
   }
 }

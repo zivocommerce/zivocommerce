@@ -15,6 +15,7 @@ import {
   Switch,
   Typography,
 } from "@mui/material";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 import AdminLoading from "@/components/admin/AdminLoading";
 import { getGen3AdminConfigEntry } from "@/lib/admin/gen3AdminConfig";
 import { upsertSystemConfig } from "@/lib/admin/upsertSystemConfig";
@@ -38,6 +39,9 @@ type Props = {
 const MockPaymentSettingsPanel = forwardRef<MockPaymentSettingsHandle, Props>(
   function MockPaymentSettingsPanel({ embedded = false, onReadyChange }, ref) {
     const t = useTranslations("admin");
+    const report = useAdminError();
+    const failedText = t("system.credentials.failed");
+    const [failed, setFailed] = useState(false);
     const [loading, setLoading] = useState(true);
     const [enabled, setEnabled] = useState(false);
     const [loadedEnabled, setLoadedEnabled] = useState<string | null>(null);
@@ -51,25 +55,29 @@ const MockPaymentSettingsPanel = forwardRef<MockPaymentSettingsHandle, Props>(
         const stored = storedConfigValue(cfg.data);
         setLoadedEnabled(stored);
         setEnabled(stored === "true");
+        setFailed(false);
+      } catch {
+        setFailed(true);
+        report(failedText);
       } finally {
         setLoading(false);
       }
-    }, []);
+    }, [report, failedText]);
 
     useEffect(() => {
       void load();
     }, [load]);
 
     useEffect(() => {
-      onReadyChange?.(!loading);
-    }, [loading, onReadyChange]);
+      onReadyChange?.(!loading && !failed);
+    }, [loading, failed, onReadyChange]);
 
     useImperativeHandle(
       ref,
       () => ({
         reload: load,
         assertReadyToSave: () => {
-          if (loading) {
+          if (loading || failed) {
             throw new Error(t("system.mockPayment.notReadyYet"));
           }
         },
@@ -85,9 +93,10 @@ const MockPaymentSettingsPanel = forwardRef<MockPaymentSettingsHandle, Props>(
           setLoadedEnabled(next);
         },
       }),
-      [enabled, load, loadedEnabled, loading, t],
+      [enabled, load, loadedEnabled, loading, failed, t],
     );
 
+    if (failed) return <Typography role="status">{failedText}</Typography>;
     if (loading) {
       return <AdminLoading variant="section" />;
     }

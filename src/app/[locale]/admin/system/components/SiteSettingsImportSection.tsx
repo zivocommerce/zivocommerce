@@ -1,4 +1,5 @@
 "use client";
+import { type ReportImport } from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -33,7 +34,7 @@ import {
 interface SiteSettingsImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -98,7 +99,7 @@ export default function SiteSettingsImportSection({
 
   const handleImport = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     try {
@@ -106,7 +107,7 @@ export default function SiteSettingsImportSection({
       let imageMap = new Map<string, File>();
 
       if (!settingsFolder || settingsFolder.length === 0) {
-        onMessage(t("system.import.selectFolder"));
+        onMessage(t("system.import.selectFolder"), "warning");
         return;
       }
 
@@ -115,7 +116,10 @@ export default function SiteSettingsImportSection({
         "site-settings",
       );
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -134,7 +138,7 @@ export default function SiteSettingsImportSection({
       }
 
       if (!jsonFile) {
-        onMessage(t("system.import.noDataJson"));
+        onMessage(t("system.import.noDataJson"), "warning");
         return;
       }
 
@@ -294,7 +298,7 @@ export default function SiteSettingsImportSection({
         onProgress(Math.round(((i + 1) / tasks.length) * 100));
       }
 
-      onMessage(t("system.import.siteSettingsSuccess"));
+      onMessage(t("system.import.siteSettingsSuccess"), "success");
       setSettingsFolder(null);
     } catch (error) {
       console.error("Site settings import failed:", error);
@@ -303,6 +307,7 @@ export default function SiteSettingsImportSection({
           error:
             error instanceof Error ? error.message : t("common.pleaseRetry"),
         }),
+        "error",
       );
     } finally {
       onLoadingChange(false);

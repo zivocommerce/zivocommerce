@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import AdminPage from "@/components/admin/AdminPage";
@@ -144,9 +145,7 @@ export default function Dashboard() {
         }
       />
       {!loading && !stats && (
-        <div role="alert" className="admin-dashboard-error">
-          {t("dashboard.loadDataFailed")}
-        </div>
+        <AdminErrorDialog message={t("dashboard.loadDataFailed")} />
       )}
       <SiteSetupBanner />
       <div aria-busy={loading} className={styles.content}>

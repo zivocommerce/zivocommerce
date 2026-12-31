@@ -37,71 +37,17 @@ export function formatAdminImportMessage(
 
 export type ImportMessageSeverity = "success" | "warning" | "error" | "info";
 
-function includesIgnoreCase(haystack: string, needle: string): boolean {
-  if (!needle) return false;
-  return haystack.toLowerCase().includes(needle.toLowerCase());
-}
-
-function messageMatchesTemplate(
+export type ReportImport = (
   message: string,
-  templateWithSentinel: string,
-  sentinel: string,
-): boolean {
-  const parts = templateWithSentinel.split(sentinel).filter(Boolean);
-  let from = 0;
-  for (const part of parts) {
-    const idx = message.indexOf(part, from);
-    if (idx === -1) return false;
-    from = idx + part.length;
-  }
-  return parts.length > 0;
-}
+  severity: ImportMessageSeverity,
+) => void;
 
-export function resolveAdminImportMessageSeverity(
-  message: string,
-  t: ImportTranslate,
+export function importSeverity(
+  written: number,
+  failed = 0,
+  warnings = 0,
 ): ImportMessageSeverity {
-  const validationMarkers = [
-    t("system.import.validation.selectFolder"),
-    t("system.import.validation.noDataJson"),
-    t("system.import.validation.missingPackId"),
-    t("system.import.validation.invalidPackId"),
-  ];
-  if (validationMarkers.some((marker) => includesIgnoreCase(message, marker))) {
-    return "warning";
-  }
-
-  const sentinel = "§§";
-  if (
-    messageMatchesTemplate(
-      message,
-      t("system.import.validation.wrongPack", {
-        expected: sentinel,
-        actual: sentinel,
-      }),
-      sentinel,
-    ) ||
-    messageMatchesTemplate(
-      message,
-      t("system.import.validation.wrongTheme", {
-        expected: sentinel,
-        actual: sentinel,
-      }),
-      sentinel,
-    )
-  ) {
-    return "warning";
-  }
-
-  const hasFailure = includesIgnoreCase(message, t("common.failed"));
-  const hasOk =
-    includesIgnoreCase(message, t("common.success")) ||
-    includesIgnoreCase(message, t("system.import.completeKeyword")) ||
-    includesIgnoreCase(message, t("system.import.noChangeKeyword")) ||
-    includesIgnoreCase(message, t("system.import.skipKeyword"));
-
-  if (hasFailure && hasOk) return "warning";
-  if (hasFailure) return "error";
-  if (hasOk) return "success";
-  return "info";
+  if (failed > 0) return written > 0 ? "warning" : "error";
+  if (warnings > 0) return "warning";
+  return written > 0 ? "success" : "info";
 }

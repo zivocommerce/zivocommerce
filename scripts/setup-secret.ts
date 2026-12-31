@@ -8,8 +8,8 @@ const ENV_FILE = resolve(process.cwd(), ".env.local");
 
 function usage(): never {
   console.error(`Usage:
-  npm run setup:secret
-  npm run setup:secret -- --env preview
+  npm run setup:admin-key
+  npm run setup:admin-key -- --env preview
 
 Generate an install secret before the first administrator is created.
 Local runs write ${SECRET_KEY} to .env.local.

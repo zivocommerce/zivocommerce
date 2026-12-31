@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 import { getPromotionStatusMeta } from "@/lib/admin/promotionStatus";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -461,15 +462,17 @@ export default function HeaderMenuPage() {
       />
 
       {catalogFailed && !catalog ? (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {t("menus.catalogFailed")}
-        </Alert>
+        <AdminErrorDialog message={t("menus.catalogFailed")} />
       ) : null}
 
       {message ? (
-        <Alert severity={severity} sx={{ mb: 2 }}>
-          {message}
-        </Alert>
+        severity === "error" ? (
+          <AdminErrorDialog message={message} onClose={() => setMessage("")} />
+        ) : (
+          <Alert severity={severity} sx={{ mb: 2 }}>
+            {message}
+          </Alert>
+        )
       ) : null}
 
       <Box className="admin-lang-filter" sx={{ mb: 2 }}>

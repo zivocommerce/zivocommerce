@@ -1,9 +1,9 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  Alert,
   Button,
   Paper,
   Table,
@@ -98,7 +98,9 @@ export default function ReferralsPage() {
         title={t("referrals.title")}
         subtitle={t("referrals.subtitle")}
       />
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
+      )}
       <Paper sx={{ p: 2, display: "grid", gap: 2 }}>
         <label>
           <input

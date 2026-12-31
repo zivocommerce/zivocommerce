@@ -1,16 +1,5 @@
-import {
-  escapeHtml,
-  getEmailTemplate,
-  htmlToPlainText,
-} from "@/lib/kit/emailTemplate";
-import {
-  getOrderEmailTemplate,
-  renderOrderEmailTemplate,
-} from "@/lib/kit/orderEmailTemplates";
-import {
-  getSiteDisplayName,
-  mergeSiteSettingsFromConfig,
-} from "@/config/siteSettings";
+import { renderOrderMail } from "@/lib/kit/orderMail";
+import { mergeSiteSettingsFromConfig } from "@/config/siteSettings";
 import { resolveOrderEmailLocale } from "@/lib/kit/orderEmailLocale";
 import {
   createGen3SmtpTransport,
@@ -25,7 +14,7 @@ type OrderEmail = {
   orderId: string;
   orderNumber?: string | null;
   status: string;
-  email: string;
+  email: string | null;
   language: string | null;
   trackingNumber: string | null;
   carrier: string | null;
@@ -104,36 +93,34 @@ async function sendOne(
   const job = claimed.data as OrderEmail | null;
   if (!job) return "idle";
   const locale = resolveOrderEmailLocale(job.language);
-  const template = getOrderEmailTemplate(job.status, locale);
-  if (!template || !SMTP_EMAIL_ADDRESS.test(job.email)) return "skipped";
-
-  const siteName = getSiteDisplayName(
-    mergeSiteSettingsFromConfig(config),
+  const recipient = job.email?.trim() ?? "";
+  const mail = renderOrderMail(
+    mergeSiteSettingsFromConfig({
+      ...config,
+      "site.url": config["site.url"] || siteUrl,
+    }),
     locale,
+    {
+      status: job.status,
+      orderNumber: job.orderNumber?.trim() || job.orderId,
+      trackingNumber: job.trackingNumber ?? undefined,
+      carrier: job.carrier ?? undefined,
+    },
   );
-  const rendered = renderOrderEmailTemplate(template, {
-    orderNumber: job.orderNumber?.trim() || job.orderId,
-    siteName,
-    trackingNumber: job.trackingNumber
-      ? escapeHtml(job.trackingNumber)
-      : undefined,
-    carrier: job.carrier ? escapeHtml(job.carrier) : undefined,
-    locale,
-  });
-  const subject = rendered.subject.replace(/[\r\n]+/g, " ");
-  const html = getEmailTemplate(rendered.body, {
-    siteName,
-    siteUrl: config["site.url"] || siteUrl,
-    tagline: config["site.tagline"] || "",
-    locale,
-  });
-  const text = htmlToPlainText(rendered.body);
+  if (!mail || !SMTP_EMAIL_ADDRESS.test(recipient)) {
+    console.warn("Order email skipped", {
+      id: job.id,
+      reason: mail ? "invalid-recipient" : "missing-template",
+    });
+    return "skipped";
+  }
+  const { siteName, subject, text, html } = mail;
   const table = client.from("admin_outbound_email");
   const reserved = await table.insert({
     id: job.id,
     sent_by: "system",
     from_address: address,
-    to_address: job.email,
+    to_address: recipient,
     subject,
     body_text: text,
     body_html: html,
@@ -144,7 +131,7 @@ async function sendOne(
   try {
     const sent = await transporter.sendMail({
       from: { address, name: config["email.fromName"] || siteName },
-      to: { address: job.email, name: "" },
+      to: { address: recipient, name: "" },
       subject,
       text,
       html,
@@ -184,13 +171,22 @@ export async function runEmail(
   await mailer.transporter.verify();
   const deadline = Date.now() + 30_000;
   let sent = 0;
-  while (sent < limit && Date.now() < deadline) {
+  let skipped = false;
+  // Count every claim against the batch limit, including invalid recipients.
+  for (let attempt = 0; attempt < limit && Date.now() < deadline; attempt++) {
     const status = await sendOne(client, mailer);
-    if (status !== "sent")
-      return { status: status === "idle" && sent ? "sent" : status, sent };
+    if (status === "skipped") {
+      skipped = true;
+      continue;
+    }
+    if (status === "idle") {
+      if (!sent && !skipped) return { status, sent };
+      break;
+    }
+    if (status !== "sent") return { status, sent };
     sent++;
   }
-  return { status: "sent", sent };
+  return { status: skipped ? "skipped" : "sent", sent };
 }
 type MailOptions = Parameters<typeof prepareMailer>[1];
 

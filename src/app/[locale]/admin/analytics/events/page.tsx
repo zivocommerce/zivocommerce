@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminLink from "@/components/admin/AdminLink";
@@ -16,7 +17,6 @@ import {
   MenuItem,
   Paper,
   Select,
-  Typography,
 } from "@mui/material";
 import {
   formatVisitorDisplay,
@@ -179,7 +179,7 @@ export default function AnalyticsEventsPage() {
         <AdminLoading variant="section" />
       ) : error ? (
         <Paper sx={{ p: 2, borderRadius: 2 }}>
-          <Typography color="error">{error}</Typography>
+          <AdminErrorDialog message={error} />
         </Paper>
       ) : (
         <VisitorEventTimeline

@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 import VariantPrice from "./VariantPrice";
 import { Box, Button, Typography } from "@mui/material";
 import { useLocale, useTranslations } from "next-intl";
@@ -16,7 +17,6 @@ import { resolveEffectivePrice } from "@/lib/pricing/resolveEffectivePrice";
 import { formatMoney } from "@/utils/money";
 
 import {
-  Alert,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -101,7 +101,7 @@ export default function VariantDiscount({
       <Typography variant="caption">{t("marketing.saveFirst")}</Typography>
     );
   if (deals.failed)
-    return <Typography color="error">{t("common.loadFailed")}</Typography>;
+    return <AdminErrorDialog message={t("common.loadFailed")} />;
   if (!deals.rows) return <span>…</span>;
   const campaign = deals.rows.find((p) => p.discountType === "VARIANT_RULES");
   const campaignName =
@@ -297,7 +297,12 @@ export default function VariantDiscount({
                   {campaignName} · {t(`marketing.status.${status}`)}
                 </Typography>
               )}
-              {error && <Alert severity="error">{error}</Alert>}
+              {error && (
+                <AdminErrorDialog
+                  message={error}
+                  onClose={() => setError("")}
+                />
+              )}
             </Stack>
           </DialogContent>
           <DialogActions>

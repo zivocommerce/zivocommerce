@@ -1,3 +1,4 @@
+import { escapeHtml } from "../emailTemplate";
 import {
   PRIMARY_LANGUAGE,
   languageChain,
@@ -44,14 +45,6 @@ export function getOrderEmailTemplate(
 ): OrderEmailTemplate | null {
   const pack = pickByLanguage(BY_LANG, emailLang(locale));
   return pack[status] ?? BY_LANG.en[status] ?? null;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 function resolveLocalizedName(value: unknown, lang: string): string {
@@ -113,26 +106,24 @@ export function buildOrderItemsTableHtml(
         ORDER_EMAIL_MAX_NAME_CHARS,
       );
       const qty = Number.isFinite(item.quantity) ? item.quantity : 0;
-      return `<tr><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(
-        name,
-      )}</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:center;">${qty}</td></tr>`;
+      return `<tr><td>${escapeHtml(name)}</td><td>${qty}</td></tr>`;
     })
     .join("");
 
   const moreRow =
     hiddenCount > 0
-      ? `<tr><td colspan="2" style="padding:8px 12px;border:1px solid #e5e7eb;color:#6b7280;font-style:italic;">${escapeHtml(
+      ? `<p>${escapeHtml(
           pickByLanguage(MORE_ITEMS_LABEL, lang)(hiddenCount),
-        )}</td></tr>`
+        )}</p>`
       : "";
 
-  return `<table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
+  return `<table>
 <thead><tr>
-<th style="padding:8px 12px;border:1px solid #e5e7eb;background:#f9fafb;text-align:left;">${escapeHtml(headers.product)}</th>
-<th style="padding:8px 12px;border:1px solid #e5e7eb;background:#f9fafb;text-align:center;width:72px;">${escapeHtml(headers.quantity)}</th>
+<th>${escapeHtml(headers.product)}</th>
+<th>${escapeHtml(headers.quantity)}</th>
 </tr></thead>
-<tbody>${rows}${moreRow}</tbody>
-</table>`;
+<tbody>${rows}</tbody>
+</table>${moreRow}`;
 }
 
 const TRACKING_LABEL: Record<string, string> = {
@@ -150,7 +141,7 @@ export function renderOrderEmailTemplate(
     statusLabel?: string;
     trackingNumber?: string;
     carrier?: string;
-    itemsTable?: string;
+    items?: OrderEmailLineItem[];
     locale?: string;
   },
 ): { subject: string; body: string } {
@@ -158,21 +149,30 @@ export function renderOrderEmailTemplate(
   const trackingLabel = pickByLanguage(TRACKING_LABEL, lang);
 
   const trackingBlock = vars.trackingNumber?.trim()
-    ? `<p>${trackingLabel}: <strong>${vars.trackingNumber}</strong>${
-        vars.carrier ? ` (${vars.carrier})` : ""
-      }</p>`
+    ? `<p>${trackingLabel}${vars.carrier ? ` · ${escapeHtml(vars.carrier)}` : ""}<br><strong>${escapeHtml(vars.trackingNumber)}</strong></p>`
     : "";
 
-  const replace = (text: string, name: string) =>
-    text
-      .replace(/\{orderNumber\}/g, vars.orderNumber)
-      .replace(/\{status\}/g, vars.statusLabel || "")
-      .replace(/\{trackingBlock\}/g, trackingBlock)
-      .replace(/\{itemsTable\}/g, vars.itemsTable || "")
-      .replace(/\{siteName\}/g, () => name);
+  const replace = (text: string, html: boolean) => {
+    const values: Record<string, string> = {
+      orderNumber: vars.orderNumber,
+      status: vars.statusLabel || "",
+      siteName: vars.siteName,
+    };
+    return text.replace(
+      /\{(orderNumber|status|siteName|trackingBlock|itemsTable)\}/g,
+      (_, key: string) => {
+        if (key === "trackingBlock") return html ? trackingBlock : "";
+        if (key === "itemsTable")
+          return html
+            ? buildOrderItemsTableHtml(vars.items ?? [], vars.locale)
+            : "";
+        return html ? escapeHtml(values[key]) : values[key];
+      },
+    );
+  };
 
   return {
-    subject: replace(template.subject, vars.siteName),
-    body: replace(template.body, escapeHtml(vars.siteName)),
+    subject: replace(template.subject, false),
+    body: replace(template.body, true),
   };
 }

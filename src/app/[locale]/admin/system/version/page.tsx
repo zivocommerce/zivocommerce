@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import AdminTimezoneSwitcher from "@/components/admin/AdminTimezoneSwitcher";
 import { useTranslations } from "next-intl";
@@ -484,9 +485,7 @@ export default function SiteSettingsPage() {
         />
       )}
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       )}
 
       {loading ? (

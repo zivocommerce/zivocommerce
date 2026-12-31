@@ -1,8 +1,8 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useEffect, useState } from "react";
 import {
-  Alert,
   Box,
   Button,
   FormHelperText,
@@ -129,9 +129,7 @@ export function UserEmailLookup<User extends LookupUser>({
         </Typography>
       ) : null}
       {error ? (
-        <Alert severity="error" onClose={() => setError(null)}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError(null)} />
       ) : null}
     </Box>
   );

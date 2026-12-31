@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { storeInputDate, toDatetimeLocal } from "@/lib/admin/datetimeLocal";
 import { getPrimaryContentLanguage } from "@/i18n/locales";
@@ -14,7 +15,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   Avatar,
   MenuItem,
   Switch,
@@ -323,9 +323,7 @@ export default function AdminBannerEditForm({
       />
       <>
         {message && !messageSuccess && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-            {message}
-          </Alert>
+          <AdminErrorDialog message={message} onClose={() => setMessage("")} />
         )}
 
         <Box

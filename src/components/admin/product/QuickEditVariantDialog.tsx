@@ -1,4 +1,5 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 import VariantDiscount, { useItemPromotions } from "./VariantDiscount";
 
 import { useState, useEffect } from "react";
@@ -82,6 +83,7 @@ export default function QuickEditVariantDialog({
   onClose,
   onSuccess,
 }: QuickEditVariantDialogProps) {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const deals = useItemPromotions(open);
   const [variants, setVariants] = useState<VariantData[]>([]);
@@ -152,7 +154,9 @@ export default function QuickEditVariantDialog({
       onClose();
     } catch (error) {
       console.error("save failed:", error);
-      alert(t("common.saveFailed") + " — " + t("common.pleaseRetry"));
+      reportAdminError(
+        t("common.saveFailed") + " — " + t("common.pleaseRetry"),
+      );
     } finally {
       setSaving(false);
       completeNavigationProgress();

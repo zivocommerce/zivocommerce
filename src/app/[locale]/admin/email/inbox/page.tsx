@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useEffect, useRef, useState } from "react";
 import { MarkEmailRead } from "@mui/icons-material";
@@ -132,9 +133,10 @@ export default function EmailInboxPage() {
         </Typography>
       ) : null}
       {syncFailed && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {t("email.syncFailed")}
-        </Alert>
+        <AdminErrorDialog
+          message={t("email.syncFailed")}
+          onClose={() => setSyncFailed(false)}
+        />
       )}
       <EmailMessageList
         key={revision}

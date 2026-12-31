@@ -1,4 +1,6 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import OrderEmails from "./OrderEmails";
 import OrderPayments from "./OrderPayments";
@@ -9,7 +11,6 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  Alert,
   Box,
   Chip,
   Table,
@@ -116,6 +117,7 @@ function addressCard(order: AdminOrderDetail) {
 }
 
 export default function OrderDetail() {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const locale = useLocale();
   const adminLang: AdminUiLang = isAdminUiLang(locale)
@@ -165,7 +167,7 @@ export default function OrderDetail() {
       alert(t("orders.statusUpdated"));
       await loadOrder();
     } catch {
-      alert(t("orders.updateFailed"));
+      reportAdminError(t("orders.updateFailed"));
     }
   }
 
@@ -181,7 +183,7 @@ export default function OrderDetail() {
     return (
       <AdminPage maxWidth="md">
         {error ? (
-          <Alert severity="error">{error}</Alert>
+          <AdminErrorDialog message={error} />
         ) : (
           <Typography>{t("common.noData")}</Typography>
         )}
