@@ -31,11 +31,8 @@ import {
   formatPickupPointAddress,
   type PickupPointSnapshot,
 } from "@/config/pickup";
-import {
-  continuePaymentMethod,
-  getContinuePaymentPath,
-} from "@/lib/payment/continuePayment";
-import { getPaymentMethodDisplay } from "@/lib/payment/getPaymentMethodDisplay";
+import { getContinuePaymentPath } from "@/lib/payment/continuePayment";
+import { useOrderPayment } from "@/components/checkout/useOrderPayment";
 import { localizedPath } from "@/i18n/localizedPath";
 import { localeToLang, resolveLocalizedText } from "@/i18n/locales";
 import { getCdnImageUrl } from "@/utils/cdn";
@@ -100,6 +97,14 @@ export default function OrderDetailsPage() {
   const [order, setOrder] = useState<DetailOrder | null>(null);
   const [missing, setMissing] = useState(false);
   const [continuing, setContinuing] = useState(false);
+  const { field: payment, canPay } = useOrderPayment(
+    order?.status === "PENDING_PAYMENT" ? order.id : undefined,
+    order?.payment_method,
+    (payment_method) =>
+      setOrder((current) =>
+        current?.id === id ? { ...current, payment_method } : current,
+      ),
+  );
 
   useEffect(() => {
     if (!id || !userId || authStatus !== "authenticated") return;
@@ -147,7 +152,7 @@ export default function OrderDetailsPage() {
     order.fulfillment_status,
   );
   const money = (amount: number) => formatMoney(amount, order.currency, locale);
-  const payment = getPaymentMethodDisplay(order.payment_method);
+
   const shipping = order.shipping_address;
   const address = [
     shipping?.addressLine1,
@@ -185,8 +190,7 @@ export default function OrderDetailsPage() {
           ← {t("purchases.returnTowardRoster")}
         </button>
 
-        {order.status === "PENDING_PAYMENT" &&
-        continuePaymentMethod(order.payment_method) ? (
+        {canPay ? (
           <div className="zivo-purchase-waiting-tender-pennant">
             <div className="zivo-purchase-waiting-tender-wording">
               <strong>{t("purchases.waitingTenderHeading")}</strong>
@@ -269,9 +273,7 @@ export default function OrderDetailsPage() {
                     <span className="zivo-purchase-facts-caption">
                       {t("purchases.tenderWay")}
                     </span>
-                    <span className="zivo-purchase-facts-datum">
-                      {t(payment.labelKey)}
-                    </span>
+                    <span className="zivo-purchase-facts-datum">{payment}</span>
                   </div>
                 ) : null}
               </div>

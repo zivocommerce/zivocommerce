@@ -88,6 +88,52 @@ it("shows pickup readiness alongside the guest payment status", async () => {
   });
 });
 
+it("shows guest order items, totals, address, and tracking", async () => {
+  saveGuestOrderToken(order.id, "test-token");
+  rpc.mockResolvedValueOnce({
+    data: {
+      ...order,
+      orderNumber: "AB1234",
+      guestEmail: "guest@example.test",
+      fulfillmentStatus: "SHIPPED",
+      deliveryMethod: "SHIPPING",
+      shippingFee: 12,
+      paymentMethod: "stripe",
+      items: [
+        {
+          name: { zh: "摄像头", en: "Clip Webcam" },
+          sku: "PX-WEBCAM",
+          quantity: 1,
+          unitPrice: 79,
+          subtotal: 79,
+        },
+      ],
+      shippingAddress: {
+        firstName: "Guest",
+        lastName: "Tester",
+        addressLine1: "1 Test Street",
+        city: "Shenzhen",
+        country: "CN",
+      },
+      shipments: [
+        {
+          id: "ship-1",
+          carrier: "SF Express",
+          trackingNumber: "SFTEST1",
+        },
+      ],
+      total: 91,
+    },
+  });
+  await renderOrder(async (element) => {
+    expect(element.textContent).toContain("摄像头");
+    expect(element.textContent).toContain("已发货");
+    expect(element.textContent).toContain("1 Test Street");
+    expect(element.textContent).toContain("SFTEST1");
+    expect(element.textContent).toContain("91.00");
+  });
+});
+
 it("labels a paid order and displays its receipt details", async () => {
   saveGuestOrderToken(order.id, "test-token");
   rpc.mockResolvedValueOnce({
@@ -116,5 +162,72 @@ it("keeps payment and copy actions available for pending orders", async () => {
       "step=payment&orderId=order-1&method=paypal",
     );
     expect(element.querySelector("button")).not.toBeNull();
+  });
+});
+
+it("saves the guest's choice once and updates the payment link only after success", async () => {
+  saveGuestOrderToken(order.id, "test-token");
+  let finish!: () => void;
+  rpc
+    .mockResolvedValueOnce({
+      data: { ...order, status: "PENDING_PAYMENT", paymentMethod: "stripe" },
+    })
+    .mockResolvedValueOnce({
+      data: {
+        "payment.stripe.enabled": "true",
+        "payment.paypal.enabled": "true",
+      },
+    })
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ data: true });
+        }),
+    );
+  await renderOrder(async (element) => {
+    const select = element.querySelector("select")!;
+    expect(select.value).toBe("stripe");
+    const calls = rpc.mock.calls.length;
+    act(() => {
+      select.value = "paypal";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(rpc.mock.calls.length).toBe(calls + 1);
+    expect(rpc).toHaveBeenLastCalledWith("set_pending_order_payment_method", {
+      target_id: order.id,
+      method: "paypal",
+      access_token: "test-token",
+    });
+    expect(select.disabled).toBe(true);
+    expect(element.querySelector("a")).toBeNull();
+    await act(async () => finish());
+    expect(select.value).toBe("paypal");
+    expect(element.querySelector("a")?.href).toContain("method=paypal");
+  });
+});
+
+it("allows replacing a disabled payment method without automatic retries", async () => {
+  saveGuestOrderToken(order.id, "test-token");
+  rpc
+    .mockResolvedValueOnce({
+      data: { ...order, status: "PENDING_PAYMENT", paymentMethod: "stripe" },
+    })
+    .mockResolvedValueOnce({ data: { "payment.paypal.enabled": "true" } })
+    .mockResolvedValueOnce({ data: false });
+  await renderOrder(async (element) => {
+    const select = element.querySelector("select")!;
+    expect(select.value).toBe("");
+    expect(element.querySelector("a")).toBeNull();
+    const calls = rpc.mock.calls.length;
+    await act(async () => {
+      select.value = "paypal";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(rpc.mock.calls.length).toBe(calls + 1);
+    expect(select.disabled).toBe(false);
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+      "tenderReviseFault",
+    );
   });
 });

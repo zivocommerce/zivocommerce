@@ -879,3 +879,26 @@
     }
   }
 }
+
+.zivo-shell[data-theme="zivo"] .zivo-order-payment-choice {
+  display: inline-grid;
+  max-width: 100%;
+  gap: 0.35rem;
+
+  select {
+    max-width: 100%;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.65rem;
+    border: var(--zivo-rim);
+    border-radius: var(--zivo-corner-sml);
+    background: var(--zivo-fill-matter);
+    color: var(--zivo-ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [role="alert"] {
+    font-size: var(--zivo-glyph-scale-sm);
+    color: var(--zivo-ink-danger, #b42318);
+  }
+}
