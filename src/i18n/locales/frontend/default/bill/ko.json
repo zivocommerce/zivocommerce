@@ -70,6 +70,7 @@
     "spotPurchase": "결제하기",
     "makingPurchase": "주문을 만드는 중…",
     "workingCue": "주문을 처리하고 있습니다. 이 페이지를 닫지 마세요.",
+    "quantityChanged": "장바구니 수량이 변경되었습니다. 주문 전에 수량과 총액을 확인해 주세요.",
     "signinNeeded": "결제를 이어가려면 로그인하세요.",
     "anonReachCue": "주문 안내를 받을 이메일을 입력하세요. 주문 후 전용 링크를 저장하세요.",
     "anonHoldMember": "이미 가입했나요?",

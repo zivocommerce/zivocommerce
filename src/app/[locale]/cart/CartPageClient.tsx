@@ -378,13 +378,15 @@ export default function CartPageClient() {
     resolveLocalizedFromLocale(item.product?.name, locale) ||
     t("bag.shelfitem");
 
+  const [savingQuantity, setSavingQuantity] = useState(false);
   const updateQuantity = async (id: string, delta: number) => {
     const item = cartItems.find((i) => i.id === id);
     if (!item || item.stock === undefined) return;
     const cap = maxQuantityPerOrder(item.soldIndividually, item.stock);
     const previousQty = item.quantity;
     const newQty = Math.min(cap, Math.max(1, item.quantity + delta));
-    if (newQty === previousQty) return;
+    if (savingQuantity || newQty === previousQty) return;
+    setSavingQuantity(true);
     qtyHolds.current.set(id, { qty: newQty });
     setCartItems((items) =>
       items.map((i) => (i.id === id ? { ...i, quantity: newQty } : i)),
@@ -429,6 +431,8 @@ export default function CartPageClient() {
       if (hold && hold.qty === newQty) {
         qtyHolds.current.set(id, { qty: previousQty, settledRev: bumpRev() });
       }
+    } finally {
+      setSavingQuantity(false);
     }
   };
 
@@ -741,6 +745,7 @@ export default function CartPageClient() {
                           size="small"
                           onClick={() => updateQuantity(item.id, -1)}
                           disabled={
+                            savingQuantity ||
                             item.isInvalid ||
                             item.stock === undefined ||
                             item.quantity <= 1
@@ -753,6 +758,7 @@ export default function CartPageClient() {
                           size="small"
                           onClick={() => updateQuantity(item.id, 1)}
                           disabled={
+                            savingQuantity ||
                             item.isInvalid ||
                             item.stock === undefined ||
                             item.quantity >=
@@ -872,6 +878,7 @@ export default function CartPageClient() {
               className="zivo-settle-ctl"
               onClick={handleCheckout}
               disabled={
+                savingQuantity ||
                 selectedItems.size === 0 ||
                 authStatus === "configuring" ||
                 !detailsReady ||

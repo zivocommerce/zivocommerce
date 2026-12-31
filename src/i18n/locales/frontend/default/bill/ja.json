@@ -70,6 +70,7 @@
     "spotPurchase": "注文を確定する",
     "makingPurchase": "注文を作っています…",
     "workingCue": "注文を処理しています。このページは閉じないでください。",
+    "quantityChanged": "カート内の数量が変更されました。注文前に数量と合計金額をご確認ください。",
     "signinNeeded": "会計を続けるにはログインしてください。",
     "anonReachCue": "注文の連絡用メールを入れてください。注文後に専用リンクを保存してください。",
     "anonHoldMember": "すでに登録済みですか？",

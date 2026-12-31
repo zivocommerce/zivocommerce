@@ -200,13 +200,15 @@ export default function CartPreviewDrawer({
     setItems(next);
   };
 
+  const [savingQuantity, setSavingQuantity] = useState(false);
   const updateQuantity = async (id: string, delta: number) => {
     const item = itemsRef.current.find((row) => row.id === id);
     if (!item || item.stock === undefined || isBlocked(item)) return;
     const cap = maxQuantityPerOrder(item.soldIndividually, item.stock);
     const previousQty = item.quantity;
     const newQty = Math.min(cap, Math.max(1, previousQty + delta));
-    if (newQty === previousQty) return;
+    if (savingQuantity || newQty === previousQty) return;
+    setSavingQuantity(true);
 
     replaceItem(id, newQty);
     notifyCartUpdated({ delta: newQty - previousQty });
@@ -241,6 +243,8 @@ export default function CartPreviewDrawer({
         replaceItem(id, previousQty);
       }
       notifyCartUpdated({ delta: previousQty - newQty });
+    } finally {
+      setSavingQuantity(false);
     }
   };
 
@@ -282,6 +286,7 @@ export default function CartPreviewDrawer({
   const showSkeleton = items.length === 0 && !settled;
   const checkoutable = items.filter((item) => !isBlocked(item) && item.variant);
   const canCheckout =
+    !savingQuantity &&
     detailsReady &&
     checkoutable.length > 0 &&
     authStatus !== "configuring" &&
@@ -341,7 +346,7 @@ export default function CartPreviewDrawer({
     onClose();
   };
 
-  return (
+  const drawer = (
     <Drawer
       anchor="right"
       open={open}
@@ -438,7 +443,9 @@ export default function CartPreviewDrawer({
                             size="small"
                             onClick={() => void updateQuantity(item.id, -1)}
                             disabled={
-                              item.stock === undefined || item.quantity <= 1
+                              savingQuantity ||
+                              item.stock === undefined ||
+                              item.quantity <= 1
                             }
                           >
                             -
@@ -450,6 +457,7 @@ export default function CartPreviewDrawer({
                             size="small"
                             onClick={() => void updateQuantity(item.id, 1)}
                             disabled={
+                              savingQuantity ||
                               item.stock === undefined ||
                               item.quantity >=
                                 maxQuantityPerOrder(
@@ -533,11 +541,17 @@ export default function CartPreviewDrawer({
           </>
         )}
       </footer>
+    </Drawer>
+  );
+
+  return (
+    <>
+      {drawer}
       <LoginRequiredDialog
         open={showLoginDialog}
         locale={locale}
         onClose={() => setShowLoginDialog(false)}
       />
-    </Drawer>
+    </>
   );
 }

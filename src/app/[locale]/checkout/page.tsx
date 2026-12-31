@@ -72,10 +72,14 @@ import {
 } from "@/lib/commerce/gen3Checkout";
 import { localizedPath } from "@/i18n/localizedPath";
 import { notifyCartUpdated } from "@/utils/cartEvents";
-import { removeGuestCartQuantities } from "@/services/cartService";
+import {
+  listCartLineItems,
+  removeGuestCartQuantities,
+} from "@/services/cartService";
 import {
   clearCheckoutItems,
   getCheckoutItems,
+  reconcileCheckoutItems,
   type CheckoutItem,
 } from "@/utils/checkoutHelper";
 
@@ -166,6 +170,7 @@ function Checkout() {
   const { status: authStatus, userId } = useGen3Session();
   const path = localizedPath(locale, "/checkout");
   const orderId = search.get("orderId");
+  const [quantityChanged, setQuantityChanged] = useState(false);
   const [items, setItems] = useState<CheckoutItem[] | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
   const [busy, setBusy] = useState(false);
@@ -208,12 +213,42 @@ function Checkout() {
   }, [authStatus, orderId]);
 
   useEffect(() => {
-    try {
-      setItems(getCheckoutItems() ?? []);
-    } catch {
-      setItems([]);
+    if (orderId || authStatus === "configuring" || authStatus === "unavailable")
+      return;
+    let active = true;
+    async function loadSelection() {
+      setQuantityChanged(false);
+      const selected = getCheckoutItems() ?? [];
+      if (
+        authStatus !== "authenticated" ||
+        !selected.length ||
+        (selected.length === 1 && selected[0].id.startsWith("buy-now-"))
+      ) {
+        setItems(selected);
+        return;
+      }
+      setItems(null);
+      const cart = await listCartLineItems({ authenticated: true });
+      if (!active) return;
+      const current = reconcileCheckoutItems(selected, cart);
+      if (!current) {
+        router.replace(localizedPath(locale, "/cart"));
+        return;
+      }
+      setQuantityChanged(
+        current.some(
+          (item, index) => item.quantity !== selected[index].quantity,
+        ),
+      );
+      setItems(current);
     }
-  }, []);
+    void loadSelection().catch(() => {
+      if (active) router.replace(localizedPath(locale, "/cart"));
+    });
+    return () => {
+      active = false;
+    };
+  }, [authStatus, userId, orderId, locale, router]);
 
   useEffect(() => {
     if (!orderId || !userId || authStatus !== "authenticated") return;
@@ -701,9 +736,12 @@ function Checkout() {
         ) : orderId ? (
           <CheckoutPageSkeleton />
         ) : null}
-        {!paymentStep && !orderId && authStatus === "configuring" && (
-          <CheckoutPageSkeleton />
-        )}
+        {!paymentStep &&
+          !orderId &&
+          (authStatus === "configuring" ||
+            (authStatus === "authenticated" && items === null)) && (
+            <CheckoutPageSkeleton />
+          )}
         {!paymentStep && !orderId && authStatus === "unavailable" && (
           <p role="status">{t("gate.visitReloadMissed")}</p>
         )}
@@ -833,6 +871,11 @@ function Checkout() {
           (items?.length ? (
             <>
               <CheckoutSteps current="details" />
+              {quantityChanged && (
+                <p role="alert" className="zivo-settle-locus-span-fault">
+                  {bill("settle.quantityChanged")}
+                </p>
+              )}
               <div className="zivo-settle-matter">
                 <div className="zivo-settle-west">
                   <OrderItems items={items} promotions={promotions} />
