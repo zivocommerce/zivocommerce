@@ -411,6 +411,31 @@
       color: var(--zivo-glyph-lane-heading-hue);
     }
 
+    .zivo-wallet-confirmation {
+      display: grid;
+      justify-items: center;
+      gap: var(--zivo-gutter-md);
+      padding-block: var(--zivo-gutter-lg);
+      text-align: center;
+      color: var(--zivo-ink);
+
+      .zivo-bandsec-headingtext {
+        margin: 0;
+      }
+
+      strong {
+        font-size: var(--zivo-glyph-scale-xl);
+        font-variant-numeric: tabular-nums;
+      }
+
+      p {
+        margin: 0;
+        max-width: 42ch;
+        color: var(--zivo-ink-quiet);
+        line-height: 1.6;
+      }
+    }
+
     .zivo-tendering-owed-sum {
       margin: 0 auto var(--zivo-gutter-lg);
       max-width: 420px;
