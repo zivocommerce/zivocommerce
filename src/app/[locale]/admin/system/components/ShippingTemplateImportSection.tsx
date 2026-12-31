@@ -103,6 +103,7 @@ export default function ShippingTemplateImportSection({
 }: ShippingTemplateImportSectionProps) {
   const t = useTranslations("admin");
   const [folder, setFolder] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(folder, "jsonArray");
 
   const handleImport = async () => {
@@ -151,6 +152,9 @@ export default function ShippingTemplateImportSection({
       const existingByName = new Map(
         existing.map((item) => [item.name.trim(), item.id]),
       );
+      const existingTemplatesByName = new Map(
+        existing.map((item) => [item.name.trim(), item]),
+      );
       const variantsBySku = new Map(
         variants.map((variant) => [variant.sku, variant]),
       );
@@ -190,6 +194,23 @@ export default function ShippingTemplateImportSection({
             });
             existingByName.set(name, templateId);
             imported++;
+          } else if (updateExisting) {
+            const config = normalizeConfig(item.config);
+            if (!config) {
+              throw new Error(t("system.import.invalidShippingConfig"));
+            }
+            const current = existingTemplatesByName.get(name);
+            await saveGen3ShippingTemplate(
+              {
+                name,
+                description:
+                  item.description || current?.description || undefined,
+                type: item.type || current?.type || "fixed",
+                config,
+                isActive: item.isActive ?? current?.isActive ?? true,
+              },
+              templateId,
+            );
           }
 
           const skus = item.skus ?? [];
@@ -219,7 +240,8 @@ export default function ShippingTemplateImportSection({
               updated++;
             }
           } else if (alreadyExisted) {
-            skipped++;
+            if (updateExisting) updated++;
+            else skipped++;
           }
 
           if (missingSkus.length > 0) {
@@ -238,16 +260,26 @@ export default function ShippingTemplateImportSection({
 
       if (pack.pickupPoints.length > 0) {
         const existingPoints = await listGen3PickupPoints();
-        const existingCodes = new Set(
+        const existingByCode = new Map(
           existingPoints
-            .map((point) => point.code?.trim())
-            .filter((code): code is string => Boolean(code)),
+            .filter((point) => point.code?.trim())
+            .map((point) => [point.code!.trim(), point]),
         );
-        const existingKeys = new Set(
+        const existingByKey = new Map(
           existingPoints
-            .map((point) => pickupPointKey(point))
-            .filter((key): key is string => Boolean(key)),
+            .map((point) => {
+              const key = pickupPointKey(point);
+              return key ? ([key, point] as const) : null;
+            })
+            .filter(
+              (
+                entry,
+              ): entry is readonly [string, (typeof existingPoints)[number]] =>
+                Boolean(entry),
+            ),
         );
+        const existingCodes = new Set(existingByCode.keys());
+        const existingKeys = new Set(existingByKey.keys());
 
         for (const [index, point] of pack.pickupPoints.entries()) {
           const name = point.name?.trim();
@@ -259,8 +291,57 @@ export default function ShippingTemplateImportSection({
             continue;
           }
           const key = `${name}|${addressLine1}|${country}`;
-          if ((code && existingCodes.has(code)) || existingKeys.has(key)) {
+          const currentPoint =
+            (code ? existingByCode.get(code) : undefined) ??
+            existingByKey.get(key);
+          if (currentPoint && !updateExisting) {
             skipped++;
+            continue;
+          }
+          if (currentPoint && updateExisting) {
+            try {
+              await saveGen3PickupPoint(
+                {
+                  name,
+                  code: code || currentPoint.code || undefined,
+                  phone: point.phone?.trim() || currentPoint.phone || undefined,
+                  country,
+                  province:
+                    point.province?.trim() ||
+                    currentPoint.province ||
+                    undefined,
+                  city: point.city?.trim() || currentPoint.city || undefined,
+                  district:
+                    point.district?.trim() ||
+                    currentPoint.district ||
+                    undefined,
+                  addressLine1,
+                  addressLine2:
+                    point.addressLine2?.trim() ||
+                    currentPoint.addressLine2 ||
+                    undefined,
+                  postalCode:
+                    point.postalCode?.trim() ||
+                    currentPoint.postalCode ||
+                    undefined,
+                  businessHours:
+                    point.businessHours?.trim() ||
+                    currentPoint.businessHours ||
+                    undefined,
+                  instructions:
+                    point.instructions?.trim() ||
+                    currentPoint.instructions ||
+                    undefined,
+                  isActive: point.isActive ?? currentPoint.isActive,
+                  sortOrder: point.sortOrder ?? currentPoint.sortOrder,
+                },
+                currentPoint.id,
+              );
+              updated++;
+            } catch (error) {
+              console.error("Pickup point import failed:", error);
+              failed.push(name);
+            }
             continue;
           }
           try {
@@ -346,6 +427,9 @@ export default function ShippingTemplateImportSection({
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.shippingTemplates")}
       confirmMode="shipping"
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
       statusText={
         folder
           ? formatImportSelectionStatus(t, "shippingTemplates", selectedCount)

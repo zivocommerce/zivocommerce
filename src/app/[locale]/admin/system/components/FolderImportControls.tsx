@@ -3,18 +3,25 @@
 import {
   Box,
   Button,
+  Checkbox,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   Typography,
 } from "@mui/material";
 import { Upload, FolderOpen } from "@mui/icons-material";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-export type ImportConfirmMode = "skip" | "overwrite" | "shipping";
+export type ImportConfirmMode =
+  | "skip"
+  | "overwrite"
+  | "shipping"
+  | "update"
+  | "shippingUpdate";
 
 interface FolderImportControlsProps {
   folder: FileList | null;
@@ -27,6 +34,12 @@ interface FolderImportControlsProps {
   statusText?: string;
   /** How this step treats records that already exist. */
   confirmMode?: ImportConfirmMode;
+  showUpdateExisting?: boolean;
+  updateExisting?: boolean;
+  onUpdateExistingChange?: (value: boolean) => void;
+  showOverwriteStock?: boolean;
+  overwriteStock?: boolean;
+  onOverwriteStockChange?: (value: boolean) => void;
 }
 
 export default function FolderImportControls({
@@ -39,16 +52,32 @@ export default function FolderImportControls({
   hint,
   statusText,
   confirmMode = "skip",
+  showUpdateExisting = false,
+  updateExisting = false,
+  onUpdateExistingChange,
+  showOverwriteStock = false,
+  overwriteStock = false,
+  onOverwriteStockChange,
 }: FolderImportControlsProps) {
   const t = useTranslations("admin");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const resolvedConfirmMode =
+    updateExisting && confirmMode === "shipping"
+      ? "shippingUpdate"
+      : updateExisting
+        ? "update"
+        : confirmMode;
   const confirmBodyKey =
-    confirmMode === "overwrite"
+    resolvedConfirmMode === "overwrite"
       ? "system.import.confirm.overwrite"
-      : confirmMode === "shipping"
+      : resolvedConfirmMode === "shipping"
         ? "system.import.confirm.shipping"
-        : "system.import.confirm.skip";
+        : resolvedConfirmMode === "shippingUpdate"
+          ? "system.import.confirm.shippingUpdate"
+          : resolvedConfirmMode === "update"
+            ? "system.import.confirm.update"
+            : "system.import.confirm.skip";
 
   const handleConfirm = () => {
     setConfirmOpen(false);
@@ -116,6 +145,34 @@ export default function FolderImportControls({
         <Typography variant="body2" color="text.secondary">
           {statusText ?? t("system.import.folderSelected")}
         </Typography>
+      )}
+      {showUpdateExisting && (
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={updateExisting}
+              onChange={(event) =>
+                onUpdateExistingChange?.(event.target.checked)
+              }
+              disabled={loading}
+            />
+          }
+          label={t("system.import.updateExisting")}
+        />
+      )}
+      {showOverwriteStock && updateExisting && (
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={overwriteStock}
+              onChange={(event) =>
+                onOverwriteStockChange?.(event.target.checked)
+              }
+              disabled={loading}
+            />
+          }
+          label={t("system.import.overwriteStock")}
+        />
       )}
       <Button
         variant="contained"

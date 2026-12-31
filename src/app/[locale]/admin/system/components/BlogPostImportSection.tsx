@@ -25,6 +25,7 @@ import {
   uploadAdminImage,
 } from "@/lib/media/adminImageClient";
 import { revalidateStorefront } from "@/lib/admin/revalidateStorefront";
+import { resolveBlogPostImportFields } from "@/lib/admin/blogPostImportUpdate";
 import { buildBlogPostKey, buildBlogPostKeySet } from "@/utils/testImportDedup";
 
 import {
@@ -166,6 +167,7 @@ export default function BlogPostImportSection({
     [enabledLocales],
   );
   const [folder, setFolder] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(
     folder,
     "blogPostFolders",
@@ -231,6 +233,7 @@ export default function BlogPostImportSection({
       const existingKeys = buildBlogPostKeySet(existingPosts);
 
       let imported = 0;
+      let updated = 0;
       let skipped = 0;
       let languageSkipped = 0;
       let coversUploaded = 0;
@@ -257,7 +260,8 @@ export default function BlogPostImportSection({
           }
 
           const postKey = buildBlogPostKey(slug, language);
-          if (existingKeys.has(postKey)) {
+          const alreadyExists = existingKeys.has(postKey);
+          if (alreadyExists && !updateExisting) {
             skipped++;
             onProgress(Math.round(((i + 1) / posts.length) * 100));
             continue;
@@ -328,7 +332,15 @@ export default function BlogPostImportSection({
             throw new OfficialImagesMissingError(unresolvedContentImages);
           }
 
-          const isPublished = post.isPublished ?? true;
+          const currentPost = alreadyExists
+            ? await getAdminBlogPost(slug, language)
+            : null;
+          const fields = resolveBlogPostImportFields({
+            alreadyExists,
+            post,
+            current: currentPost,
+            coverImageKey,
+          });
           saveAttempted = true;
           await saveAdminBlogPost(
             {
@@ -336,23 +348,22 @@ export default function BlogPostImportSection({
               slug,
               language,
               content,
-              excerpt: post.excerpt ?? null,
+              excerpt: fields.excerpt,
               categoryId: category.id,
-              tags: post.tags ?? [],
-              isPublished,
-              publishedAt:
-                post.publishedAt ||
-                (isPublished ? new Date().toISOString() : null),
-              seoTitle: post.seoTitle ?? null,
-              seoDescription: post.seoDescription ?? null,
-              coverImageKey: coverImageKey ?? null,
+              tags: fields.tags,
+              isPublished: fields.isPublished,
+              publishedAt: fields.publishedAt,
+              seoTitle: fields.seoTitle,
+              seoDescription: fields.seoDescription,
+              coverImageKey: fields.coverImageKey,
             },
-            true,
+            !alreadyExists,
           );
 
           existingKeys.add(postKey);
           coversUploaded += filenameToKey.size;
-          imported++;
+          if (alreadyExists) updated++;
+          else imported++;
         } catch (postError) {
           console.error(
             `Blog post import failed [${slug}/${language}]:`,
@@ -410,7 +421,7 @@ export default function BlogPostImportSection({
         onMessage(
           t("system.import.blogPost.partialFailed", {
             imported,
-            updated: 0,
+            updated,
             skipped,
             failed: failed.length,
             names: failed.join(", "),
@@ -421,12 +432,16 @@ export default function BlogPostImportSection({
         );
       } else {
         onMessage(
-          `${formatAdminImportMessage(t, "blogPosts", { imported, skipped })}${coverHint}${languageNote}`,
-          importSeverity(imported, failed.length, languageNote ? 1 : 0),
+          `${formatAdminImportMessage(t, "blogPosts", { imported, skipped, updated })}${coverHint}${languageNote}`,
+          importSeverity(
+            imported + updated,
+            failed.length,
+            languageNote ? 1 : 0,
+          ),
         );
       }
 
-      if (imported > 0) {
+      if (imported > 0 || updated > 0) {
         await revalidateStorefront("blog");
       }
 
@@ -454,6 +469,9 @@ export default function BlogPostImportSection({
       folderLabel={t("system.import.folders.blogPosts")}
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.blogPosts")}
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
       statusText={
         folder
           ? formatImportSelectionStatus(t, "blogPosts", selectedCount)

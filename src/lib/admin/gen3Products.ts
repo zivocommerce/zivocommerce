@@ -45,6 +45,12 @@ const PRODUCT_FIELDS =
   "slug,currency,name,description,imageKeys:image_keys,categorySlug:category_slug,brandSlug:brand_slug,sortOrder:sort_order,hasVariants:has_variants,isPublished:is_published,fulfillmentType:fulfillment_type,saleStartAt:sale_start_at,specifications,detailContent:detail_content,seoTitle:seo_title,seoDescription:seo_description,updatedAt:updated_at";
 const VARIANT_FIELDS =
   "id,sku,variantName:variant_name,price,stock,attributes,imageKeys:image_keys,soldIndividually:sold_individually,outOfStockReason:out_of_stock_reason,outOfStockMessage:out_of_stock_message,externalLink:external_link";
+const IMPORT_VARIANT_FIELDS = `${VARIANT_FIELDS},isActive:is_active,productSlug:product_slug`;
+
+export type AdminImportVariant = Variant & {
+  isActive: boolean;
+  productSlug: string;
+};
 const SETTINGS_FIELDS =
   "weight,dimensions,referralCommissionRate:referral_commission_rate,referralCommissionExcluded:referral_commission_excluded";
 
@@ -111,6 +117,57 @@ export async function getAdminProductRelations(slug: string) {
     if (variantPage.data.length < size && tagPage.data.length < size)
       return { variants, tagSlugs };
   }
+}
+
+/** All variants for a product, including inactive SKUs that still occupy the unique key. */
+export async function getAdminProductVariantsForImport(slug: string) {
+  const client = getGen3BrowserClient();
+  const variants: AdminImportVariant[] = [];
+  const tagSlugs: string[] = [];
+  const size = 100;
+  for (let offset = 0; ; offset += size) {
+    const [variantPage, tagPage] = await Promise.all([
+      client
+        .from("catalog_variants")
+        .select(IMPORT_VARIANT_FIELDS)
+        .eq("product_slug", slug)
+        .order("sort_order")
+        .order("id")
+        .range(offset, offset + size - 1)
+        .overrideTypes<AdminImportVariant[], { merge: false }>(),
+      client
+        .from("catalog_product_tags")
+        .select("tag_slug")
+        .eq("product_slug", slug)
+        .order("tag_slug")
+        .range(offset, offset + size - 1),
+    ]);
+    if (variantPage.error) throw variantPage.error;
+    if (tagPage.error) throw tagPage.error;
+    variants.push(...variantPage.data);
+    tagSlugs.push(...tagPage.data.map(({ tag_slug }) => String(tag_slug)));
+    if (variantPage.data.length < size && tagPage.data.length < size)
+      return { variants, tagSlugs };
+  }
+}
+
+export async function findAdminVariantOwnerBySku(sku: string) {
+  const { data, error } = await getGen3BrowserClient()
+    .from("catalog_variants")
+    .select("id,sku,productSlug:product_slug,isActive:is_active")
+    .eq("sku", sku)
+    .maybeSingle()
+    .overrideTypes<
+      {
+        id: string;
+        sku: string;
+        productSlug: string;
+        isActive: boolean;
+      } | null,
+      { merge: false }
+    >();
+  if (error) throw error;
+  return data;
 }
 
 export type AdminTaxonomyOption = { slug: string; name: Localized };

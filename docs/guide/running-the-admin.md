@@ -46,7 +46,9 @@ In **System → Import Official Data**, choose the type and select one [pack fol
 
 Read the confirmation carefully when importing again. The result depends on the content.
 
-- Existing product and promotion text stays in place. The importer fills gaps in enabled languages.
+- By default, existing product and promotion text stays in place. The importer fills gaps in enabled languages.
+- Turn on **Update existing records** to rewrite matching catalog rows from the pack, including copy, images, prices and sale prices. Shop-only records stay. Existing orders and carts keep the original SKU IDs.
+- Product stock stays at the shop value unless **Overwrite existing stock with pack values** is also on. New SKUs always take stock from the pack.
 - A brand import can replace its logo. Carousel and layout imports replace matching banner rows.
 - Site settings, page SEO and menus can overwrite localized content. Check branding and the public URL again after importing site settings.
 

@@ -10,6 +10,7 @@ import { useState } from "react";
 import { stringifyEnabledLocalized } from "@/lib/i18n/enabledImportLanguages";
 import {
   fillMissingLocalizedFields,
+  overlayLocalizedFields,
   stringifyLocalizedRecord,
 } from "@/lib/i18n/mergeMissingImportLanguages";
 import { useAllowedImportLanguages } from "@/lib/i18n/useAllowedImportLanguages";
@@ -70,6 +71,7 @@ export default function BlogCategoryImportSection({
   const t = useTranslations("admin");
   const allowedLanguages = useAllowedImportLanguages();
   const [folder, setFolder] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(folder, "jsonArray");
 
   const handleImport = async () => {
@@ -145,6 +147,67 @@ export default function BlogCategoryImportSection({
             const current = existingBySlug.get(slug);
             if (!current) {
               skipped++;
+              onProgress(Math.round(((i + 1) / categories.length) * 100));
+              continue;
+            }
+            if (updateExisting) {
+              const overlaid = overlayLocalizedFields(
+                current,
+                category,
+                ["name", "description", "seoTitle", "seoDescription"],
+                allowedLanguages,
+              );
+              if (!overlaid.values.name) {
+                skipped++;
+                onProgress(Math.round(((i + 1) / categories.length) * 100));
+                continue;
+              }
+              let imageKey = current.imageKey;
+              const imageName = category.image?.trim();
+              if (imageName) {
+                const imageFile = imageMap.get(imageName);
+                if (!imageFile) {
+                  failed.push(
+                    t("system.import.validation.imageNotFound", {
+                      key: slug,
+                      imageName,
+                    }),
+                  );
+                  onProgress(Math.round(((i + 1) / categories.length) * 100));
+                  continue;
+                }
+                try {
+                  uploadedImage = await uploadAdminImage(
+                    imageFile,
+                    "zivo-gallery/notegroups",
+                  );
+                } catch (error) {
+                  console.error("Blog category image upload failed:", error);
+                  throw new OfficialImageCommitError(imageName);
+                }
+                imageKey = uploadedImage;
+              }
+              await saveAdminBlogCategory(
+                {
+                  name: stringifyLocalizedRecord(overlaid.values.name) ?? "",
+                  slug,
+                  fullPath: current.fullPath,
+                  parentId: current.parentId,
+                  description: stringifyLocalizedRecord(
+                    overlaid.values.description,
+                  ),
+                  imageKey,
+                  sortOrder: category.sortOrder ?? current.sortOrder,
+                  isActive: category.isActive ?? current.isActive,
+                  seoTitle: stringifyLocalizedRecord(overlaid.values.seoTitle),
+                  seoDescription: stringifyLocalizedRecord(
+                    overlaid.values.seoDescription,
+                  ),
+                },
+                current.id,
+              );
+              uploadedImage = undefined;
+              updated++;
               onProgress(Math.round(((i + 1) / categories.length) * 100));
               continue;
             }
@@ -325,6 +388,9 @@ export default function BlogCategoryImportSection({
       folderLabel={t("system.import.folders.blogCategories")}
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.blogCategories")}
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
       statusText={
         folder
           ? formatImportSelectionStatus(t, "blogCategories", selectedCount)

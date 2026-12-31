@@ -11,6 +11,7 @@ import { useState } from "react";
 import { stringifyEnabledLocalized } from "@/lib/i18n/enabledImportLanguages";
 import {
   mergeMissingLocalizedLanguages,
+  overlayLocalizedLanguages,
   stringifyLocalizedRecord,
 } from "@/lib/i18n/mergeMissingImportLanguages";
 import { useAllowedImportLanguages } from "@/lib/i18n/useAllowedImportLanguages";
@@ -74,6 +75,7 @@ export default function PromotionImportSection({
   const t = useTranslations("admin");
   const allowedLanguages = useAllowedImportLanguages();
   const [folder, setFolder] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(folder, "jsonArray");
 
   const handleImport = async () => {
@@ -180,36 +182,38 @@ export default function PromotionImportSection({
               onProgress(Math.round(((i + 1) / items.length) * 100));
               continue;
             }
-            const filled = mergeMissingLocalizedLanguages(
-              current.name,
-              item.name,
-              allowedLanguages,
-            );
-            const filledName = stringifyLocalizedRecord(filled.value);
-            if (!filled.changed || !filledName) {
-              skipped++;
+            if (!updateExisting) {
+              const filled = mergeMissingLocalizedLanguages(
+                current.name,
+                item.name,
+                allowedLanguages,
+              );
+              const filledName = stringifyLocalizedRecord(filled.value);
+              if (!filled.changed || !filledName) {
+                skipped++;
+                onProgress(Math.round(((i + 1) / items.length) * 100));
+                continue;
+              }
+              await saveAdminPromotion({
+                id: current.id,
+                slug: current.slug,
+                name: filledName,
+                promotionType: current.promotionType,
+                startDate: current.startDate,
+                endDate: current.endDate,
+                productSlugs: current.productSlugs,
+                variantIds: current.variantIds,
+                discountType: current.discountType,
+                discountValue: current.discountValue ?? 0,
+                variantRules: current.variantRules,
+                minOrderAmount: current.minOrderAmount,
+                priority: current.priority,
+                isActive: current.isActive,
+              });
+              updated++;
               onProgress(Math.round(((i + 1) / items.length) * 100));
               continue;
             }
-            await saveAdminPromotion({
-              id: current.id,
-              slug: current.slug,
-              name: filledName,
-              promotionType: current.promotionType,
-              startDate: current.startDate,
-              endDate: current.endDate,
-              productSlugs: current.productSlugs,
-              variantIds: current.variantIds,
-              discountType: current.discountType,
-              discountValue: current.discountValue ?? 0,
-              variantRules: current.variantRules,
-              minOrderAmount: current.minOrderAmount,
-              priority: current.priority,
-              isActive: current.isActive,
-            });
-            updated++;
-            onProgress(Math.round(((i + 1) / items.length) * 100));
-            continue;
           }
 
           const promotionType =
@@ -292,10 +296,18 @@ export default function PromotionImportSection({
             throw new Error(t("system.import.invalidPromotionDiscount"));
           }
 
-          const promotionName = stringifyEnabledLocalized(
-            item.name,
-            allowedLanguages,
-          );
+          const current = seenKeys.has(key)
+            ? existingByKey.get(key)
+            : undefined;
+          const promotionName = current
+            ? stringifyLocalizedRecord(
+                overlayLocalizedLanguages(
+                  current.name,
+                  item.name,
+                  allowedLanguages,
+                ).value,
+              )
+            : stringifyEnabledLocalized(item.name, allowedLanguages);
           if (!promotionName) {
             throw new Error(
               t("system.import.validation.noEnabledLanguage", {
@@ -305,6 +317,7 @@ export default function PromotionImportSection({
           }
 
           await saveAdminPromotion({
+            id: current?.id,
             name: promotionName,
             slug: promotionType === "ITEM_PERCENTAGE" ? item.slug : null,
             promotionType,
@@ -324,12 +337,13 @@ export default function PromotionImportSection({
                 : [],
             minOrderAmount:
               promotionType === "ORDER_THRESHOLD" ? minOrderAmount : undefined,
-            priority: item.priority ?? 0,
-            isActive: item.isActive ?? true,
+            priority: item.priority ?? current?.priority ?? 0,
+            isActive: item.isActive ?? current?.isActive ?? true,
           });
 
           seenKeys.add(key);
-          imported++;
+          if (current) updated++;
+          else imported++;
         } catch (itemError) {
           console.error(`Promotion import failed [${key}]:`, itemError);
           failed.push(key || t("system.import.itemIndex", { index: i + 1 }));
@@ -385,6 +399,9 @@ export default function PromotionImportSection({
       folderLabel={t("system.import.folders.promotions")}
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.promotions")}
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
       statusText={
         folder
           ? formatImportSelectionStatus(t, "promotions", selectedCount)

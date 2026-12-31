@@ -10,6 +10,7 @@ import { useState } from "react";
 import { stringifyEnabledLocalized } from "@/lib/i18n/enabledImportLanguages";
 import {
   fillMissingLocalizedFields,
+  overlayLocalizedFields,
   stringifyLocalizedRecord,
 } from "@/lib/i18n/mergeMissingImportLanguages";
 import { useAllowedImportLanguages } from "@/lib/i18n/useAllowedImportLanguages";
@@ -72,6 +73,7 @@ export default function CategoryImportSection({
   const t = useTranslations("admin");
   const allowedLanguages = useAllowedImportLanguages();
   const [categoryFolder, setCategoryFolder] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(
     categoryFolder,
     "jsonArray",
@@ -148,6 +150,73 @@ export default function CategoryImportSection({
 
           const current = existingBySlug.get(slug);
           if (current) {
+            if (updateExisting) {
+              const overlaid = overlayLocalizedFields(
+                current,
+                category,
+                ["name", "description", "seoTitle", "seoDescription"],
+                allowedLanguages,
+              );
+              if (!overlaid.values.name) {
+                skipped++;
+                onProgress(Math.round(((i + 1) / categories.length) * 100));
+                continue;
+              }
+              let imageKey = current.imageKey ?? undefined;
+              const imageName = category.image?.trim();
+              if (imageName) {
+                const imageFile = imageMap.get(imageName);
+                if (!imageFile) {
+                  failed.push(
+                    t("system.import.validation.imageNotFound", {
+                      key: slug,
+                      imageName,
+                    }),
+                  );
+                  onProgress(Math.round(((i + 1) / categories.length) * 100));
+                  continue;
+                }
+                try {
+                  uploadedImage = await uploadAdminImage(
+                    imageFile,
+                    "zivo-gallery/groups",
+                  );
+                } catch (error) {
+                  console.error("Category image upload failed:", error);
+                  throw new OfficialImageCommitError(imageName);
+                }
+                imageKey = uploadedImage;
+              }
+              await saveAdminCategory(
+                {
+                  name: stringifyLocalizedRecord(overlaid.values.name) ?? "",
+                  slug,
+                  description: stringifyLocalizedRecord(
+                    overlaid.values.description,
+                  ),
+                  parentSlug:
+                    category.parentSlug?.trim() ||
+                    current.parentSlug ||
+                    undefined,
+                  imageKey,
+                  sortOrder: category.sortOrder ?? current.sortOrder,
+                  isActive: category.isActive ?? current.isActive,
+                  returnPolicy:
+                    category.returnPolicy === "NOT_RETURNABLE"
+                      ? "NOT_RETURNABLE"
+                      : current.returnPolicy,
+                  seoTitle: stringifyLocalizedRecord(overlaid.values.seoTitle),
+                  seoDescription: stringifyLocalizedRecord(
+                    overlaid.values.seoDescription,
+                  ),
+                },
+                true,
+              );
+              uploadedImage = undefined;
+              updated++;
+              onProgress(Math.round(((i + 1) / categories.length) * 100));
+              continue;
+            }
             const filled = fillMissingLocalizedFields(
               current,
               category,
@@ -342,6 +411,9 @@ export default function CategoryImportSection({
       folderLabel={t("system.import.folders.categories")}
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.categories")}
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
       statusText={
         categoryFolder
           ? formatImportSelectionStatus(t, "categories", selectedCount)

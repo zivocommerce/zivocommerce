@@ -10,6 +10,7 @@ import { useState } from "react";
 import { stringifyEnabledLocalized } from "@/lib/i18n/enabledImportLanguages";
 import {
   fillMissingLocalizedFields,
+  overlayLocalizedFields,
   stringifyLocalizedRecord,
 } from "@/lib/i18n/mergeMissingImportLanguages";
 import { useAllowedImportLanguages } from "@/lib/i18n/useAllowedImportLanguages";
@@ -50,6 +51,7 @@ export default function BrandCategoryImportSection({
   const t = useTranslations("admin");
   const allowedLanguages = useAllowedImportLanguages();
   const [folder, setFolder] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(folder, "jsonArray");
 
   const handleImport = async () => {
@@ -120,6 +122,33 @@ export default function BrandCategoryImportSection({
             const current = existingByKey.get(key);
             if (!current) {
               skipped++;
+              onProgress(Math.round(((i + 1) / items.length) * 100));
+              continue;
+            }
+            if (updateExisting) {
+              const overlaid = overlayLocalizedFields(
+                current,
+                item,
+                ["name", "description"],
+                allowedLanguages,
+              );
+              if (!overlaid.values.name) {
+                skipped++;
+                onProgress(Math.round(((i + 1) / items.length) * 100));
+                continue;
+              }
+              await saveAdminBrandGroup(
+                {
+                  name: stringifyLocalizedRecord(overlaid.values.name) ?? "",
+                  description: stringifyLocalizedRecord(
+                    overlaid.values.description,
+                  ),
+                  sortOrder: item.sortOrder ?? current.sortOrder,
+                  isActive: item.isActive ?? current.isActive,
+                },
+                current.id,
+              );
+              updated++;
               onProgress(Math.round(((i + 1) / items.length) * 100));
               continue;
             }
@@ -219,6 +248,9 @@ export default function BrandCategoryImportSection({
       folderLabel={t("system.import.folders.brandCategories")}
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.brandCategories")}
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
       statusText={
         folder
           ? formatImportSelectionStatus(t, "brandCategories", selectedCount)

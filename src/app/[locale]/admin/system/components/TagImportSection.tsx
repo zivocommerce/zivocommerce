@@ -10,6 +10,7 @@ import { useState } from "react";
 import { stringifyEnabledLocalized } from "@/lib/i18n/enabledImportLanguages";
 import {
   fillMissingLocalizedFields,
+  overlayLocalizedFields,
   stringifyLocalizedRecord,
 } from "@/lib/i18n/mergeMissingImportLanguages";
 import { useAllowedImportLanguages } from "@/lib/i18n/useAllowedImportLanguages";
@@ -51,6 +52,7 @@ export default function TagImportSection({
   const t = useTranslations("admin");
   const allowedLanguages = useAllowedImportLanguages();
   const [folder, setFolder] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(folder, "jsonArray");
 
   const handleImport = async () => {
@@ -108,6 +110,39 @@ export default function TagImportSection({
 
           const current = existingBySlug.get(slug);
           if (current) {
+            if (updateExisting) {
+              const overlaid = overlayLocalizedFields(
+                current,
+                item,
+                ["name", "description", "seoTitle", "seoDescription"],
+                allowedLanguages,
+              );
+              if (!overlaid.values.name) {
+                skipped++;
+                onProgress(Math.round(((i + 1) / items.length) * 100));
+                continue;
+              }
+              await saveAdminTag(
+                {
+                  name: stringifyLocalizedRecord(overlaid.values.name) ?? "",
+                  slug,
+                  description: stringifyLocalizedRecord(
+                    overlaid.values.description,
+                  ),
+                  color: item.color || current.color,
+                  sortOrder: item.sortOrder ?? current.sortOrder,
+                  isActive: item.isActive ?? current.isActive,
+                  seoTitle: stringifyLocalizedRecord(overlaid.values.seoTitle),
+                  seoDescription: stringifyLocalizedRecord(
+                    overlaid.values.seoDescription,
+                  ),
+                },
+                true,
+              );
+              updated++;
+              onProgress(Math.round(((i + 1) / items.length) * 100));
+              continue;
+            }
             const filled = fillMissingLocalizedFields(
               current,
               item,
@@ -233,6 +268,9 @@ export default function TagImportSection({
       folderLabel={t("system.import.folders.tags")}
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.tags")}
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
       statusText={
         folder
           ? formatImportSelectionStatus(t, "tags", selectedCount)

@@ -18,6 +18,12 @@ import {
   productSlugExists,
 } from "@/lib/admin/gen3Products";
 import { fillExistingProductImportLanguages } from "@/lib/admin/fillProductImportLanguages";
+import {
+  ArchivedProductImportError,
+  ProductSalePriceImportError,
+  updateExistingProductImport,
+} from "@/lib/admin/updateExistingProductImport";
+import { ProductSkuConflictError } from "@/lib/admin/planProductImportVariants";
 import { saveProductAdmin } from "@/lib/admin/saveProductAdmin";
 import { listGen3ShippingTemplates } from "@/lib/shipping/gen3Shipping";
 import {
@@ -84,6 +90,8 @@ export default function ProductBatchImportSection({
   const t = useTranslations("admin");
   const allowedLanguages = useAllowedImportLanguages();
   const [batchFiles, setBatchFiles] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
+  const [overwriteStock, setOverwriteStock] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(
     batchFiles,
     "productFolders",
@@ -100,6 +108,25 @@ export default function ProductBatchImportSection({
       return t("system.import.validation.imageNotConfirmed", {
         name: folderName,
         image: error.imageName,
+      });
+    }
+    if (error instanceof ProductSkuConflictError) {
+      return t("system.import.validation.skuConflict", {
+        name: folderName,
+        sku: error.sku,
+        owner: error.ownerSlug,
+      });
+    }
+    if (error instanceof ArchivedProductImportError) {
+      return t("system.import.validation.archivedProduct", {
+        name: folderName,
+        slug: error.slug,
+      });
+    }
+    if (error instanceof ProductSalePriceImportError) {
+      return t("system.import.validation.salePriceFailed", {
+        name: folderName,
+        sku: error.sku,
       });
     }
     const message = error instanceof Error ? error.message : folderName;
@@ -236,15 +263,34 @@ export default function ProductBatchImportSection({
             (await productSlugExists(productSlug))
           ) {
             existingSlugs.add(productSlug);
-            const filled = await fillExistingProductImportLanguages({
-              slug: productSlug,
-              product,
-              allowedLanguages,
-              imageFiles: [...galleryImages, ...detailImages, ...variantImages],
-            });
-            uploadedPaths.push(...filled.uploadedPaths);
-            if (filled.changed) updatedCount++;
-            else skippedCount++;
+            if (updateExisting) {
+              const updated = await updateExistingProductImport({
+                slug: productSlug,
+                product,
+                allowedLanguages,
+                galleryImages,
+                detailImages,
+                variantImages,
+                validTagSlugs,
+                overwriteStock,
+              });
+              uploadedPaths.push(...updated.uploadedPaths);
+              updatedCount++;
+            } else {
+              const filled = await fillExistingProductImportLanguages({
+                slug: productSlug,
+                product,
+                allowedLanguages,
+                imageFiles: [
+                  ...galleryImages,
+                  ...detailImages,
+                  ...variantImages,
+                ],
+              });
+              uploadedPaths.push(...filled.uploadedPaths);
+              if (filled.changed) updatedCount++;
+              else skippedCount++;
+            }
             onProgress(Math.round(((i + 1) / folders.length) * 100));
             continue;
           }
@@ -480,15 +526,34 @@ export default function ProductBatchImportSection({
             await deleteAdminImages(uploadedPaths);
             uploadedPaths.length = 0;
             existingSlugs.add(productSlug);
-            const filled = await fillExistingProductImportLanguages({
-              slug: productSlug,
-              product,
-              allowedLanguages,
-              imageFiles: [...galleryImages, ...detailImages, ...variantImages],
-            });
-            uploadedPaths.push(...filled.uploadedPaths);
-            if (filled.changed) updatedCount++;
-            else skippedCount++;
+            if (updateExisting) {
+              const updated = await updateExistingProductImport({
+                slug: productSlug,
+                product,
+                allowedLanguages,
+                galleryImages,
+                detailImages,
+                variantImages,
+                validTagSlugs,
+                overwriteStock,
+              });
+              uploadedPaths.push(...updated.uploadedPaths);
+              updatedCount++;
+            } else {
+              const filled = await fillExistingProductImportLanguages({
+                slug: productSlug,
+                product,
+                allowedLanguages,
+                imageFiles: [
+                  ...galleryImages,
+                  ...detailImages,
+                  ...variantImages,
+                ],
+              });
+              uploadedPaths.push(...filled.uploadedPaths);
+              if (filled.changed) updatedCount++;
+              else skippedCount++;
+            }
             onProgress(Math.round(((i + 1) / folders.length) * 100));
             continue;
           }
@@ -578,6 +643,12 @@ export default function ProductBatchImportSection({
       folderLabel={t("system.import.folders.products")}
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.products")}
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
+      showOverwriteStock
+      overwriteStock={overwriteStock}
+      onOverwriteStockChange={setOverwriteStock}
       statusText={
         batchFiles
           ? formatImportSelectionStatus(t, "products", selectedCount)

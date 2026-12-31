@@ -10,6 +10,7 @@ import { useState } from "react";
 import { stringifyEnabledLocalized } from "@/lib/i18n/enabledImportLanguages";
 import {
   fillMissingLocalizedFields,
+  overlayLocalizedFields,
   stringifyLocalizedRecord,
 } from "@/lib/i18n/mergeMissingImportLanguages";
 import { useAllowedImportLanguages } from "@/lib/i18n/useAllowedImportLanguages";
@@ -59,6 +60,7 @@ export default function BatchBrandImportSection({
   const t = useTranslations("admin");
   const allowedLanguages = useAllowedImportLanguages();
   const [brandFolder, setBrandFolder] = useState<FileList | null>(null);
+  const [updateExisting, setUpdateExisting] = useState(false);
   const selectedCount = useOfficialImportSelectionCount(
     brandFolder,
     "brandFolders",
@@ -175,22 +177,29 @@ export default function BatchBrandImportSection({
               onProgress(Math.round(((i + 1) / brands.length) * 100));
               continue;
             }
-            const filled = fillMissingLocalizedFields(
-              current,
-              brandData,
-              ["name", "description", "seoTitle", "seoDescription"],
-              allowedLanguages,
-            );
+            const localized = updateExisting
+              ? overlayLocalizedFields(
+                  current,
+                  brandData,
+                  ["name", "description", "seoTitle", "seoDescription"],
+                  allowedLanguages,
+                )
+              : fillMissingLocalizedFields(
+                  current,
+                  brandData,
+                  ["name", "description", "seoTitle", "seoDescription"],
+                  allowedLanguages,
+                );
             const logoPick = findBrandLogoFile(images, brandData.logo, slug);
             if (logoPick.missingName) {
               throw new OfficialImagesMissingError([logoPick.missingName]);
             }
-            if (!filled.values.name) {
+            if (!localized.values.name) {
               skippedCount++;
               onProgress(Math.round(((i + 1) / brands.length) * 100));
               continue;
             }
-            if (!filled.changed && !logoPick.file) {
+            if (!updateExisting && !localized.changed && !logoPick.file) {
               skippedCount++;
               onProgress(Math.round(((i + 1) / brands.length) * 100));
               continue;
@@ -213,18 +222,24 @@ export default function BatchBrandImportSection({
             const currentGroupIds = await getAdminBrandGroupIds(slug);
             await saveAdminBrand(
               {
-                name: stringifyLocalizedRecord(filled.values.name) ?? "",
+                name: stringifyLocalizedRecord(localized.values.name) ?? "",
                 slug,
                 logo: nextLogo,
                 description: stringifyLocalizedRecord(
-                  filled.values.description,
+                  localized.values.description,
                 ),
-                website: current.website,
-                sortOrder: current.sortOrder,
-                isActive: current.isActive,
-                seoTitle: stringifyLocalizedRecord(filled.values.seoTitle),
+                website: updateExisting
+                  ? brandData.website || current.website
+                  : current.website,
+                sortOrder: updateExisting
+                  ? (brandData.sortOrder ?? current.sortOrder)
+                  : current.sortOrder,
+                isActive: updateExisting
+                  ? brandData.isActive !== false
+                  : current.isActive,
+                seoTitle: stringifyLocalizedRecord(localized.values.seoTitle),
                 seoDescription: stringifyLocalizedRecord(
-                  filled.values.seoDescription,
+                  localized.values.seoDescription,
                 ),
               },
               currentGroupIds,
@@ -406,6 +421,9 @@ export default function BatchBrandImportSection({
       folderLabel={t("system.import.folders.brands")}
       importLabel={t("system.import.startImport")}
       hint={t("system.import.hints.brands")}
+      showUpdateExisting
+      updateExisting={updateExisting}
+      onUpdateExistingChange={setUpdateExisting}
       statusText={
         brandFolder
           ? formatImportSelectionStatus(t, "brands", selectedCount)

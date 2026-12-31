@@ -3,6 +3,7 @@ import { buildEnabledImportLanguageSet } from "./enabledImportLanguages";
 import {
   fillMissingLocalizedFields,
   mergeMissingLocalizedLanguages,
+  overlayLocalizedLanguages,
 } from "./mergeMissingImportLanguages";
 
 describe("merge missing import languages", () => {
@@ -85,6 +86,24 @@ describe("merge missing import languages", () => {
     expect(filled.values.description).toEqual({
       en: "Stored",
       zh: "说明",
+    });
+  });
+});
+
+describe("overlay import languages", () => {
+  const englishAndChinese = buildEnabledImportLanguageSet(["en", "cn"]);
+
+  it("overwrites enabled pack languages and keeps the rest", () => {
+    const merged = overlayLocalizedLanguages(
+      { en: "Edited English", zh: "后台中文", ja: "保存日本語" },
+      { en: "Pack English", zh: "包装中文", ko: "팩 한국어" },
+      englishAndChinese,
+    );
+    expect(merged.changed).toBe(true);
+    expect(merged.value).toEqual({
+      en: "Pack English",
+      zh: "包装中文",
+      ja: "保存日本語",
     });
   });
 });
