@@ -112,9 +112,9 @@ export function buildOrderItemsTableHtml(
 
   const moreRow =
     hiddenCount > 0
-      ? `<tr><td colspan="2">${escapeHtml(
+      ? `<p>${escapeHtml(
           pickByLanguage(MORE_ITEMS_LABEL, lang)(hiddenCount),
-        )}</td></tr>`
+        )}</p>`
       : "";
 
   return `<table>
@@ -122,8 +122,8 @@ export function buildOrderItemsTableHtml(
 <th>${escapeHtml(headers.product)}</th>
 <th>${escapeHtml(headers.quantity)}</th>
 </tr></thead>
-<tbody>${rows}${moreRow}</tbody>
-</table>`;
+<tbody>${rows}</tbody>
+</table>${moreRow}`;
 }
 
 const TRACKING_LABEL: Record<string, string> = {
@@ -149,9 +149,7 @@ export function renderOrderEmailTemplate(
   const trackingLabel = pickByLanguage(TRACKING_LABEL, lang);
 
   const trackingBlock = vars.trackingNumber?.trim()
-    ? `<p>${trackingLabel}: <strong>${escapeHtml(vars.trackingNumber)}</strong>${
-        vars.carrier ? ` (${escapeHtml(vars.carrier)})` : ""
-      }</p>`
+    ? `<p>${trackingLabel}${vars.carrier ? ` · ${escapeHtml(vars.carrier)}` : ""}<br><strong>${escapeHtml(vars.trackingNumber)}</strong></p>`
     : "";
 
   const replace = (text: string, html: boolean) => {

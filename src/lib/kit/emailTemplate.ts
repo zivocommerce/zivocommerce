@@ -9,6 +9,7 @@ export type EmailBranding = {
   siteUrl: string;
   tagline: string;
   locale?: string;
+  statusLabel?: string;
 };
 
 const FOOTER_COPY: Record<string, { reserved: string; visit: string }> = {
@@ -46,11 +47,14 @@ export function getEmailTemplate(
       : "";
 
   return `<div>
-  <h1>${escapeHtml(siteName)}</h1>
+  <h2>${escapeHtml(siteName)}</h2>
   ${tagline ? `<p>${escapeHtml(tagline)}</p>` : ""}
+  <hr>
+  ${branding.statusLabel ? `<p><strong>${escapeHtml(branding.statusLabel)}</strong></p>` : ""}
   ${content}
-  <p><small>&copy; ${escapeHtml(siteName)}. ${escapeHtml(footer.reserved)}</small></p>
+  <hr>
   ${link}
+  <p><small>&copy; ${escapeHtml(siteName)}. ${escapeHtml(footer.reserved)}</small></p>
 </div>`;
 }
 
