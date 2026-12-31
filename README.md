@@ -6,6 +6,11 @@
 </p>
 
 <p align="center">
+  Live demo · <a href="https://demo.zivocommerce.com/">demo.zivocommerce.com</a> ·
+  <a href="https://zivo-commerce.amplify.app/">zivo-commerce.amplify.app</a>
+</p>
+
+<p align="center">
   <a href="#run-locally">Quick start</a> ·
   <a href="#place-a-test-order">Test checkout</a> ·
   <a href="#deploy-to-aws">Deploy to AWS</a> ·
@@ -22,8 +27,8 @@
 | [Pricing](docs/reference/promotions.md)                       | Choose USD, EUR or HKD for the store. Set variant offers, spending thresholds and coupons.                                       |
 | [Payments](docs/guide/payments.md)                            | Test with Mock or connect Stripe and PayPal. Payment methods start disabled. Issue refunds separately in the provider dashboard. |
 
-> [!IMPORTANT]
-> The cart shows a fixed tax estimate. Checkout totals exclude it. Turn off Mock payments before opening the store to customers.
+> [!NOTE]
+> The cart can estimate tax using a single store-wide rate. Checkout totals exclude this estimate. To calculate and collect tax by country or region, integrate a payment provider’s tax feature or a dedicated tax service into checkout.
 
 ## Run locally
 
@@ -50,6 +55,8 @@ A new shop has an empty catalog. You can try the entire checkout without sample 
 2. In [Admin](http://localhost:3000/admin), open **Products → Add**. Publish a digital product with a priced variant and available stock. Digital orders skip shipping.
 3. Turn on **Mock** in **System → Payment Settings**. It lets you mark an order paid without transferring money.
 4. Find the product in the [shop](http://localhost:3000/), add it to your cart and confirm the Mock payment. Open **Orders → Order List** in Admin and look for the paid order.
+
+Turn off **Mock** payments before opening the store to customers.
 
 If your terminal shows a different port, use that address instead. See [local setup](docs/guide/getting-started.md) for customer registration, email and uploads.
 
@@ -91,7 +98,17 @@ npm run deploy:production
 
 ### Configure credentials
 
-After the first deployment, run `npm run setup:secrets`. Choose one or more groups, or enter individual variable names. Review the target and confirm once to save and deploy. Use `npm run setup:secrets -- --check` for read-only status. See [credential setup](docs/guide/deployment.md#configure-credentials) for examples, preview and mail delivery.
+After the first AWS deployment, choose the command for your target environment.
+
+| Task | Command |
+| --- | --- |
+| Check configured secrets without making changes | `npm run setup:secrets -- --check` |
+| Set secrets for the configured environment (production by default) | `npm run setup:secrets` |
+| Set secrets for preview | `npm run setup:secrets -- --env preview` |
+
+Select a group (for example, `5` for SMTP) or enter a variable name such as `SMTP_PASSWORD`. Verify the AWS account and environment before confirming. Confirmation saves the secrets and deploys the current workspace, including pending code and migrations. See [credential setup](docs/guide/deployment.md#configure-credentials).
+
+For the local first administrator only, use the singular command `npm run setup:secret`.
 
 ### Check deployment status
 
