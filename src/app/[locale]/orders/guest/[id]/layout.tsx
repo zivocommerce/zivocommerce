@@ -1,3 +1,4 @@
+import "@/styles/frontend/default/zivo/pages/user/checkout/GuestOrder.css";
 import { getTranslations } from "next-intl/server";
 import { entityMetadata } from "@/lib/seo";
 

@@ -87,3 +87,34 @@ it("shows pickup readiness alongside the guest payment status", async () => {
     expect(element.textContent).toContain("可取货");
   });
 });
+
+it("labels a paid order and displays its receipt details", async () => {
+  saveGuestOrderToken(order.id, "test-token");
+  rpc.mockResolvedValueOnce({
+    data: { ...order, orderNumber: "AB1234", guestEmail: "guest@example.test" },
+  });
+  await renderOrder(async (element) => {
+    expect(element.querySelector("h2")?.textContent).toBe("AB1234");
+    expect(element.querySelector('[data-status="PAID"]')?.textContent).toBe(
+      "已支付",
+    );
+    expect(element.querySelector("dl")?.textContent).toContain(
+      "guest@example.test",
+    );
+    expect(element.querySelector("strong")?.textContent).toContain("20.00");
+    expect(element.querySelector("a")).toBeNull();
+  });
+});
+
+it("keeps payment and copy actions available for pending orders", async () => {
+  saveGuestOrderToken(order.id, "test-token");
+  rpc.mockResolvedValueOnce({
+    data: { ...order, status: "PENDING_PAYMENT", paymentMethod: "paypal" },
+  });
+  await renderOrder(async (element) => {
+    expect(element.querySelector("a")?.href).toContain(
+      "step=payment&orderId=order-1&method=paypal",
+    );
+    expect(element.querySelector("button")).not.toBeNull();
+  });
+});

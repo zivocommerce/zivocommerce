@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { localeToLang } from "@/i18n/locales";
-import { getOrderStatusLabel } from "@/config/orderStatus";
+import {
+  getOrderStatusLabel,
+  getPaymentStatusLabel,
+} from "@/config/orderStatus";
 import PageHero from "@/components/common/PageHero";
 import { getGen3BrowserClient } from "@/lib/auth/gen3BrowserClient";
 import {
@@ -21,7 +24,7 @@ import {
 type GuestOrder = {
   id: string;
   orderNumber?: string;
-  status: string;
+  status: "PAID" | "PENDING_PAYMENT" | "CANCELLED" | "EXPIRED";
   fulfillmentStatus?: string;
   currency: string;
   total: number;
@@ -58,6 +61,7 @@ function GuestOrderDetails({
   const [failed, setFailed] = useState(false);
   const [copy, setCopy] = useState<"idle" | "copied" | "manual">("idle");
   const order = result?.order;
+  const lang = localeToLang(locale);
 
   useEffect(() => {
     let active = true;
@@ -97,44 +101,76 @@ function GuestOrderDetails({
   return (
     <>
       <PageHero title={t("settle.anonPurchaseAcked")} />
-      <main className="zivo-axisx-self zivo-peak-wide-3xl zivo-gap-axisy-4 zivo-padx-4 zivo-pady-8">
-        {failed && <p role="alert">{t("settle.anonPurchaseBadAnchor")}</p>}
+      <div className="zivo-guest-order">
+        {failed ? (
+          <p role="alert">{t("settle.anonPurchaseBadAnchor")}</p>
+        ) : !order ? (
+          <p role="status">{t("purchases.waiting")}</p>
+        ) : null}
         {order && result && (
-          <section className="zivo-gap-axisy-2">
-            <p>{order.orderNumber || order.id}</p>
-            <p>{order.guestEmail}</p>
-            <p>{order.status}</p>
-            {order.status === "PAID" &&
-              order.fulfillmentStatus === "READY_FOR_PICKUP" && (
-                <p>
-                  {getOrderStatusLabel(
-                    "READY_FOR_PICKUP",
-                    localeToLang(locale),
-                  )}
-                </p>
-              )}
-            <p>
-              {new Intl.NumberFormat(locale, {
-                style: "currency",
-                currency: order.currency,
-              }).format(Number(order.total))}
-            </p>
-            <div className="zivo-gap-axisy-2 zivo-curved-largeish zivo-rim zivo-pad-four">
-              <p>{t("settle.anonHoldontoCurrentoneAnchor")}</p>
-              <button
-                type="button"
-                className="zivo-ink-stroke"
-                onClick={copyLink}
+          <section aria-label={t("purchases.purchaseSpec")}>
+            <header>
+              <div>
+                <p>{t("purchases.purchaseSerial")}</p>
+                <h2>{order.orderNumber || order.id}</h2>
+              </div>
+              <span
+                className="zivo-guest-order-status"
+                data-status={order.status}
               >
-                {t("settle.anonDuplicatePurchaseAnchor")}
-              </button>
+                {order.status === "PAID"
+                  ? getPaymentStatusLabel("PAID", lang)
+                  : getOrderStatusLabel(order.status, lang)}
+              </span>
+            </header>
+            <dl>
+              <div>
+                <dt>{t("settle.anonMail")}</dt>
+                <dd>{order.guestEmail}</dd>
+              </div>
+              {order.status === "PAID" &&
+                order.fulfillmentStatus === "READY_FOR_PICKUP" && (
+                  <div>
+                    <dt>{t("purchases.purchasePhase")}</dt>
+                    <dd>{getOrderStatusLabel("READY_FOR_PICKUP", lang)}</dd>
+                  </div>
+                )}
+              <div>
+                <dt>{t("purchases.sumall")}</dt>
+                <dd>
+                  <strong>
+                    {new Intl.NumberFormat(lang, {
+                      style: "currency",
+                      currency: order.currency,
+                    }).format(Number(order.total))}
+                  </strong>
+                </dd>
+              </div>
+            </dl>
+            <footer>
+              <p>{t("settle.anonHoldontoCurrentoneAnchor")}</p>
+              <div className="zivo-guest-order-actions">
+                {order.status === "PENDING_PAYMENT" &&
+                  continuePaymentMethod(order.paymentMethod) && (
+                    <a
+                      href={localizedPath(
+                        locale,
+                        getContinuePaymentPath(order.id, order.paymentMethod),
+                      )}
+                    >
+                      {t("settle.anonProceedTender")}
+                    </a>
+                  )}
+                <button type="button" onClick={copyLink}>
+                  {t("settle.anonDuplicatePurchaseAnchor")}
+                </button>
+              </div>
               <div role="status">
                 {copy === "copied" && t("settle.anonPurchaseAnchorDuplicated")}
                 {copy === "manual" && (
                   <label>
                     {t("settle.anonDuplicateByhand")}
                     <input
-                      className="zivo-wide-entire"
                       readOnly
                       value={result.link}
                       onFocus={(event) => event.currentTarget.select()}
@@ -142,19 +178,10 @@ function GuestOrderDetails({
                   </label>
                 )}
               </div>
-            </div>
-            {order.status === "PENDING_PAYMENT" &&
-              continuePaymentMethod(order.paymentMethod) && (
-                <a
-                  className="zivo-ink-stroke"
-                  href={`${localizedPath(locale, getContinuePaymentPath(order.id, order.paymentMethod))}`}
-                >
-                  {t("settle.anonProceedTender")}
-                </a>
-              )}
+            </footer>
           </section>
         )}
-      </main>
+      </div>
     </>
   );
 }
