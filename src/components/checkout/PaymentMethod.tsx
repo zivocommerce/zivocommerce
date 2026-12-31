@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Alert } from "@mui/material";
 import {
   PAYMENT_METHODS,
@@ -9,6 +9,7 @@ import {
 } from "@/config/paymentProviders";
 import CheckoutFault from "@/components/checkout/CheckoutFault";
 import PaymentMethodIcon from "@/components/icons/PaymentMethodIcon";
+import { localeToLang } from "@/i18n/locales";
 import { getPaymentMethodDisplay } from "@/lib/payment/getPaymentMethodDisplay";
 
 export type CheckoutPaymentSelection = PaymentMethodId;
@@ -19,8 +20,18 @@ interface PaymentMethodProps {
   mockEnabled?: boolean;
   stripeEnabled?: boolean;
   paypalEnabled?: boolean;
+  stripeTest?: boolean;
+  paypalTest?: boolean;
   showTestHint?: boolean;
   showFaults?: boolean;
+}
+
+function listLocale(locale: string) {
+  const lang = localeToLang(locale);
+  if (lang === "zh") return "zh-CN";
+  if (lang === "ja") return "ja-JP";
+  if (lang === "ko") return "ko-KR";
+  return "en";
 }
 
 export default function PaymentMethod({
@@ -29,10 +40,13 @@ export default function PaymentMethod({
   mockEnabled = false,
   stripeEnabled = false,
   paypalEnabled = false,
+  stripeTest = false,
+  paypalTest = false,
   showTestHint = false,
   showFaults = false,
 }: PaymentMethodProps) {
   const t = useTranslations("bill");
+  const locale = useLocale();
   const groupId = useId();
   const enabled = {
     mock: mockEnabled,
@@ -41,6 +55,11 @@ export default function PaymentMethod({
   };
   const options = PAYMENT_METHODS.filter((id) => enabled[id]);
   const selected = options.includes(method) ? method : options[0];
+  const testMethods = [
+    mockEnabled ? t("settle.tenderTrialMock") : null,
+    stripeEnabled && stripeTest ? t("settle.tenderTrialStripe") : null,
+    paypalEnabled && paypalTest ? t("settle.tenderTrialPaypal") : null,
+  ].filter((label): label is string => Boolean(label));
 
   useEffect(() => {
     if (selected && selected !== method) onMethodChange(selected);
@@ -59,9 +78,14 @@ export default function PaymentMethod({
         )
       ) : (
         <>
-          {showTestHint ? (
+          {showTestHint && testMethods.length ? (
             <Alert severity="warning" sx={{ mb: 2 }}>
-              {t("settle.tenderTrialStateCue")}
+              {t("settle.tenderTrialStateCue", {
+                methods: new Intl.ListFormat(listLocale(locale), {
+                  style: "long",
+                  type: "conjunction",
+                }).format(testMethods),
+              })}
             </Alert>
           ) : null}
           <div

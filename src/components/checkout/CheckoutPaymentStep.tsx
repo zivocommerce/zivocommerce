@@ -16,29 +16,37 @@ export type CheckoutPaymentOrder = {
   total: number;
 } | null;
 
+export type CheckoutPaymentMethods = {
+  stripe: boolean;
+  paypal: boolean;
+  mock: boolean;
+  stripeTest: boolean;
+  paypalTest: boolean;
+};
+
 export default function CheckoutPaymentStep({
   orderId,
   locale,
   method,
   order,
+  methods,
 }: {
   orderId: string;
   locale: string;
   method: string | null;
   order: CheckoutPaymentOrder;
+  methods?: CheckoutPaymentMethods;
 }) {
   const t = useTranslations("bill");
-  if (!method || !isPaymentMethodId(method)) {
+  if (!methods) return <p role="status">{t("purchases.waiting")}</p>;
+  if (!isPaymentMethodId(method) || !methods[method]) {
     return <Alert severity="warning">{t("settle.tenderOffline")}</Alert>;
   }
-
-  if (method === "mock") {
-    return <MockPaymentPanel orderId={orderId} locale={locale} order={order} />;
-  }
-  if (method === "stripe") {
-    return <StripePaymentPanel orderId={orderId} />;
-  }
-  return (
+  return method === "mock" ? (
+    <MockPaymentPanel orderId={orderId} locale={locale} order={order} />
+  ) : method === "stripe" ? (
+    <StripePaymentPanel orderId={orderId} />
+  ) : (
     <PayPalPaymentPanel
       key={orderId}
       orderId={orderId}
