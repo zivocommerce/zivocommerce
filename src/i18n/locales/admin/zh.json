@@ -1453,7 +1453,7 @@
       "itemsSelected": "已选中 {count} 个{entity}，可以开始导入",
       "countingSelection": "正在统计可导入项…",
       "folderSelected": "已选择文件夹",
-      "guide": "样例放在 samples/zivo/。按下面的顺序，每一步选对应的文件夹，再点「开始导入」。",
+      "guide": "样例放在 samples/examples/zivo/。按下面的顺序，每一步选对应的文件夹，再点「开始导入」。",
       "partsSeparator": "、",
       "addedCount": "新增 {count} 条",
       "updatedCount": "更新 {count} 条",
@@ -1517,7 +1517,7 @@
         "dataJsonMustBeArray": "data.json 必须是记录数组",
         "missingSlugField": "{name}（缺少 slug）",
         "noEnabledLanguage": "{name}（已打开的语言里没有内容）",
-        "missingPackId": "缺少 official-pack.json。请选择 samples/zivo/ 下面相应的数据包文件夹。",
+        "missingPackId": "缺少 official-pack.json。请选择 samples/examples/zivo/ 下面相应的数据包文件夹。",
         "invalidPackId": "official-pack.json 无法使用（须含 schemaVersion 1、pack、theme）。",
         "wrongPack": "数据包类型对不上：当前步骤需要 “{expected}”，所选为 “{actual}”。",
         "wrongTheme": "主题对不上：本站点需要 “{expected}”，所选为 “{actual}”。"

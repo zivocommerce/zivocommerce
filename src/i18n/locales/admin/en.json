@@ -1453,7 +1453,7 @@
       "itemsSelected": "{count} {entity} ready to import",
       "countingSelection": "Counting selected items…",
       "folderSelected": "Folder selected",
-      "guide": "Sample files sit in samples/zivo/. Follow the steps below: pick the matching folder, then click Start import.",
+      "guide": "Sample files sit in samples/examples/zivo/. Follow the steps below: pick the matching folder, then click Start import.",
       "partsSeparator": ", ",
       "addedCount": "Added {count}",
       "updatedCount": "Updated {count}",
@@ -1517,7 +1517,7 @@
         "dataJsonMustBeArray": "data.json must be an array of records",
         "missingSlugField": "{name} (Missing Slug)",
         "noEnabledLanguage": "{name} (no text in an enabled language)",
-        "missingPackId": "official-pack.json is missing. Pick the matching folder under samples/zivo/.",
+        "missingPackId": "official-pack.json is missing. Pick the matching folder under samples/examples/zivo/.",
         "invalidPackId": "official-pack.json is not valid (needs schemaVersion 1, pack, and theme).",
         "wrongPack": "Wrong pack folder: this step needs “{expected}”, yet the folder is “{actual}”.",
         "wrongTheme": "Wrong theme pack: this site needs “{expected}”, yet the folder is “{actual}”."

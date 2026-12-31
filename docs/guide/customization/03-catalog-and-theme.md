@@ -1,6 +1,6 @@
 # Start a catalog or bring your own pack
 
-For a small range, [add products in Admin](../running-the-admin.md#catalog). Bulk imports are useful when you already have a set of products and images to reuse across stores. The optional Zivo samples live outside this repository.
+For a small range, [add products in Admin](../running-the-admin.md#catalog). Bulk imports are useful when you already have a set of products and images to reuse across stores. The optional Zivo samples live outside this repository. Clone that repository into `samples/`, then import from `samples/examples/zivo/`. Starter packs are under `samples/templates/`.
 
 ## Prepare an import
 

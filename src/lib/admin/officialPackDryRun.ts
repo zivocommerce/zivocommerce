@@ -91,13 +91,17 @@ export type DryRunOptions = {
   contentLangs?: readonly string[];
   onlyPacks?: readonly OfficialPackId[];
   onPack?: (pack: OfficialPackId) => void;
-  /** When true, enforce stricter rules for customer sample packs under samples/<theme>. */
+  /** When true, enforce stricter rules for customer sample packs. */
   isSamplePack?: boolean;
 };
 
 export function isSamplePackRoot(themeRoot: string): boolean {
-  const normalized = themeRoot.replace(/\\/g, "/");
-  return /\/samples\/[^/]+\/?$/.test(normalized);
+  const normalized = themeRoot.replace(/\\/g, "/").replace(/\/$/, "");
+  return (
+    /\/samples\/examples\/[^/]+$/.test(normalized) ||
+    /\/samples\/[^/]+$/.test(normalized) ||
+    /\/examples\/[^/]+$/.test(normalized)
+  );
 }
 
 function issue(
@@ -1195,6 +1199,8 @@ export function defaultOfficialThemeRoots(
   theme: string,
 ): string[] {
   return [
+    join(repoRoot, "samples", "examples", theme),
+    join(repoRoot, "..", "samples", "examples", theme),
     join(repoRoot, "samples", theme),
     join(repoRoot, "websiteData", "official", theme),
     join(repoRoot, "..", "websiteData", "official", theme),

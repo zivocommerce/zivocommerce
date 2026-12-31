@@ -218,16 +218,19 @@ function Checkout() {
     let active = true;
     async function loadSelection() {
       setQuantityChanged(false);
-      const selected = getCheckoutItems() ?? [];
+      setItems(null);
+      const selected = getCheckoutItems();
+      if (!Array.isArray(selected) || !selected.length) {
+        router.replace(localizedPath(locale, "/cart"));
+        return;
+      }
       if (
         authStatus !== "authenticated" ||
-        !selected.length ||
         (selected.length === 1 && selected[0].id.startsWith("buy-now-"))
       ) {
         setItems(selected);
         return;
       }
-      setItems(null);
       const cart = await listCartLineItems({ authenticated: true });
       if (!active) return;
       const current = reconcileCheckoutItems(selected, cart);
@@ -740,7 +743,7 @@ function Checkout() {
         {!paymentStep &&
           !orderId &&
           (authStatus === "configuring" ||
-            (authStatus === "authenticated" && items === null)) && (
+            (authStatus !== "unavailable" && items === null)) && (
             <CheckoutPageSkeleton />
           )}
         {!paymentStep && !orderId && authStatus === "unavailable" && (
@@ -749,6 +752,7 @@ function Checkout() {
         {!paymentStep &&
           !orderId &&
           authStatus === "unauthenticated" &&
+          items &&
           !order && (
             <section className="zivo-settle-bandsec">
               <div className="zivo-settle-visitorish-enter">
@@ -865,16 +869,6 @@ function Checkout() {
                     />
                   </div>
                 </div>
-              ) : items && !items.length && !placingOrder ? (
-                <>
-                  <p>{t("bag.vacant")}</p>
-                  <a
-                    className="zivo-settle-vacant-bag"
-                    href={localizedPath(locale, "/cart")}
-                  >
-                    {bill("bag.lookatBag")}
-                  </a>
-                </>
               ) : null}
             </section>
           )}
@@ -942,20 +936,7 @@ function Checkout() {
                 </div>
               </div>
             </>
-          ) : (
-            items &&
-            !placingOrder && (
-              <section className="zivo-settle-bandsec">
-                <p>{t("bag.vacant")}</p>
-                <a
-                  className="zivo-settle-vacant-bag"
-                  href={localizedPath(locale, "/cart")}
-                >
-                  {bill("bag.lookatBag")}
-                </a>
-              </section>
-            )
-          ))}
+          ) : null)}
         {placingOrder ? <CheckoutProcessingOverlay /> : null}
         {error && (
           <p className="zivo-settle-locus-span-fault" role="alert">

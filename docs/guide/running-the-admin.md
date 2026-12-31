@@ -42,7 +42,7 @@ The rules apply to product `detailContent` and article `content` in import packs
 
 ### Import a pack
 
-In **System → Import Official Data**, choose the type and select one [pack folder](customization/03-catalog-and-theme.md) at a time. Start with categories, brands and tags. Load products next, then any promotions that refer to them.
+In **System → Import Official Data**, choose the type and select one [pack folder](customization/03-catalog-and-theme.md) at a time. Sample packs live under `samples/examples/zivo/` after you clone the samples repository into `samples/`. Start with categories, brands and tags. Load products next, then any promotions that refer to them.
 
 Read the confirmation carefully when importing again. The result depends on the content.
 
