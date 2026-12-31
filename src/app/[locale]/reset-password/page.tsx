@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import CatalogPageFallback from "@/components/user/skeleton/CatalogPageFallback";
+import LoginFormSkeleton from "@/components/user/skeleton/LoginFormSkeleton";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 import "@/styles/frontend/default/zivo/pages/user/login/Login.css";
 
@@ -9,7 +11,16 @@ export const metadata: Metadata = {
 };
 export default function ResetPasswordPage() {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <CatalogPageFallback
+          pageClass="zivo-signin-screen"
+          containerClass="zivo-signin-holder"
+        >
+          <LoginFormSkeleton />
+        </CatalogPageFallback>
+      }
+    >
       <ResetPasswordForm />
     </Suspense>
   );
