@@ -1,4 +1,9 @@
 "use client";
+import {
+  formatAdminImportMessage,
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 
 import { isSvgFile, richTextProblems } from "@/lib/richText/policy";
 import { useTranslations } from "next-intl";
@@ -21,7 +26,7 @@ import {
 } from "@/lib/media/adminImageClient";
 import { revalidateStorefront } from "@/lib/admin/revalidateStorefront";
 import { buildBlogPostKey, buildBlogPostKeySet } from "@/utils/testImportDedup";
-import { formatAdminImportMessage } from "@/lib/admin/formatAdminImportMessage";
+
 import {
   OfficialImageCommitError,
   OfficialImagesMissingError,
@@ -40,7 +45,7 @@ import {
 interface BlogPostImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -168,18 +173,21 @@ export default function BlogPostImportSection({
 
   const handleImport = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     try {
       if (!folder || folder.length === 0) {
-        onMessage(t("system.import.blogPost.selectFolder"));
+        onMessage(t("system.import.blogPost.selectFolder"), "warning");
         return;
       }
 
       const packCheck = await validateOfficialPack(folder, "blogPosts");
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -199,7 +207,7 @@ export default function BlogPostImportSection({
 
       const posts = await loadPostsFromDataFiles(dataFiles);
       if (posts.length === 0) {
-        onMessage(t("system.import.blogPost.noDataJson"));
+        onMessage(t("system.import.blogPost.noDataJson"), "warning");
         return;
       }
 
@@ -409,10 +417,12 @@ export default function BlogPostImportSection({
           }) +
             coverHint +
             languageNote,
+          importSeverity(imported, failed.length, languageNote ? 1 : 0),
         );
       } else {
         onMessage(
           `${formatAdminImportMessage(t, "blogPosts", { imported, skipped })}${coverHint}${languageNote}`,
+          importSeverity(imported, failed.length, languageNote ? 1 : 0),
         );
       }
 
@@ -428,6 +438,7 @@ export default function BlogPostImportSection({
           error:
             error instanceof Error ? error.message : t("common.pleaseRetry"),
         }),
+        "error",
       );
     } finally {
       onLoadingChange(false);

@@ -1,4 +1,5 @@
 "use client";
+import { type ReportImport } from "@/lib/admin/formatAdminImportMessage";
 
 import { Alert, Box, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
@@ -21,7 +22,7 @@ import TagImportSection from "./TagImportSection";
 interface SingleImportTabProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 

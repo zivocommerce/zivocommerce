@@ -1,4 +1,9 @@
 "use client";
+import {
+  formatAdminImportMessage,
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -10,7 +15,7 @@ import {
 import { useAllowedImportLanguages } from "@/lib/i18n/useAllowedImportLanguages";
 import { listAdminTaxonomy, saveAdminTag } from "@/lib/admin/gen3Taxonomy";
 import { revalidateStorefront } from "@/lib/admin/revalidateStorefront";
-import { formatAdminImportMessage } from "@/lib/admin/formatAdminImportMessage";
+
 import { useOfficialImportSelectionCount } from "@/hooks/useOfficialImportSelectionCount";
 import { formatImportSelectionStatus } from "@/lib/admin/formatImportSelectionStatus";
 import FolderImportControls from "./FolderImportControls";
@@ -22,7 +27,7 @@ import {
 interface TagImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -50,18 +55,21 @@ export default function TagImportSection({
 
   const handleImport = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     try {
       if (!folder || folder.length === 0) {
-        onMessage(t("system.import.selectFolder"));
+        onMessage(t("system.import.selectFolder"), "warning");
         return;
       }
 
       const packCheck = await validateOfficialPack(folder, "tags");
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
@@ -69,13 +77,13 @@ export default function TagImportSection({
         (file) => file.name === "data.json",
       );
       if (!jsonEntry) {
-        onMessage(t("system.import.noDataJson"));
+        onMessage(t("system.import.noDataJson"), "warning");
         return;
       }
 
       const items: TagData[] = JSON.parse(await jsonEntry.text());
       if (!Array.isArray(items)) {
-        onMessage(t("system.import.validation.dataJsonMustBeArray"));
+        onMessage(t("system.import.validation.dataJsonMustBeArray"), "warning");
         return;
       }
 
@@ -191,10 +199,12 @@ export default function TagImportSection({
             names: failed.join(", "),
             reason: t("system.import.reasons.slugExists"),
           }),
+          importSeverity(imported + updated, failed.length),
         );
       } else {
         onMessage(
           formatAdminImportMessage(t, "tags", { imported, skipped, updated }),
+          importSeverity(imported + updated, failed.length),
         );
       }
 
@@ -207,6 +217,7 @@ export default function TagImportSection({
       console.error("Tag import failed:", error);
       onMessage(
         `${t("system.import.importFailed", { error: error instanceof Error ? error.message : t("common.pleaseRetry") })}`,
+        "error",
       );
     } finally {
       onLoadingChange(false);

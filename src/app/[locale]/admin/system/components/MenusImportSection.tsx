@@ -1,4 +1,8 @@
 "use client";
+import {
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -30,7 +34,7 @@ import {
 interface MenusImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
 }
 
@@ -112,27 +116,30 @@ export default function MenusImportSection({
 
   const handleImport = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
     const uploaded: string[] = [];
     let saveStarted = false;
 
     try {
       if (!folder || folder.length === 0) {
-        onMessage(t("system.import.selectFolder"));
+        onMessage(t("system.import.selectFolder"), "warning");
         return;
       }
 
       const packCheck = await validateOfficialPack(folder, "menus");
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
 
       const files = Array.from(folder);
       const jsonFile = files.find((file) => file.name === "data.json");
       if (!jsonFile) {
-        onMessage(t("system.import.noDataJson"));
+        onMessage(t("system.import.noDataJson"), "warning");
         return;
       }
 
@@ -142,7 +149,7 @@ export default function MenusImportSection({
           isEnabledImportLanguage(language, allowedLanguages),
       });
       if (!parsed.ok) {
-        onMessage(packErrorMessage(t, parsed.error));
+        onMessage(packErrorMessage(t, parsed.error), "warning");
         return;
       }
 
@@ -153,9 +160,7 @@ export default function MenusImportSection({
             })
           : "";
       if (parsed.languages.length === 0) {
-        onMessage(
-          `${t("system.import.menusSuccess", { count: 0 })}${languageNote}`,
-        );
+        onMessage(`${t("system.import.menusEmpty")}${languageNote}`, "warning");
         setFolder(null);
         return;
       }
@@ -173,7 +178,10 @@ export default function MenusImportSection({
         const imageKey = imageKeys[index];
         const stored = await resolveMenuImage(imageKey, files, uploaded);
         if (!stored) {
-          onMessage(t("system.import.menusImageMissing", { image: imageKey }));
+          onMessage(
+            t("system.import.menusImageMissing", { image: imageKey }),
+            "warning",
+          );
           return;
         }
         resolved.set(imageKey, stored);
@@ -195,6 +203,7 @@ export default function MenusImportSection({
       onProgress(100);
       onMessage(
         `${t("system.import.menusSuccess", { count: languages.length })}${languageNote}`,
+        importSeverity(languages.length, 0, languageNote ? 1 : 0),
       );
       setFolder(null);
     } catch (error) {
@@ -203,6 +212,7 @@ export default function MenusImportSection({
         t("system.import.importFailed", {
           error: error instanceof Error ? error.message : String(error),
         }),
+        "error",
       );
     } finally {
       if (saveStarted) {

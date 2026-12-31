@@ -1,4 +1,9 @@
 "use client";
+import {
+  formatAdminImportMessage,
+  importSeverity,
+  type ReportImport,
+} from "@/lib/admin/formatAdminImportMessage";
 
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -16,7 +21,7 @@ import {
 import { gen3StorefrontBanners } from "@/lib/admin/gen3StorefrontBanners";
 import { MODEL_LIST_PAGE_SIZE, listAllModelPages } from "@/lib/data/listAll";
 import { revalidateStorefront } from "@/lib/admin/revalidateStorefront";
-import { formatAdminImportMessage } from "@/lib/admin/formatAdminImportMessage";
+
 import {
   compactLocalizedMap,
   existingBannerDedupKey,
@@ -40,7 +45,7 @@ import {
 interface BannerImportSectionProps {
   loading: boolean;
   onLoadingChange: (loading: boolean) => void;
-  onMessage: (message: string) => void;
+  onMessage: ReportImport;
   onProgress: (progress: number) => void;
   /** Official pack id. Feature banners and page chrome reuse this importer. */
   pack?: "carousel" | "layout";
@@ -78,12 +83,12 @@ export default function BannerImportSection({
 
   const handleImportBanners = async () => {
     onLoadingChange(true);
-    onMessage("");
+    onMessage("", "info");
     onProgress(0);
 
     try {
       if (!carouselFolder || carouselFolder.length === 0) {
-        onMessage(t("system.import.selectFolder"));
+        onMessage(t("system.import.selectFolder"), "warning");
         return;
       }
 
@@ -92,7 +97,10 @@ export default function BannerImportSection({
         pack === "layout" ? "layout" : "carousel",
       );
       if (!packCheck.ok) {
-        onMessage(formatOfficialPackValidationMessage(t, packCheck.error));
+        onMessage(
+          formatOfficialPackValidationMessage(t, packCheck.error),
+          "warning",
+        );
         return;
       }
       const actualPack = packCheck.manifest.pack;
@@ -112,13 +120,13 @@ export default function BannerImportSection({
       }
 
       if (!jsonFile) {
-        onMessage(t("system.import.noDataJson"));
+        onMessage(t("system.import.noDataJson"), "warning");
         return;
       }
 
       const banners: OfficialBannerData[] = JSON.parse(await jsonFile.text());
       if (!Array.isArray(banners)) {
-        onMessage(t("system.import.validation.dataJsonMustBeArray"));
+        onMessage(t("system.import.validation.dataJsonMustBeArray"), "warning");
         return;
       }
       const imageMap = buildImageMap(imageFiles);
@@ -359,11 +367,13 @@ export default function BannerImportSection({
             names: failed.join(", "),
             reason: t("system.import.reasons.alreadyExists"),
           }) + languageNote,
+          importSeverity(imported, failed.length, languageNote ? 1 : 0),
         );
       } else {
         onMessage(
           formatAdminImportMessage(t, entityKey, { imported, skipped }) +
             languageNote,
+          importSeverity(imported, failed.length, languageNote ? 1 : 0),
         );
       }
 
@@ -376,6 +386,7 @@ export default function BannerImportSection({
       console.error("Banner import failed:", error);
       onMessage(
         `${t("system.import.importFailed", { error: error instanceof Error ? error.message : t("common.pleaseRetry") })}`,
+        "error",
       );
     } finally {
       onLoadingChange(false);

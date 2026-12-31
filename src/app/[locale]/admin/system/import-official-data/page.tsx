@@ -13,9 +13,10 @@ import {
   DialogContent,
   DialogTitle,
 } from "@mui/material";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 import AdminPage from "@/components/admin/AdminPage";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { resolveAdminImportMessageSeverity } from "@/lib/admin/formatAdminImportMessage";
+import { type ImportMessageSeverity } from "@/lib/admin/formatAdminImportMessage";
 import SingleImportTab from "../components/SingleImportTab";
 
 export default function ImportOfficialData() {
@@ -24,9 +25,8 @@ export default function ImportOfficialData() {
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState(0);
 
-  const messageSeverity = message
-    ? resolveAdminImportMessageSeverity(message, t)
-    : "info";
+  const [messageSeverity, setMessageSeverity] =
+    useState<ImportMessageSeverity>("info");
   const dialogTitleKey =
     messageSeverity === "success"
       ? "system.import.resultDialog.successTitle"
@@ -54,7 +54,10 @@ export default function ImportOfficialData() {
         <SingleImportTab
           loading={loading}
           onLoadingChange={setLoading}
-          onMessage={setMessage}
+          onMessage={(text, severity) => {
+            setMessage(text);
+            setMessageSeverity(severity);
+          }}
           onProgress={setProgress}
         />
       </Paper>
@@ -87,24 +90,36 @@ export default function ImportOfficialData() {
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={Boolean(message) && !loading}
-        onClose={() => setMessage("")}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>{t(dialogTitleKey)}</DialogTitle>
-        <DialogContent>
-          <Alert severity={messageSeverity} sx={{ alignItems: "flex-start" }}>
-            {message}
-          </Alert>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button variant="contained" onClick={() => setMessage("")} autoFocus>
-            {t("common.close")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {message && !loading && messageSeverity === "error" ? (
+        <AdminErrorDialog
+          title={t(dialogTitleKey)}
+          message={message}
+          onClose={() => setMessage("")}
+        />
+      ) : (
+        <Dialog
+          open={Boolean(message) && !loading}
+          onClose={() => setMessage("")}
+          maxWidth="sm"
+          fullWidth
+        >
+          <DialogTitle>{t(dialogTitleKey)}</DialogTitle>
+          <DialogContent>
+            <Alert severity={messageSeverity} sx={{ alignItems: "flex-start" }}>
+              {message}
+            </Alert>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button
+              variant="contained"
+              onClick={() => setMessage("")}
+              autoFocus
+            >
+              {t("common.close")}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </AdminPage>
   );
 }
