@@ -1,8 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { dryRunOfficialTheme } from "./officialPackDryRun";
+import {
+  dryRunOfficialTheme,
+  isSamplePackRoot,
+  resolveOfficialThemeRoot,
+} from "./officialPackDryRun";
 
 function writeJson(file: string, data: unknown) {
   writeFileSync(file, JSON.stringify(data, null, 2));
@@ -326,21 +330,24 @@ describe("dryRunOfficialTheme", () => {
     ).toBe(true);
   });
 
+  it("treats nested sample theme roots as sample packs", () => {
+    expect(isSamplePackRoot("/repo/samples/examples/zivo")).toBe(true);
+    expect(isSamplePackRoot("/repo/samples/zivo")).toBe(true);
+    expect(isSamplePackRoot("/repo/samples/examples/zivo/")).toBe(true);
+    expect(isSamplePackRoot("/checkout/examples/zivo")).toBe(true);
+    expect(isSamplePackRoot("/repo/websiteData/official/zivo")).toBe(false);
+  });
+
   // samples/ lives in a separate repository and is absent from CI checkouts.
-  const sampleRoot = join(process.cwd(), "samples", "zivo");
-  it.skipIf(!existsSync(sampleRoot))(
-    "accepts the bundled zivo sample packs",
-    () => {
-      const result = dryRunOfficialTheme(sampleRoot, {
-        expectedTheme: "zivo",
-        contentLangs: ["en", "zh", "ja", "ko"],
-      });
-      expect(result.issues.filter((item) => item.level === "error")).toEqual(
-        [],
-      );
-      expect(result.packsChecked).toBeGreaterThan(0);
-    },
-  );
+  const sampleRoot = resolveOfficialThemeRoot(process.cwd(), "zivo");
+  it.skipIf(!sampleRoot)("accepts the bundled zivo sample packs", () => {
+    const result = dryRunOfficialTheme(sampleRoot!, {
+      expectedTheme: "zivo",
+      contentLangs: ["en", "zh", "ja", "ko"],
+    });
+    expect(result.issues.filter((item) => item.level === "error")).toEqual([]);
+    expect(result.packsChecked).toBeGreaterThan(0);
+  });
 
   it("accepts a header menu pack", () => {
     const root = makeThemeRoot();
