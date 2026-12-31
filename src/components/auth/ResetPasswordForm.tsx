@@ -116,9 +116,15 @@ export default function ResetPasswordForm() {
                 </button>
               </>
             )}
-            <div className="zivo-signin-anchors">
-              <a href={login}>{copy["ReturnToEnter"]}</a>
-            </div>
+            {done ? (
+              <a className="zivo-signin-sendoff" href={login}>
+                {copy["ReturnToEnter"]}
+              </a>
+            ) : (
+              <div className="zivo-signin-anchors">
+                <a href={login}>{copy["ReturnToEnter"]}</a>
+              </div>
+            )}
           </form>
         </div>
       </div>
