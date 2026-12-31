@@ -28,6 +28,35 @@ function makeThemeRoot(): string {
 }
 
 describe("dryRunOfficialTheme", () => {
+  it("allows the official demo identity only in examples/zivo", () => {
+    const base = makeThemeRoot();
+    function check(folder: string, url: string) {
+      const root = join(base, folder);
+      const dir = join(root, "site-settings");
+      mkdirSync(dir, { recursive: true });
+      writeJson(join(dir, "official-pack.json"), {
+        schemaVersion: 1,
+        pack: "site-settings",
+        theme: "zivo",
+      });
+      writeJson(join(dir, "data.json"), {
+        site: { name: "Zivo Devices", url },
+      });
+      return dryRunOfficialTheme(root, {
+        expectedTheme: "zivo",
+        contentLangs: ["en"],
+        onlyPacks: ["site-settings"],
+        isSamplePack: true,
+      }).issues.map((item) => item.path);
+    }
+    const demo = "https://demo.zivocommerce.com";
+    expect(check("examples/zivo", demo)).toEqual([]);
+    expect(check("examples/zivo", "https://other.example")).toContain(
+      "site.url",
+    );
+    expect(check("templates", demo)).toContain("site.name");
+  });
+
   it("reports missing official-pack.json", () => {
     const root = makeThemeRoot();
     mkdirSync(join(root, "productData"));

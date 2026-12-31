@@ -964,7 +964,16 @@ function checkJsonArrayPack(
     if (options.isSamplePack) {
       const url =
         typeof body.site?.url === "string" ? body.site.url.trim() : "";
-      if (url) {
+      const name =
+        typeof body.site?.name === "string" ? body.site.name.trim() : "";
+      const officialDemo =
+        options.expectedTheme === "zivo" &&
+        /(?:^|\/)examples\/zivo\/site-settings$/.test(
+          packDir.replace(/\\/g, "/"),
+        ) &&
+        name === "Zivo Devices" &&
+        url === "https://demo.zivocommerce.com";
+      if (url && !officialDemo) {
         issue(
           issues,
           "error",
@@ -973,9 +982,7 @@ function checkJsonArrayPack(
           "leave site.url empty so buyers set their own domain",
         );
       }
-      const name =
-        typeof body.site?.name === "string" ? body.site.name.trim() : "";
-      if (name) {
+      if (name && !officialDemo) {
         issue(
           issues,
           "error",
