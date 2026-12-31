@@ -722,6 +722,7 @@ function Checkout() {
               orderId={orderId!}
               locale={locale}
               method={resolvedMethod}
+              methods={paymentsLoaded ? methods : undefined}
               order={
                 order
                   ? {
@@ -820,6 +821,8 @@ function Checkout() {
                       mockEnabled={methods.mock}
                       stripeEnabled={methods.stripe}
                       paypalEnabled={methods.paypal}
+                      stripeTest={methods.stripeTest}
+                      paypalTest={methods.paypalTest}
                       showFaults={showFaults}
                       showTestHint={
                         methods.mock ||
@@ -862,6 +865,16 @@ function Checkout() {
                     />
                   </div>
                 </div>
+              ) : items && !items.length && !placingOrder ? (
+                <>
+                  <p>{t("bag.vacant")}</p>
+                  <a
+                    className="zivo-settle-vacant-bag"
+                    href={localizedPath(locale, "/cart")}
+                  >
+                    {bill("bag.lookatBag")}
+                  </a>
+                </>
               ) : null}
             </section>
           )}
@@ -896,6 +909,8 @@ function Checkout() {
                     mockEnabled={methods.mock}
                     stripeEnabled={methods.stripe}
                     paypalEnabled={methods.paypal}
+                    stripeTest={methods.stripeTest}
+                    paypalTest={methods.paypalTest}
                     showFaults={showFaults}
                     showTestHint={
                       methods.mock ||
@@ -932,6 +947,12 @@ function Checkout() {
             !placingOrder && (
               <section className="zivo-settle-bandsec">
                 <p>{t("bag.vacant")}</p>
+                <a
+                  className="zivo-settle-vacant-bag"
+                  href={localizedPath(locale, "/cart")}
+                >
+                  {bill("bag.lookatBag")}
+                </a>
               </section>
             )
           ))}

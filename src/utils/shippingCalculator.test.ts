@@ -245,4 +245,35 @@ describe("calculateShipping", () => {
     expect(quoted.total).toBe(10);
     expect(calculateShipping(items, "US", { "tpl-qty": 0 })).toBe(9);
   });
+
+  it("keeps the original fee when free shipping zeros the charged amount", () => {
+    const items = [
+      {
+        quantity: 1,
+        variant: {
+          price: 200,
+          shippingTemplate: {
+            id: "tpl-free",
+            type: "fixed" as const,
+            isActive: true,
+            config: {
+              US: {
+                options: [
+                  {
+                    name: "Device flat rate $12",
+                    basePrice: 12,
+                    freeShippingAmount: 200,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    ];
+    const quoted = quoteCartShipping(items, "US");
+    expect(quoted.total).toBe(0);
+    expect(quoted.groups[0]?.options[0]?.fee).toBe(0);
+    expect(quoted.groups[0]?.options[0]?.listFee).toBe(12);
+  });
 });

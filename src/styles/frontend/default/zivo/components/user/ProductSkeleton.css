@@ -8,7 +8,7 @@
     .zivo-bones-photo {
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
     }
@@ -19,7 +19,7 @@
 
     .zivo-bones-headingtext {
       height: 20px;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -29,7 +29,7 @@
     .zivo-bones-cost {
       height: 16px;
       width: 60%;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);

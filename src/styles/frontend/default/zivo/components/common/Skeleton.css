@@ -18,8 +18,12 @@
 }
 
 .zivo-shell[data-theme="zivo"] {
+  --zivo-bones-fill: color-mix(in srgb, var(--zivo-tone-main) 14%, var(--zivo-fill-matter));
+  --zivo-bones-shine: color-mix(in srgb, var(--zivo-tone-main) 6%, var(--zivo-fill-matter));
+  --zivo-bones-gradient: linear-gradient(90deg, var(--zivo-bones-fill) 25%, var(--zivo-bones-shine) 50%, var(--zivo-bones-fill) 75%);
+
   .zivo-bones-chunk {
-    background-color: var(--zivo-shelf-photoarea);
+    background-color: var(--zivo-bones-fill);
     animation: zivo-bones-beat 2s ease-in-out infinite;
   }
 
@@ -60,7 +64,7 @@
     .zivo-bag-recap.zivo-bones,
     .zivo-savelist-entryitem.zivo-bones
   ) {
-    background: var(--zivo-shelf-core);
+    background: var(--zivo-fill-matter);
     border: var(--zivo-rim);
     box-shadow: none;
   }
@@ -87,18 +91,18 @@
     .zivo-bones-inventory,
     .zivo-bones-remark
   ) {
-    background: var(--zivo-shelf-photoarea);
+    background: var(--zivo-bones-fill);
     background-image: none;
     animation: zivo-bones-beat 2s ease-in-out infinite;
   }
 
   .zivo-shelf-tile.zivo-bones .zivo-bones-photo {
-    background-color: var(--zivo-shelf-photoarea);
+    background-color: var(--zivo-bones-fill);
   }
 
   .zivo-maker-tile.zivo-bones .zivo-bones-markimg {
     border-radius: 0;
-    background-color: #2f3c45;
+    background-color: var(--zivo-bones-fill);
   }
 
   /* ===== Account / checkout layout zivo-bones ===== */

@@ -26,6 +26,7 @@ type ShippingMethodOption = {
   optionIndex: number;
   name: string;
   fee: number;
+  listFee?: number;
   estimatedDays: number;
 };
 
@@ -55,6 +56,28 @@ function feeLabel(
   freeLabel: string,
 ) {
   return fee === 0 ? freeLabel : formatPrice(fee);
+}
+
+function ShippingFee({
+  fee,
+  listFee,
+  formatPrice,
+  freeLabel,
+}: {
+  fee: number;
+  listFee?: number;
+  formatPrice: (amount: number) => string;
+  freeLabel: string;
+}) {
+  const waived = fee === 0 && (listFee ?? 0) > 0;
+  return (
+    <>
+      {waived ? (
+        <s className="zivo-freight-was">{formatPrice(listFee ?? 0)}</s>
+      ) : null}
+      {feeLabel(fee, formatPrice, freeLabel)}
+    </>
+  );
 }
 
 function selectedOption(group: ShippingMethodGroup) {
@@ -148,7 +171,12 @@ export default function ShippingMethod({
             </div>
           </div>
           <div className="zivo-freight-cluster-choiceitem-levy">
-            {feeLabel(group.options[0]?.fee ?? 0, formatPrice, freeLabel)}
+            <ShippingFee
+              fee={group.options[0]?.fee ?? 0}
+              listFee={group.options[0]?.listFee}
+              formatPrice={formatPrice}
+              freeLabel={freeLabel}
+            />
           </div>
         </div>
       ) : (
@@ -182,7 +210,12 @@ export default function ShippingMethod({
                     </div>
                   </div>
                   <div className="zivo-freight-cluster-choiceitem-levy">
-                    {feeLabel(option.fee, formatPrice, freeLabel)}
+                    <ShippingFee
+                      fee={option.fee}
+                      listFee={option.listFee}
+                      formatPrice={formatPrice}
+                      freeLabel={freeLabel}
+                    />
                   </div>
                 </div>
               }
@@ -228,7 +261,12 @@ export default function ShippingMethod({
                   </span>
                 </span>
                 <span className="zivo-freight-recap-levy">
-                  {feeLabel(option?.fee ?? 0, formatPrice, freeLabel)}
+                  <ShippingFee
+                    fee={option?.fee ?? 0}
+                    listFee={option?.listFee}
+                    formatPrice={formatPrice}
+                    freeLabel={freeLabel}
+                  />
                 </span>
               </button>
             </li>

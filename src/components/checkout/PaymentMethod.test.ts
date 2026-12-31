@@ -3,8 +3,14 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import PaymentMethod from "./PaymentMethod";
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
-vi.mock("@mui/material", () => ({ Alert: () => null }));
+vi.mock("next-intl", () => ({
+  useLocale: () => "en",
+  useTranslations: () => (key: string, values?: { methods?: string }) =>
+    values?.methods ? `${key}:${values.methods}` : key,
+}));
+vi.mock("@mui/material", () => ({
+  Alert: ({ children }: { children: string }) => children,
+}));
 vi.mock("@/components/icons/PaymentMethodIcon", () => ({
   default: ({ type }: { type: string }) =>
     createElement("svg", { "data-method": type }),
@@ -43,6 +49,35 @@ it("offers enabled methods as clickable radio rows with matching icons", () => {
     expect(
       container.querySelector("input:checked")?.getAttribute("value"),
     ).toBe("paypal");
+  } finally {
+    act(() => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  }
+});
+it("names every enabled test payment method in the checkout hint", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    act(() =>
+      root.render(
+        createElement(PaymentMethod, {
+          method: "stripe",
+          onMethodChange: vi.fn(),
+          mockEnabled: true,
+          stripeEnabled: true,
+          paypalEnabled: true,
+          stripeTest: true,
+          paypalTest: true,
+          showTestHint: true,
+        }),
+      ),
+    );
+    expect(container.textContent).toContain("settle.tenderTrialMock");
+    expect(container.textContent).toContain("settle.tenderTrialStripe");
+    expect(container.textContent).toContain("settle.tenderTrialPaypal");
   } finally {
     act(() => root.unmount());
     container.remove();

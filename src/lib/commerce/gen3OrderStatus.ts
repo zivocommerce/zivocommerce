@@ -27,6 +27,7 @@ export const GEN3_FULFILLMENT_LABELS = {
 } satisfies Record<Gen3FulfillmentStatus, string>;
 
 export type Gen3Shipment = {
+  last_notified_at?: string | null;
   id: string;
   carrier: string;
   tracking_number: string;

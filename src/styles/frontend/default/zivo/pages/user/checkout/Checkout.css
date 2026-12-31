@@ -559,6 +559,19 @@
       white-space: nowrap;
     }
 
+    .zivo-freight-was {
+      margin-right: 0.4em;
+      color: var(--zivo-ink-quiet);
+      font-weight: var(--zivo-glyph-mass-plain, 400);
+      text-decoration: line-through;
+    }
+
+    .zivo-settle-vacant-bag {
+      display: inline-block;
+      margin-top: var(--zivo-gutter-md);
+      color: var(--zivo-tone-main);
+    }
+
     .zivo-freight-cluster-roster {
       display: flex;
       flex-direction: column;
@@ -1308,6 +1321,13 @@
 .zivo-freight-way-sheet .zivo-freight-cluster-choiceitem-levy {
   font-weight: var(--zivo-glyph-mass-midmass);
   white-space: nowrap;
+}
+
+.zivo-freight-way-sheet .zivo-freight-was {
+  margin-right: 0.4em;
+  color: var(--zivo-ink-quiet);
+  font-weight: var(--zivo-glyph-mass-plain, 400);
+  text-decoration: line-through;
 }
 
 .zivo-freight-way-sheet .MuiRadio-root {
