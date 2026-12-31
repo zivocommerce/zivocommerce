@@ -130,7 +130,7 @@ body {
   padding-top: var(--zivo-trim-lane-proportion);
   overflow: hidden;
   text-align: center;
-  background-color: var(--zivo-fill-strip);
+  background-color: var(--zivo-bones-shine);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

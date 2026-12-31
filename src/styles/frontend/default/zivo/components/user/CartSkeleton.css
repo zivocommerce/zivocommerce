@@ -12,7 +12,7 @@
     .zivo-bones-tick {
       width: 20px;
       height: 20px;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -21,7 +21,7 @@
     .zivo-bones-photo {
       width: 100px;
       height: 100px;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -37,7 +37,7 @@
     .zivo-bones-titletext {
       height: 20px;
       width: 70%;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -46,7 +46,7 @@
     .zivo-bones-optionvar {
       height: 16px;
       width: 50%;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -55,7 +55,7 @@
     .zivo-bones-units {
       width: 100px;
       height: 36px;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -64,7 +64,7 @@
     .zivo-bones-partialsum {
       width: 80px;
       height: 24px;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -79,7 +79,7 @@
     .zivo-bones-recap-headingtext {
       height: 24px;
       width: 60%;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -89,7 +89,7 @@
     .zivo-bones-recap-rank {
       height: 20px;
       width: 100%;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -99,7 +99,7 @@
     .zivo-bones-recap-grand {
       height: 28px;
       width: 100%;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);
@@ -109,7 +109,7 @@
     .zivo-bones-ctl {
       height: 48px;
       width: 100%;
-      background: linear-gradient(90deg, var(--zivo-fill-lane) 25%, var(--zivo-edge) 50%, var(--zivo-fill-lane) 75%);
+      background: var(--zivo-bones-gradient);
       background-size: 200% 100%;
       animation: zivo-bones-wait 1.5s infinite;
       border-radius: var(--zivo-corner-sml);

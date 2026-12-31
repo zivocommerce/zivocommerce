@@ -13,7 +13,7 @@
       height: auto;
       aspect-ratio: 2 / 1;
       border-radius: 0;
-      background: #2f3c45;
+      background: var(--zivo-bones-fill);
     }
 
     .zivo-bones-titletext {
