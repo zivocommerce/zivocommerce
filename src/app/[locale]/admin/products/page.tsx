@@ -1,4 +1,6 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
+import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 import { useItemPromotions } from "@/components/admin/product/VariantDiscount";
 
 import { useState, useEffect, useMemo } from "react";
@@ -12,7 +14,6 @@ import {
   TableRow,
   IconButton,
   Box,
-  Button,
   Avatar,
   Chip,
   TextField,
@@ -22,10 +23,6 @@ import {
   MenuItem,
   CircularProgress,
   Typography,
-  Alert,
-  Dialog,
-  DialogActions,
-  DialogContent,
 } from "@mui/material";
 import { Delete, Add, Edit, Speed } from "@mui/icons-material";
 import { useTranslations } from "next-intl";
@@ -521,19 +518,15 @@ export default function ProductList() {
           }}
         />
       )}
-      <Dialog
-        open={Boolean(message)}
-        onClose={() => setMessage("")}
-        maxWidth="xs"
-        fullWidth
-      >
-        <DialogContent>
-          <Alert severity={messageSeverity}>{message}</Alert>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setMessage("")}>{t("common.close")}</Button>
-        </DialogActions>
-      </Dialog>
+      {message && messageSeverity === "error" ? (
+        <AdminErrorDialog message={message} onClose={() => setMessage("")} />
+      ) : (
+        <AdminSuccessDialog
+          open={Boolean(message)}
+          message={message}
+          onConfirm={() => setMessage("")}
+        />
+      )}
     </AdminPage>
   );
 }

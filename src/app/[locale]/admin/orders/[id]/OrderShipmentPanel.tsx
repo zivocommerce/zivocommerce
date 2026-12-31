@@ -1,4 +1,6 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useMemo, useState } from "react";
 import {
@@ -45,6 +47,7 @@ export default function OrderShipmentPanel({
   order: AdminOrderDetail;
   onCreated: () => Promise<void> | void;
 }) {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const locale = useLocale();
   const adminLang: AdminUiLang = isAdminUiLang(locale)
@@ -136,7 +139,7 @@ export default function OrderShipmentPanel({
       await onCreated();
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
-      alert(
+      reportAdminError(
         message.includes("SHIPMENT_HAS_RETURN")
           ? t("orders.deleteShipmentHasReturn")
           : t("orders.deleteShipmentFailed"),
@@ -236,9 +239,7 @@ export default function OrderShipmentPanel({
             </Alert>
           )}
           {error && (
-            <Alert severity="error" sx={{ mt: 1 }}>
-              {error}
-            </Alert>
+            <AdminErrorDialog message={error} onClose={() => setError("")} />
           )}
           <TextField
             label={t("orders.carrier")}

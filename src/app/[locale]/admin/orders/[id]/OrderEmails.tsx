@@ -1,8 +1,8 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Alert,
   Chip,
   Table,
   TableBody,
@@ -100,7 +100,7 @@ export default function OrderEmails({
       title={t("email.orderEmailsTitle")}
       titleHint={t("email.orderEmailsIntro")}
     >
-      {failed && <Alert severity="error">{t("email.loadFailed")}</Alert>}
+      {failed && <AdminErrorDialog message={t("email.loadFailed")} />}
       {loading ? (
         <AdminLoading variant="section" />
       ) : rows.length === 0 && !failed ? (

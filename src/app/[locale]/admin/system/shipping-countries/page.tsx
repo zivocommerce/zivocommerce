@@ -1,9 +1,9 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Box,
   Button,
   Checkbox,
@@ -175,9 +175,7 @@ export default function ShippingCountriesSettingsPage() {
         />
       )}
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       )}
 
       <AdminFormSection title={t("system.shippingCountries.section")}>

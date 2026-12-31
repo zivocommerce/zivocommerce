@@ -1,4 +1,5 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Typography, Button, TextField, MenuItem } from "@mui/material";
@@ -55,6 +56,7 @@ export default function OrderDangerActions({
   onUpdated: () => void;
   onHardDeleted: () => void;
 }) {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const nestedLocale = useLocale();
   const adminLang: AdminUiLang = isAdminUiLang(nestedLocale)
@@ -97,7 +99,7 @@ export default function OrderDangerActions({
       onUpdated();
     } catch (error) {
       console.error(error);
-      alert(t("orders.updateFailed"));
+      reportAdminError(t("orders.updateFailed"));
     }
   };
 
@@ -112,7 +114,7 @@ export default function OrderDangerActions({
       onUpdated();
     } catch (error) {
       console.error(error);
-      alert(t("common.operationFailed"));
+      reportAdminError(t("common.operationFailed"));
     }
   };
 
@@ -123,7 +125,7 @@ export default function OrderDangerActions({
       t("orders.confirmHardDelete", { orderNumber, suffix }),
     );
     if (input !== suffix) {
-      if (input != null) alert(t("orders.confirmCodeMismatch"));
+      if (input != null) reportAdminError(t("orders.confirmCodeMismatch"));
       return;
     }
     try {
@@ -132,7 +134,7 @@ export default function OrderDangerActions({
       onHardDeleted();
     } catch (error) {
       console.error(error);
-      alert(t("common.deleteFailed"));
+      reportAdminError(t("common.deleteFailed"));
     }
   };
 

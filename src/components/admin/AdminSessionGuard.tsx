@@ -13,6 +13,7 @@ import { parseAdminReturnPath } from "@/lib/admin/adminReturnPath";
 import { getGen3BrowserClient } from "@/lib/auth/gen3BrowserClient";
 import { useGen3Session } from "@/hooks/useGen3AuthStatus";
 import { recordAdminLoginOnce } from "@/lib/admin/recordAdminLogin";
+import AdminErrorDialog from "./AdminErrorDialog";
 import AdminLoading from "@/components/admin/AdminLoading";
 
 export default function AdminSessionGuard({
@@ -89,23 +90,25 @@ export default function AdminSessionGuard({
 
   if (failed) {
     return (
-      <div className="admin-loading admin-loading--page" role="alert">
-        <p>{t("common.failed")}</p>
-        <Button
-          type="button"
-          variant="outlined"
-          onClick={() => {
-            if (status === "unavailable") {
-              window.location.reload();
-              return;
-            }
-            setFailed(false);
-            setAttempt((value) => value + 1);
-          }}
-        >
-          {t("common.retry")}
-        </Button>
-      </div>
+      <AdminErrorDialog
+        message={t("common.loadFailed")}
+        action={
+          <Button
+            type="button"
+            variant="outlined"
+            onClick={() => {
+              if (status === "unavailable") {
+                window.location.reload();
+                return;
+              }
+              setFailed(false);
+              setAttempt((value) => value + 1);
+            }}
+          >
+            {t("common.retry")}
+          </Button>
+        }
+      />
     );
   }
   if (status !== "authenticated" || approvedUser !== userId || !approvedUser)

@@ -1,10 +1,10 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useLocale, useTranslations } from "next-intl";
 import { SecretHelp, SecretStatus } from "@/components/admin/SecretStatus";
 import { useCallback, useEffect, useState } from "react";
 import {
-  Alert,
   Button,
   FormControlLabel,
   Switch,
@@ -184,9 +184,8 @@ export default function ThirdPartyServicesPage() {
         />
       )}
       {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 2 }}
+        <AdminErrorDialog
+          message={error}
           action={
             !loaded ? (
               <Button color="inherit" size="small" onClick={() => void load()}>
@@ -194,9 +193,8 @@ export default function ThirdPartyServicesPage() {
               </Button>
             ) : undefined
           }
-        >
-          {error}
-        </Alert>
+          onClose={loaded ? () => setError("") : undefined}
+        />
       )}
 
       {loading ? (

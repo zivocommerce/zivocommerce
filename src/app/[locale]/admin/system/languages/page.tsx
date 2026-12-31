@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -158,9 +159,7 @@ export default function LanguageSettingsPage() {
         onConfirm={() => setMessage("")}
       />
       {error ? (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       ) : null}
 
       <div className="admin-form">

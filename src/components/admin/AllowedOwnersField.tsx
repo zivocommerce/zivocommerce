@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useState } from "react";
 import {
@@ -117,9 +118,10 @@ export default function AllowedOwnersField({
         </Alert>
       )}
       {lookupError && (
-        <Alert severity="error" onClose={() => setLookupError(null)}>
-          {lookupError}
-        </Alert>
+        <AdminErrorDialog
+          message={lookupError}
+          onClose={() => setLookupError(null)}
+        />
       )}
 
       <TextField

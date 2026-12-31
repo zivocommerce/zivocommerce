@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { getAdminTaxonomy, saveAdminTag } from "@/lib/admin/gen3Taxonomy";
 import {
@@ -17,7 +18,7 @@ import AdminFormSection from "@/components/admin/AdminFormSection";
 import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 import { useAdminMissingFields } from "@/components/admin/AdminValidationDialog";
 import LocalizedTextField from "@/components/admin/LocalizedTextField";
-import { Typography, Box, TextField, Button, Alert } from "@mui/material";
+import { Typography, Box, TextField, Button } from "@mui/material";
 import { useEnabledLanguages } from "@/components/EnabledLocalesProvider";
 import { useTranslations } from "next-intl";
 import {
@@ -134,9 +135,7 @@ export default function AddTag() {
 
       <>
         {message && !messageSuccess && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-            {message}
-          </Alert>
+          <AdminErrorDialog message={message} onClose={() => setMessage("")} />
         )}
 
         <Box

@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useEffect, useState } from "react";
 import {
@@ -12,7 +13,6 @@ import {
   IconButton,
   Box,
   Chip,
-  Alert,
 } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import { useTranslations } from "next-intl";
@@ -69,7 +69,7 @@ export default function CouponListPage() {
         }
       />
 
-      {error && <Alert severity="error">{t("common.loadFailed")}</Alert>}
+      {error && <AdminErrorDialog message={t("common.loadFailed")} />}
       <Paper sx={{ p: 2 }}>
         <Box className="admin-lang-filter" sx={{ mb: 2 }}>
           <AdminLangToggle value={currentLang} onChange={setCurrentLang} />

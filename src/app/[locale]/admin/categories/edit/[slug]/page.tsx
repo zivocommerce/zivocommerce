@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import {
   type AdminCategory,
@@ -31,7 +32,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   Avatar,
   MenuItem,
   Switch,
@@ -245,9 +245,7 @@ export default function EditCategory() {
       />
 
       {message && !messageSuccess && (
-        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-          {message}
-        </Alert>
+        <AdminErrorDialog message={message} onClose={() => setMessage("")} />
       )}
 
       <Box

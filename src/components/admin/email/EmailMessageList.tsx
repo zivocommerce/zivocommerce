@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import {
   useCallback,
@@ -193,12 +194,13 @@ export default function EmailMessageList({
   return (
     <Box>
       {error && !(mailReady === false && error === t("email.notConfigured")) ? (
-        <Alert
-          severity={error === t("email.notConfigured") ? "warning" : "error"}
-          sx={{ mb: 2 }}
-        >
-          {error}
-        </Alert>
+        error === t("email.notConfigured") ? (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        ) : (
+          <AdminErrorDialog message={error} onClose={() => setError("")} />
+        )
       ) : null}
       <Paper>
         {loading ? (

@@ -1,9 +1,9 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Alert,
   Button,
   FormControlLabel,
   MenuItem,
@@ -157,9 +157,7 @@ export default function StoreCommerceSettingsPage() {
         onConfirm={() => setMessage("")}
       />
       {error ? (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       ) : null}
 
       {loading ? (

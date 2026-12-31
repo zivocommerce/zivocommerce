@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { uploadAdminImage } from "@/lib/media/adminImageClient";
 import {
@@ -25,7 +26,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   MenuItem,
   Switch,
   FormControlLabel,
@@ -251,9 +251,7 @@ export default function EditBlogCategory() {
 
       <>
         {message && !messageSuccess && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMessage("")}>
-            {message}
-          </Alert>
+          <AdminErrorDialog message={message} onClose={() => setMessage("")} />
         )}
 
         <Box

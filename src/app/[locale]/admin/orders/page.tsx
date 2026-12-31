@@ -1,9 +1,10 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
-  Alert,
   Paper,
   Table,
   TableBody,
@@ -76,6 +77,7 @@ const getOrderStatusColor = (
 };
 
 export default function OrderList() {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const nestedLocale = useLocale();
   const adminLang: AdminUiLang = isAdminUiLang(nestedLocale)
@@ -140,7 +142,7 @@ export default function OrderList() {
       await loadOrders(page);
     } catch (error) {
       console.error(error);
-      alert(t("common.operationFailed"));
+      reportAdminError(t("common.operationFailed"));
     }
   };
 
@@ -224,16 +226,14 @@ export default function OrderList() {
       ) : (
         <Paper sx={{ p: 2 }}>
           {loadFailed && (
-            <Alert
-              severity="error"
+            <AdminErrorDialog
+              message={t("common.loadFailed")}
               action={
                 <Button onClick={() => void loadOrders(page)}>
                   {t("common.retry")}
                 </Button>
               }
-            >
-              {t("common.loadFailed")}
-            </Alert>
+            />
           )}
           <TableContainer>
             <Table size="small" sx={{ tableLayout: "auto" }}>

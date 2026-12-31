@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -214,6 +215,9 @@ export default function AdminDashboardTodo() {
 
   return (
     <>
+      {error && (
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
+      )}
       <div className={styles.todoRow}>
         <span className="admin-stat-icon is-blue">
           <ChecklistOutlined />
@@ -304,11 +308,7 @@ export default function AdminDashboardTodo() {
               onKeyDown={handleTitleKeyDown}
               disabled={saving}
             />
-            {error && (
-              <p className="admin-dashboard-todo-error" role="alert">
-                {error}
-              </p>
-            )}
+
             <Button
               type="submit"
               variant="contained"
@@ -335,11 +335,6 @@ export default function AdminDashboardTodo() {
           </IconButton>
         </DialogTitle>
         <DialogContent>
-          {error && (
-            <p className="admin-dashboard-todo-error" role="alert">
-              {error}
-            </p>
-          )}
           {loading ? (
             <AdminLoading variant="inline" />
           ) : todos.length === 0 ? (

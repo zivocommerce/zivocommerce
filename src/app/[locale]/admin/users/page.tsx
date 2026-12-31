@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -216,7 +217,9 @@ export default function UserList() {
   return (
     <AdminPage maxWidth="xl">
       <AdminPageHeader title={t("users.title")} />
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
+      )}
 
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {statCards.map((item) => (
@@ -542,7 +545,12 @@ export default function UserList() {
                   )}
                 </Alert>
               )}
-            {roleError && <Alert severity="error">{t("common.failed")}</Alert>}
+            {roleError && (
+              <AdminErrorDialog
+                message={t("common.failed")}
+                onClose={() => setRoleError(false)}
+              />
+            )}
           </DialogContent>
         )}
         <DialogActions>

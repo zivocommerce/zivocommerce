@@ -1,4 +1,5 @@
 "use client";
+import { useAdminError } from "@/components/admin/AdminErrorProvider";
 
 import { useMemo, useState } from "react";
 import {
@@ -40,6 +41,7 @@ export default function OrderPriceEdit({
   order: AdminOrderDetail;
   onSaved: () => void;
 }) {
+  const reportAdminError = useAdminError();
   const t = useTranslations("admin");
   const locale = useLocale();
   const language = adminUiLangToOrderStatusLang(
@@ -139,7 +141,9 @@ export default function OrderPriceEdit({
       setOpen(false);
       onSaved();
     } catch (error) {
-      alert(errorMessage(error instanceof Error ? error.message : "FAILED"));
+      reportAdminError(
+        errorMessage(error instanceof Error ? error.message : "FAILED"),
+      );
     } finally {
       setSaving(false);
     }

@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { storeInputDate, toDatetimeLocal } from "@/lib/admin/datetimeLocal";
 import {
@@ -15,7 +16,6 @@ import {
   Box,
   TextField,
   Button,
-  Alert,
   Switch,
   FormControlLabel,
   MenuItem,
@@ -178,13 +178,10 @@ export default function EditThresholdPage() {
       />
       <>
         {message?.severity === "error" ? (
-          <Alert
-            severity="error"
-            sx={{ mb: 2 }}
+          <AdminErrorDialog
+            message={message.text}
             onClose={() => setMessage(null)}
-          >
-            {message.text}
-          </Alert>
+          />
         ) : null}
         <Box
           component="form"

@@ -1,4 +1,6 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
+import AdminSuccessDialog from "@/components/admin/AdminSuccessDialog";
 
 import { getPrimaryContentLanguage } from "@/i18n/locales";
 
@@ -14,14 +16,9 @@ import {
   TableHead,
   TableRow,
   IconButton,
-  Button,
   Chip,
   Box,
-  Alert,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
   TextField,
   MenuItem,
 } from "@mui/material";
@@ -370,19 +367,15 @@ export default function AdminBannerList({
           </Table>
         </TableContainer>
       </Paper>
-      <Dialog
-        open={Boolean(message)}
-        onClose={() => setMessage("")}
-        maxWidth="xs"
-        fullWidth
-      >
-        <DialogContent>
-          <Alert severity={messageSeverity}>{message}</Alert>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setMessage("")}>{t("common.close")}</Button>
-        </DialogActions>
-      </Dialog>
+      {message && messageSeverity === "error" ? (
+        <AdminErrorDialog message={message} onClose={() => setMessage("")} />
+      ) : (
+        <AdminSuccessDialog
+          open={Boolean(message)}
+          message={message}
+          onConfirm={() => setMessage("")}
+        />
+      )}
     </AdminPage>
   );
 }

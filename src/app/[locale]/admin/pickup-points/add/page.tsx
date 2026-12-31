@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { DEFAULT_URL_LOCALE } from "@/i18n/localizedPath";
 
@@ -6,7 +7,6 @@ import { adminHref } from "@/lib/admin/adminPaths";
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Alert } from "@mui/material";
 import { useTranslations } from "next-intl";
 
 import AdminPage from "@/components/admin/AdminPage";
@@ -90,9 +90,7 @@ export default function AddPickupPointPage() {
         }}
       />
       {error ? (
-        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       ) : null}
       <PickupPointForm
         values={values}

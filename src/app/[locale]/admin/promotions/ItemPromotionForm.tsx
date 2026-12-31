@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import {
   promotionSlugFromName,
@@ -446,13 +447,10 @@ export default function ItemPromotionForm() {
       />
       <>
         {message?.severity === "error" ? (
-          <Alert
-            severity="error"
-            sx={{ mb: 2 }}
+          <AdminErrorDialog
+            message={message.text}
             onClose={() => setMessage(null)}
-          >
-            {message.text}
-          </Alert>
+          />
         ) : null}
 
         <Box

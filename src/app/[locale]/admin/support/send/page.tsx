@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { v4 as uuidv4 } from "uuid";
 import { DEFAULT_URL_LOCALE } from "@/i18n/localizedPath";
@@ -13,7 +14,6 @@ import {
   MenuItem,
   Button,
   Box,
-  Alert,
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
@@ -240,7 +240,9 @@ export default function SendNotificationPage() {
           helperText={t("support.linkUrlHelper")}
         />
 
-        {error && <Alert severity="error">{error}</Alert>}
+        {error && (
+          <AdminErrorDialog message={error} onClose={() => setError(null)} />
+        )}
         {missingFieldsDialog}
         <AdminSuccessDialog
           open={Boolean(result)}

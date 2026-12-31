@@ -1,6 +1,7 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Paper,
   Table,
@@ -63,11 +64,12 @@ export default function PromotionListPage() {
     ? nestedLocale
     : DEFAULT_ADMIN_UI_LANG;
 
+  const [errorMessage, setErrorMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [promotions, setPromotions] = useState<Array<AdminPromotion>>([]);
   const [currentLang, setCurrentLang] = useAdminListLanguage();
 
-  const loadPromotions = async () => {
+  const loadPromotions = useCallback(async () => {
     try {
       const data = await listAdminPromotions();
       const sorted = [...data]
@@ -81,8 +83,9 @@ export default function PromotionListPage() {
       setPromotions(sorted);
     } catch (error) {
       console.error("Failed to load promotions:", error);
+      setErrorMessage(t("common.loadFailed"));
     }
-  };
+  }, [t]);
 
   const handleDelete = async (id: string) => {
     if (!confirm(t("marketing.confirmDeletePromotion"))) return;
@@ -92,6 +95,7 @@ export default function PromotionListPage() {
       loadPromotions();
     } catch (error) {
       console.error("Failed to delete promotion:", error);
+      setErrorMessage(t("common.deleteFailed"));
     }
   };
 
@@ -104,7 +108,7 @@ export default function PromotionListPage() {
       channel.close();
       window.removeEventListener("focus", loadPromotions);
     };
-  }, []);
+  }, [loadPromotions]);
 
   return (
     <AdminPage>
@@ -121,6 +125,12 @@ export default function PromotionListPage() {
         <Box className="admin-lang-filter" sx={{ mb: 2 }}>
           <AdminLangToggle value={currentLang} onChange={setCurrentLang} />
         </Box>
+        {errorMessage && (
+          <AdminErrorDialog
+            message={errorMessage}
+            onClose={() => setErrorMessage("")}
+          />
+        )}
         <Snackbar
           open={!!notice}
           message={notice}

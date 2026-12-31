@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import {
@@ -140,7 +141,7 @@ export default function AdminNotificationList() {
 
   return (
     <>
-      {failed && <Typography role="alert">{t("common.failed")}</Typography>}
+      {failed && <AdminErrorDialog message={t("common.loadFailed")} />}
       <Box sx={{ display: "flex", gap: 2, mb: 3, flexWrap: "wrap" }}>
         <TextField
           select

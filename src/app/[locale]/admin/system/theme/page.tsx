@@ -1,4 +1,5 @@
 "use client";
+import AdminErrorDialog from "@/components/admin/AdminErrorDialog";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -216,9 +217,7 @@ export default function ThemeSettingsPage() {
         />
       ) : null}
       {error ? (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+        <AdminErrorDialog message={error} onClose={() => setError("")} />
       ) : null}
 
       {loading ? (

@@ -1,3 +1,4 @@
+import AdminErrorProvider from "@/components/admin/AdminErrorProvider";
 import { cookies, headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import AdminLayoutClient from "@/components/admin/AdminLayout";
@@ -40,7 +41,9 @@ export default async function AdminLayout({
       timeZone={DEFAULT_SITE_TIMEZONE}
     >
       <StoreCommerceProvider settings={storeCommerce}>
-        <AdminLayoutClient>{children}</AdminLayoutClient>
+        <AdminErrorProvider>
+          <AdminLayoutClient>{children}</AdminLayoutClient>
+        </AdminErrorProvider>
       </StoreCommerceProvider>
     </NextIntlClientProvider>
   );
