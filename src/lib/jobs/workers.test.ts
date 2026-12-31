@@ -126,3 +126,30 @@ it("loads the store name for local order mail", async () => {
   expect(mailer?.config["site.name"]).toBe("Zivo Devices");
   expect(mailer?.siteUrl).toBe("http://localhost:3000");
 });
+
+it("keeps sending after a bad recipient while counting every claim", async () => {
+  const { client, mailer, rpc, insert, sendMail } = emailFixture();
+  const job = (email: string) => ({
+    data: {
+      id: crypto.randomUUID(),
+      status: "SHIPPED",
+      orderId: "order",
+      email,
+    },
+  });
+  rpc
+    .mockResolvedValueOnce(job("bad"))
+    .mockResolvedValueOnce(job(" user@example.test "));
+  expect(await runEmail(client, mailer, 2)).toEqual({
+    status: "skipped",
+    sent: 1,
+  });
+  expect(rpc).toHaveBeenCalledTimes(2);
+  expect(insert).toHaveBeenCalledTimes(1);
+  expect(insert).toHaveBeenCalledWith(
+    expect.objectContaining({ to_address: "user@example.test" }),
+  );
+  expect(sendMail).toHaveBeenCalledWith(
+    expect.objectContaining({ to: { address: "user@example.test", name: "" } }),
+  );
+});

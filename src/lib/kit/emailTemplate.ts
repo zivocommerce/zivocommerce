@@ -36,42 +36,30 @@ export function getEmailTemplate(
   const { siteName, siteUrl, tagline } = branding;
   const footer = FOOTER_COPY[branding.locale || ""] || FOOTER_COPY.en;
 
-  return `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4;">
-    <tr>
-      <td align="center" style="padding: 20px 0;">
-        <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; max-width: 600px;">
-          <tr>
-            <td style="background-color: #e8ddd0; padding: 30px 20px; text-align: center;">
-              <h1 style="color: #1d1d1f; font-size: 28px; font-weight: bold; margin: 0; letter-spacing: 1px;">${escapeHtml(siteName)}</h1>
-              <p style="color: #1d1d1f; font-size: 14px; margin: 5px 0 0 0;">${escapeHtml(tagline)}</p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 40px 30px; color: #333333; line-height: 1.6;">
-              ${content}
-            </td>
-          </tr>
-          <tr>
-            <td style="background-color: #2c2c2c; color: #999999; padding: 20px; text-align: center; font-size: 12px;">
-              <p style="margin: 0 0 10px 0;">&copy; ${escapeHtml(siteName)}. ${escapeHtml(footer.reserved)}</p>
-              <p style="margin: 0;"><a href="${escapeHtml(siteUrl)}" style="color: #D2691E; text-decoration: none;">${escapeHtml(footer.visit)}</a></p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-  `.trim();
+  const url = URL.canParse(siteUrl) ? new URL(siteUrl) : null;
+  const link =
+    url &&
+    ["http:", "https:"].includes(url.protocol) &&
+    !url.username &&
+    !url.password
+      ? `<p><a href="${escapeHtml(url.href)}">${escapeHtml(footer.visit)}</a></p>`
+      : "";
+
+  return `<div>
+  <h1>${escapeHtml(siteName)}</h1>
+  ${tagline ? `<p>${escapeHtml(tagline)}</p>` : ""}
+  ${content}
+  <p><small>&copy; ${escapeHtml(siteName)}. ${escapeHtml(footer.reserved)}</small></p>
+  ${link}
+</div>`;
+}
+
+export function renderAdminEmailHtml(
+  text: string,
+  branding: EmailBranding | null,
+): string {
+  const markup = `<p>${escapeHtml(text).replace(/\r\n?|\n/g, "<br>")}</p>`;
+  return branding ? getEmailTemplate(markup, branding) : markup;
 }
 
 export function escapeHtml(value: string): string {
@@ -88,14 +76,16 @@ export function htmlToPlainText(html: string): string {
     .replace(/<script[^>]*>[\s\S]*?<\/script>/g, "")
     .replace(/<\/p>/g, "\n\n")
     .replace(/<br\s*\/?>/g, "\n")
+    .replace(/<\/(?:th|td)>/g, " ")
+    .replace(/<\/tr>/g, "\n")
     .replace(/<[^>]*>/g, "")
     .replace(/&copy;/g, "©")
     .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/\n\s+/g, "\n")
+    .replace(/&amp;/g, "&")
+    .replace(/\n{3,}/g, "\n\n")
     .replace(/[ \t]+/g, " ")
     .replace(/\n /g, "\n")
     .trim();
